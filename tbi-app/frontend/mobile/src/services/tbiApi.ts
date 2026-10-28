@@ -100,7 +100,14 @@ export const tbiApi = {
     notes?: string;
     rating?: number;
     durationMinutes?: number;
+    userId?: string;
+    role?: string;
   }): Promise<{ visit: Visit; creditEntry: CreditEntry; totalBalanceHours: number }> {
+    const userRole = params.role || 'volunteer';
+    if (userRole !== 'volunteer' && userRole !== 'unit_admin' && userRole !== 'trust_admin') {
+      throw new Error('Only volunteers can check out and save hours.');
+    }
+
     if (isMockModeActive()) {
       const localResult = localMockStore.completeVisit(params.visitId, params.durationMinutes || 60);
       return {
@@ -116,7 +123,7 @@ export const tbiApi = {
       totalBalanceHours: number;
     }>(`/visits/${params.visitId}/checkout`, {
       method: 'POST',
-      headers: { 'x-mock-user-id': 'u-vol-1', 'x-mock-role': 'volunteer' },
+      headers: { 'x-mock-user-id': params.userId || 'u-vol-1', 'x-mock-role': userRole },
       body: JSON.stringify(params),
     });
 

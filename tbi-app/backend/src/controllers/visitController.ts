@@ -15,6 +15,17 @@ export class VisitController {
 
   public static async checkOut(req: Request, res: Response, next: NextFunction) {
     try {
+      const user = req.user;
+      if (user && user.role !== 'volunteer' && user.role !== 'unit_admin' && user.role !== 'trust_admin') {
+        return res.status(403).json({
+          success: false,
+          error: {
+            message: 'Access denied: Only volunteers or administrators can check out visits and save hours.',
+            statusCode: 403,
+          },
+        });
+      }
+
       const { id } = req.params;
       const { notes, rating, durationMinutes } = req.body;
       const result = VisitService.completeVisitAndAwardCredits({

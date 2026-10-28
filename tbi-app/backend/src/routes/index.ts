@@ -68,8 +68,18 @@ router.post(
   requireRole(['senior', 'family', 'volunteer', 'unit_admin', 'trust_admin']),
   VisitFlowController.cancel
 );
-router.post('/visits/:id/checkin', mockAuthMiddleware, VisitController.checkIn);
-router.post('/visits/:id/checkout', mockAuthMiddleware, VisitController.checkOut);
+router.post(
+  '/visits/:id/checkin',
+  mockAuthMiddleware,
+  requireRole(['volunteer', 'unit_admin', 'trust_admin']),
+  VisitController.checkIn
+);
+router.post(
+  '/visits/:id/checkout',
+  mockAuthMiddleware,
+  requireRole(['volunteer', 'unit_admin', 'trust_admin']),
+  VisitController.checkOut
+);
 router.post('/visits/:id/rating', mockAuthMiddleware, VisitController.rate);
 router.post('/visits/:id/concern', mockAuthMiddleware, VisitController.reportConcern);
 

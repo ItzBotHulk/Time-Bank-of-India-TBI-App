@@ -31,6 +31,7 @@ export interface VisitScreenProps {
   onCheckoutComplete: () => void;
   onBack?: () => void;
   onOpenSos?: () => void;
+  onCancelComplete?: () => void;
 }
 
 export const VisitScreen: React.FC<VisitScreenProps> = ({
@@ -38,9 +39,13 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
   onCheckoutComplete,
   onBack,
   onOpenSos,
+  onCancelComplete,
 }) => {
   const { t, language } = useTranslation();
   const textScale = useAppStore((state) => state.textScale);
+  const currentRole = useAppStore((state) => state.currentRole);
+  const currentUser = useAppStore((state) => state.currentUser);
+  const isVolunteer = currentRole === 'volunteer';
   const insets = useSafeAreaInsets();
   const TAB_BAR_HEIGHT = 84;
   const bottomScrollPadding = insets.bottom + TAB_BAR_HEIGHT + spacing.xl;
@@ -60,9 +65,11 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [showConcernModal, setShowConcernModal] = useState(false);
   const [showSosModal, setShowSosModal] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
   const [concernNotes, setConcernNotes] = useState('');
+  const [cancelReason, setCancelReason] = useState('');
   const [loading, setLoading] = useState(false);
-  const [toastMsg, setToastMsg] = useState('');
+  const [toastState, setToastState] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [timerStopped, setTimerStopped] = useState(false);
   const [completedSummary, setCompletedSummary] = useState<{
     durationMinutes: number;
@@ -72,7 +79,15 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
 
   const checkInCodeDigits = ['4', '8', '1', '7'];
 
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    setToastState({ message, type });
+  };
+
   const handleConfirmCheckout = async () => {
+    if (!isVolunteer) {
+      showToast(t('visit.volunteerOnlyCheckoutError'), 'error');
+      return;
+    }
     if (loading || !!completedSummary) return; // Prevent double check-out
     setLoading(true);
     setTimerStopped(true); // Stop running timer
@@ -98,6 +113,8 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
         notes,
         rating,
         durationMinutes: elapsedMinutes,
+        userId: currentUser?.id,
+        role: currentRole,
       });
 
       setShowCheckoutModal(false);
@@ -123,15 +140,69 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
   };
 
   const handleReportConcern = async () => {
-    if (!concernNotes) return;
+    if (!concernNotes.trim()) {
+      showToast(
+        language === 'hi' ? 'कृपया समस्या का विवरण लिखें।' : 'Please describe your concern.',
+        'error'
+      );
+      return;
+    }
     setLoading(true);
     try {
       await tbiApi.reportConcern(visitId, concernNotes);
       setShowConcernModal(false);
-      setToastMsg(t('visit.concernReportedToast'));
-      setTimeout(() => setToastMsg(''), 2000);
-    } catch {
+      setConcernNotes('');
+      showToast(t('visit.concernReportedToast'), 'success');
+    } catch (err: any) {
       setShowConcernModal(false);
+      showToast(
+        err?.message || (language === 'hi' ? 'रिपोर्ट भेजने में विफल।' : 'Failed to submit report.'),
+        'error'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleConfirmCancel = async () => {
+    if (loading) return;
+    setLoading(true);
+
+    try {
+      if (Platform.OS !== 'web') {
+        try {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        } catch {
+          // Fallback
+        }
+      }
+
+      await tbiApi.cancelVisit(
+        visitId,
+        cancelReason.trim() || (language === 'hi' ? 'उपयोगकर्ता द्वारा रद्द किया गया' : 'Cancelled by user'),
+        currentUser?.id || (currentRole === 'senior' ? 'u-sen-1' : 'u-fam-1'),
+        currentRole
+      );
+
+      setShowCancelModal(false);
+      showToast(
+        t('visit.cancelSuccessToast') || (language === 'hi' ? 'विज़िट सफलतापूर्वक रद्द कर दी गई।' : 'Visit cancelled successfully.'),
+        'success'
+      );
+
+      setTimeout(() => {
+        if (onCancelComplete) {
+          onCancelComplete();
+        } else if (onBack) {
+          onBack();
+        }
+      }, 1200);
+    } catch (err: any) {
+      setShowCancelModal(false);
+      const errMsg =
+        err?.message ||
+        (language === 'hi' ? 'विज़िट रद्द करने में विफल।' : 'Failed to cancel visit.');
+      showToast(errMsg, 'error');
     } finally {
       setLoading(false);
     }
@@ -211,15 +282,37 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
           />
         </Card>
 
-        {/* 4. Primary Action: Complete Visit (Protected against double check-out) */}
-        <Button
-          title={t('visit.checkoutButton')}
-          variant="primary"
-          disabled={loading || !!completedSummary}
-          onPress={() => setShowCheckoutModal(true)}
-          style={styles.checkoutBtn}
-          textStyle={styles.btnText}
-        />
+        {/* 4. Role-Based Primary Action */}
+        {isVolunteer ? (
+          <Button
+            title={t('visit.checkoutButton')}
+            variant="primary"
+            disabled={loading || !!completedSummary}
+            onPress={() => setShowCheckoutModal(true)}
+            style={styles.checkoutBtn}
+            textStyle={styles.btnText}
+            accessibilityLabel={t('visit.checkoutButton')}
+          />
+        ) : (
+          <View style={styles.roleActionsContainer}>
+            <Button
+              title={t('visit.reportVisit')}
+              variant="outline"
+              onPress={() => setShowConcernModal(true)}
+              style={styles.roleActionBtn}
+              textStyle={styles.roleActionBtnText}
+              accessibilityLabel={t('visit.reportVisit')}
+            />
+            <Button
+              title={t('visit.cancelVisit')}
+              variant="danger"
+              onPress={() => setShowCancelModal(true)}
+              style={styles.roleActionBtn}
+              textStyle={styles.roleActionBtnText}
+              accessibilityLabel={t('visit.cancelVisit')}
+            />
+          </View>
+        )}
 
         {/* SOS Button: Available ONLY after check-in (status === 'in_progress') */}
         {isVisitInProgress && (
@@ -263,75 +356,79 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
           </View>
         )}
 
-        {/* Separate Non-Urgent Action: Report a concern to unit admin */}
-        <View style={styles.nonUrgentBox}>
-          <View style={styles.nonUrgentHeaderRow}>
-            <View style={styles.nonUrgentIconWrap}>
-              <Ionicons name="help-buoy-outline" size={20} color={colors.primary} />
+        {/* Separate Non-Urgent Action: Report a concern to unit admin (Volunteer view) */}
+        {isVolunteer && (
+          <View style={styles.nonUrgentBox}>
+            <View style={styles.nonUrgentHeaderRow}>
+              <View style={styles.nonUrgentIconWrap}>
+                <Ionicons name="help-buoy-outline" size={20} color={colors.primary} />
+              </View>
+              <View style={styles.nonUrgentTextCol}>
+                <Text style={[styles.nonUrgentHeading, { fontSize: scaleFontSize(13, textScale) }]}>
+                  {t('visit.nonUrgentHeading')}
+                </Text>
+                <Text style={styles.nonUrgentSubtext}>
+                  {language === 'hi'
+                    ? 'इकाई प्रशासक या समन्वयक को किसी भी असुविधा की सूचना दें।'
+                    : 'Report any non-critical concern or feedback to your unit admin.'}
+                </Text>
+              </View>
             </View>
-            <View style={styles.nonUrgentTextCol}>
-              <Text style={[styles.nonUrgentHeading, { fontSize: scaleFontSize(13, textScale) }]}>
-                {t('visit.nonUrgentHeading')}
+            <TouchableOpacity
+              onPress={() => setShowConcernModal(true)}
+              style={styles.concernBtn}
+              accessible={true}
+              accessibilityRole="button"
+              accessibilityLabel={t('visit.reportConcernBtn')}
+              activeOpacity={0.8}>
+              <Ionicons name="clipboard-outline" size={18} color={colors.primary} style={{ marginRight: 8 }} />
+              <Text style={styles.concernBtnText}>
+                {t('visit.reportConcernBtn')}
               </Text>
-              <Text style={styles.nonUrgentSubtext}>
-                {language === 'hi'
-                  ? 'इकाई प्रशासक या समन्वयक को किसी भी असुविधा की सूचना दें।'
-                  : 'Report any non-critical concern or feedback to your unit admin.'}
-              </Text>
-            </View>
+              <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity
-            onPress={() => setShowConcernModal(true)}
-            style={styles.concernBtn}
-            accessible={true}
-            accessibilityRole="button"
-            accessibilityLabel={t('visit.reportConcernBtn')}
-            activeOpacity={0.8}>
-            <Ionicons name="clipboard-outline" size={18} color={colors.primary} style={{ marginRight: 8 }} />
-            <Text style={styles.concernBtnText}>
-              {t('visit.reportConcernBtn')}
-            </Text>
-            <Ionicons name="chevron-forward" size={16} color={colors.primary} />
-          </TouchableOpacity>
-        </View>
+        )}
       </ScrollView>
 
-      {/* Confirmation & Rating Bottom Sheet */}
-      <BottomSheet
-        visible={showCheckoutModal}
-        onClose={() => setShowCheckoutModal(false)}
-        title={t('visit.confirmCheckout')}>
-        <View style={styles.modalContent}>
-          <Text style={styles.confirmMsg}>{t('visit.confirmCheckoutMsg')}</Text>
+      {/* Confirmation & Rating Bottom Sheet (Volunteer Only) */}
+      {isVolunteer && (
+        <BottomSheet
+          visible={showCheckoutModal}
+          onClose={() => setShowCheckoutModal(false)}
+          title={t('visit.confirmCheckout')}>
+          <View style={styles.modalContent}>
+            <Text style={styles.confirmMsg}>{t('visit.confirmCheckoutMsg')}</Text>
 
-          <Text style={styles.ratingPrompt}>{t('visit.ratingTitle')}</Text>
-          <View style={styles.starsRow}>
-            {[1, 2, 3, 4, 5].map((star) => (
-              <TouchableOpacity
-                key={star}
-                onPress={() => setRating(star)}
-                accessible={true}
-                accessibilityRole="button"
-                accessibilityLabel={`Rate ${star} stars`}
-                style={styles.starTouch}>
-                <Ionicons
-                  name={rating >= star ? 'star' : 'star-outline'}
-                  size={32}
-                  color={colors.accent}
-                />
-              </TouchableOpacity>
-            ))}
+            <Text style={styles.ratingPrompt}>{t('visit.ratingTitle')}</Text>
+            <View style={styles.starsRow}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <TouchableOpacity
+                  key={star}
+                  onPress={() => setRating(star)}
+                  accessible={true}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Rate ${star} stars`}
+                  style={styles.starTouch}>
+                  <Ionicons
+                    name={rating >= star ? 'star' : 'star-outline'}
+                    size={32}
+                    color={colors.accent}
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Button
+              title={t('visit.finishVisitHours')}
+              variant="primary"
+              onPress={handleConfirmCheckout}
+              loading={loading}
+              style={styles.finishBtn}
+            />
           </View>
-
-          <Button
-            title={t('visit.finishVisitHours')}
-            variant="primary"
-            onPress={handleConfirmCheckout}
-            loading={loading}
-            style={styles.finishBtn}
-          />
-        </View>
-      </BottomSheet>
+        </BottomSheet>
+      )}
 
       {/* Visit Completion Screen with Real Duration and View Wallet Action */}
       <BottomSheet
@@ -440,7 +537,67 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
         </View>
       </BottomSheet>
 
-      <Toast visible={!!toastMsg} message={toastMsg} type="success" />
+      {/* Cancellation Confirmation Dialog (Senior Citizen and Family Member) */}
+      <BottomSheet
+        visible={showCancelModal}
+        onClose={() => !loading && setShowCancelModal(false)}
+        title={t('visit.cancelVisitConfirmTitle')}>
+        <View style={styles.modalContent}>
+          <View style={styles.cancelWarningBox}>
+            <Ionicons
+              name="warning-outline"
+              size={22}
+              color={colors.danger}
+              style={{ marginRight: spacing.sm, marginTop: 2 }}
+            />
+            <Text style={styles.cancelWarningText}>
+              {t('visit.cancelVisitConfirmMsg')}
+            </Text>
+          </View>
+
+          <Text style={styles.cancelReasonLabel}>
+            {t('visit.cancelVisitReasonPlaceholder')}
+          </Text>
+          <TextInput
+            value={cancelReason}
+            onChangeText={setCancelReason}
+            placeholder={
+              language === 'hi'
+                ? 'जैसे: आपातकालीन स्थिति या समय परिवर्तन...'
+                : 'e.g., Schedule conflict, emergency, or request no longer needed...'
+            }
+            placeholderTextColor={colors.textLight}
+            style={styles.cancelReasonInput}
+            multiline
+            numberOfLines={2}
+          />
+
+          <View style={styles.cancelModalActions}>
+            <Button
+              title={t('visit.confirmCancelBtn')}
+              variant="danger"
+              onPress={handleConfirmCancel}
+              loading={loading}
+              style={styles.confirmCancelBtn}
+              accessibilityLabel={t('visit.confirmCancelBtn')}
+            />
+            <Button
+              title={t('visit.keepVisitBtn')}
+              variant="outline"
+              disabled={loading}
+              onPress={() => setShowCancelModal(false)}
+              accessibilityLabel={t('visit.keepVisitBtn')}
+            />
+          </View>
+        </View>
+      </BottomSheet>
+
+      <Toast
+        visible={!!toastState}
+        message={toastState?.message || ''}
+        type={toastState?.type || 'info'}
+        onHide={() => setToastState(null)}
+      />
     </KeyboardAvoidingView>
   );
 };
@@ -773,5 +930,56 @@ const styles = StyleSheet.create({
   viewWalletBtn: {
     width: '100%',
     minHeight: 56,
+  },
+  roleActionsContainer: {
+    gap: spacing.sm,
+    width: '100%',
+  },
+  roleActionBtn: {
+    width: '100%',
+  },
+  roleActionBtnText: {
+    fontWeight: '700',
+    fontSize: 16,
+  },
+  cancelWarningBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: colors.dangerLight,
+    borderWidth: 1,
+    borderColor: colors.dangerBorder,
+    borderRadius: radii.card,
+    padding: spacing.md,
+  },
+  cancelWarningText: {
+    flex: 1,
+    fontSize: 14,
+    color: colors.textPrimary,
+    lineHeight: 20,
+    fontWeight: '500',
+  },
+  cancelReasonLabel: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginTop: spacing.xs,
+  },
+  cancelReasonInput: {
+    backgroundColor: colors.background,
+    borderRadius: radii.control,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
+    padding: spacing.md,
+    fontSize: 14,
+    color: colors.textPrimary,
+    minHeight: 70,
+    textAlignVertical: 'top',
+  },
+  cancelModalActions: {
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  confirmCancelBtn: {
+    width: '100%',
   },
 });

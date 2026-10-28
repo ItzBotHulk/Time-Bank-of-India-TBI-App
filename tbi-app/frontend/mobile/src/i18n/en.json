@@ -142,7 +142,15 @@
     "sendCoordinatorBtn": "Send to Unit Coordinator",
     "sosModalTitle": "Emergency Support (SOS)",
     "sosModalDesc": "Alert unit coordinators and emergency response for this active visit.",
-    "callCoordinatorPhoneBtn": "Call Unit Coordinator (+91 98999 11223)"
+    "callCoordinatorPhoneBtn": "Call Unit Coordinator (+91 98999 11223)",
+    "reportVisit": "Report Visit",
+    "cancelVisitConfirmTitle": "Cancel Visit",
+    "cancelVisitConfirmMsg": "Are you sure you want to cancel this visit? This action will notify the coordinator and cannot be undone.",
+    "cancelVisitReasonPlaceholder": "Reason for cancellation (optional)",
+    "confirmCancelBtn": "Yes, Cancel Visit",
+    "keepVisitBtn": "Keep Visit",
+    "cancelSuccessToast": "Visit cancelled successfully.",
+    "volunteerOnlyCheckoutError": "Only volunteers can check out and save hours."
   },
   "map": {
     "title": "On the Way",

@@ -155,6 +155,10 @@ export default function AppEntry() {
           }}
           onBack={() => setActiveVisitId(null)}
           onOpenSos={() => setShowSos(true)}
+          onCancelComplete={() => {
+            setActiveVisitId(null);
+            setActiveTab('home');
+          }}
         />
       );
     }
@@ -195,6 +199,7 @@ export default function AppEntry() {
             onCheckoutComplete={() => setActiveTab('home')}
             onBack={() => setActiveTab('home')}
             onOpenSos={() => setShowSos(true)}
+            onCancelComplete={() => setActiveTab('home')}
           />
         );
       }
@@ -216,6 +221,7 @@ export default function AppEntry() {
             onCheckoutComplete={() => setActiveTab('home')}
             onBack={() => setActiveTab('home')}
             onOpenSos={() => setShowSos(true)}
+            onCancelComplete={() => setActiveTab('home')}
           />
         );
       }
@@ -270,6 +276,7 @@ export default function AppEntry() {
             }}
             onBack={() => setActiveTab('home')}
             onOpenSos={() => setShowSos(true)}
+            onCancelComplete={() => setActiveTab('home')}
           />
         );
 

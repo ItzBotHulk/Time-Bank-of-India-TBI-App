@@ -422,6 +422,38 @@ describe('Stage 8C-1: Visit Flow Logic, State Machine & Backend Stubs', () => {
       expect(res.body.data.status).toBe('cancelled');
       expect(res.body.data.cancelReason).toBe('Feeling unwell today');
     });
+
+    it('POST /visits/:id/checkout rejects senior and family roles with 403 Forbidden', async () => {
+      // Setup active in-progress visit
+      dataStore.createVisit({
+        id: 'vis-checkout-role-test',
+        requestId: 'req-1',
+        volunteerId: 'u-vol-1',
+        seniorId: 'u-sen-1',
+        status: 'in_progress',
+        durationMinutes: 60,
+      });
+
+      // Senior attempt
+      const seniorRes = await request(app)
+        .post('/visits/vis-checkout-role-test/checkout')
+        .set('x-mock-user-id', 'u-sen-1')
+        .set('x-mock-role', 'senior')
+        .send({ notes: 'Senior trying to check out', durationMinutes: 60 });
+
+      expect(seniorRes.status).toBe(403);
+      expect(seniorRes.body.success).toBe(false);
+
+      // Family attempt
+      const familyRes = await request(app)
+        .post('/visits/vis-checkout-role-test/checkout')
+        .set('x-mock-user-id', 'u-fam-1')
+        .set('x-mock-role', 'family')
+        .send({ notes: 'Family member trying to check out', durationMinutes: 60 });
+
+      expect(familyRes.status).toBe(403);
+      expect(familyRes.body.success).toBe(false);
+    });
   });
 
   // ========================================================

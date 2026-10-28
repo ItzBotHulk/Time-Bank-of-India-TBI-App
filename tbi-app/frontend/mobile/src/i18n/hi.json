@@ -142,7 +142,15 @@
     "sendCoordinatorBtn": "समन्वयक को भेजें",
     "sosModalTitle": "आपातकालीन सहायता (SOS)",
     "sosModalDesc": "सामुदायिक स्वयंसेवक और यूनिट समन्वयक को विज़िट के स्थान सहित तत्काल अलर्ट भेजा जाएगा।",
-    "callCoordinatorPhoneBtn": "यूनिट समन्वयक को कॉल करें"
+    "callCoordinatorPhoneBtn": "यूनिट समन्वयक को कॉल करें",
+    "reportVisit": "विज़िट रिपोर्ट करें",
+    "cancelVisitConfirmTitle": "विज़िट रद्द करें",
+    "cancelVisitConfirmMsg": "क्या आप वाकई इस विज़िट को रद्द करना चाहते हैं? यह कार्रवाई समन्वयक को सूचित करेगी और इसे पूर्ववत नहीं किया जा सकता।",
+    "cancelVisitReasonPlaceholder": "रद्द करने का कारण (वैकल्पिक)",
+    "confirmCancelBtn": "हाँ, विज़िट रद्द करें",
+    "keepVisitBtn": "रद्द न करें",
+    "cancelSuccessToast": "विज़िट सफलतापूर्वक रद्द कर दी गई।",
+    "volunteerOnlyCheckoutError": "केवल स्वयंसेवक ही चेक आउट कर सकते हैं और समय सहेज सकते हैं।"
   },
   "map": {
     "title": "रास्ते में हैं",

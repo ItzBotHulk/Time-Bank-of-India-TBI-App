@@ -1,0 +1,311 @@
+{
+  "units": [
+    {
+      "id": "unit-jaipur-1",
+      "name": "Jaipur Central Unit",
+      "city": "Jaipur",
+      "state": "Rajasthan"
+    },
+    {
+      "id": "unit-delhi-1",
+      "name": "Delhi South Unit",
+      "city": "New Delhi",
+      "state": "Delhi"
+    }
+  ],
+  "users": [
+    {
+      "id": "u-vol-1",
+      "name": "Riya Sharma",
+      "phone": "+91 98765 43210",
+      "role": "volunteer",
+      "language": "en",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "emergencyContacts": [
+        {
+          "name": "Sanjay Sharma",
+          "phone": "+91 98765 00001",
+          "relation": "Father"
+        }
+      ]
+    },
+    {
+      "id": "u-vol-2",
+      "name": "Amit Patel",
+      "phone": "+91 98765 43211",
+      "role": "volunteer",
+      "language": "hi",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "emergencyContacts": []
+    },
+    {
+      "id": "u-sen-1",
+      "name": "Asha Devi",
+      "phone": "+91 98111 22334",
+      "role": "senior",
+      "language": "hi",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "consentShareVisitsWithFamily": true,
+      "emergencyContacts": [
+        {
+          "name": "Vikram Devi",
+          "phone": "+91 98222 33445",
+          "relation": "Son"
+        }
+      ]
+    },
+    {
+      "id": "u-sen-2",
+      "name": "R. Kumar",
+      "phone": "+91 98222 55667",
+      "role": "senior",
+      "language": "en",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "consentShareVisitsWithFamily": true,
+      "emergencyContacts": []
+    },
+    {
+      "id": "u-sen-3",
+      "name": "M. Sharma",
+      "phone": "+91 98333 77889",
+      "role": "senior",
+      "language": "hi",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "consentShareVisitsWithFamily": false,
+      "emergencyContacts": []
+    },
+    {
+      "id": "u-sen-4",
+      "name": "S. Gupta",
+      "phone": "+91 98444 99001",
+      "role": "senior",
+      "language": "en",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "consentShareVisitsWithFamily": false,
+      "emergencyContacts": []
+    },
+    {
+      "id": "u-fam-1",
+      "name": "Vikram Devi",
+      "phone": "+91 98222 33445",
+      "role": "family",
+      "language": "en",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "emergencyContacts": []
+    },
+    {
+      "id": "u-adm-1",
+      "name": "Unit Coordinator (Jaipur)",
+      "phone": "+91 98999 11223",
+      "role": "unit_admin",
+      "language": "en",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "emergencyContacts": []
+    },
+    {
+      "id": "u-adm-trust",
+      "name": "Trust Admin",
+      "phone": "+91 99000 00000",
+      "role": "trust_admin",
+      "language": "en",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "emergencyContacts": []
+    }
+  ],
+  "requests": [
+    {
+      "id": "req-1",
+      "seniorId": "u-sen-1",
+      "seniorName": "Asha Devi",
+      "requestedBy": "u-sen-1",
+      "service": "company",
+      "date": "Saturday",
+      "time": "4:00 PM",
+      "notes": "Spend an hour having chai and talking about books.",
+      "location": "Bapu Nagar, Jaipur",
+      "approximateArea": "Bapu Nagar, Jaipur",
+      "exactAddress": "14-B, Doctors Colony, Bapu Nagar, Jaipur",
+      "distanceKm": 1.2,
+      "status": "matched",
+      "volunteerId": "u-vol-1",
+      "volunteerName": "Riya Sharma",
+      "createdAt": "2026-10-25T10:00:00.000Z"
+    },
+    {
+      "id": "req-2",
+      "seniorId": "u-sen-2",
+      "seniorName": "R. Kumar",
+      "requestedBy": "u-sen-2",
+      "service": "hospital_visit",
+      "date": "Tomorrow",
+      "time": "10:00 AM",
+      "notes": "Accompany to SMS Hospital for regular eye checkup.",
+      "location": "SMS Hospital, Jaipur",
+      "approximateArea": "SMS Hospital, Jaipur",
+      "exactAddress": "Room 204, OPD Block, SMS Hospital, JLN Marg, Jaipur",
+      "distanceKm": 2.5,
+      "status": "pending",
+      "createdAt": "2026-10-26T08:30:00.000Z"
+    },
+    {
+      "id": "req-3",
+      "seniorId": "u-sen-3",
+      "seniorName": "M. Sharma",
+      "requestedBy": "u-sen-3",
+      "service": "tech_help",
+      "date": "Sunday",
+      "time": "11:00 AM",
+      "notes": "Help configuring UPI app on new phone.",
+      "location": "Malviya Nagar, Jaipur",
+      "approximateArea": "Malviya Nagar, Jaipur",
+      "exactAddress": "Plot 42, Sector 3, Malviya Nagar, Jaipur",
+      "distanceKm": 3.8,
+      "status": "completed",
+      "volunteerId": "u-vol-2",
+      "volunteerName": "Amit Patel",
+      "createdAt": "2026-10-24T14:15:00.000Z"
+    },
+    {
+      "id": "req-4",
+      "seniorId": "u-sen-4",
+      "seniorName": "S. Gupta",
+      "requestedBy": "u-sen-4",
+      "service": "errands",
+      "date": "Tomorrow",
+      "time": "2:00 PM",
+      "notes": "Help picking up monthly medications from local pharmacy.",
+      "location": "Vaishali Nagar, Jaipur",
+      "approximateArea": "Vaishali Nagar, Jaipur",
+      "exactAddress": "Flat 102, Shanti Apts, Amrapali Circle, Vaishali Nagar, Jaipur",
+      "distanceKm": 4.1,
+      "status": "pending",
+      "createdAt": "2026-10-27T09:00:00.000Z"
+    }
+  ],
+  "visits": [
+    {
+      "id": "vis-1",
+      "requestId": "req-1",
+      "volunteerId": "u-vol-1",
+      "seniorId": "u-sen-1",
+      "seniorName": "Asha Devi",
+      "service": "company",
+      "status": "in_progress",
+      "exactAddress": "14-B, Doctors Colony, Bapu Nagar, Jaipur",
+      "approximateArea": "Bapu Nagar, Jaipur",
+      "checkInAt": "2026-10-27T10:32:00.000Z",
+      "durationMinutes": 60,
+      "notes": "Checked in at 4:02 PM",
+      "checkInCode": "4817"
+    },
+    {
+      "id": "vis-2",
+      "requestId": "req-prev-1",
+      "volunteerId": "u-vol-1",
+      "seniorId": "u-sen-1",
+      "seniorName": "Asha Devi",
+      "service": "company",
+      "status": "completed",
+      "checkInAt": "2026-10-12T16:00:00.000Z",
+      "checkOutAt": "2026-10-12T18:00:00.000Z",
+      "durationMinutes": 120,
+      "notes": "Lovely conversation and tea.",
+      "rating": 5
+    },
+    {
+      "id": "vis-3",
+      "requestId": "req-prev-2",
+      "volunteerId": "u-vol-1",
+      "seniorId": "u-sen-2",
+      "seniorName": "R. Kumar",
+      "service": "hospital_visit",
+      "status": "completed",
+      "checkInAt": "2026-10-08T09:30:00.000Z",
+      "checkOutAt": "2026-10-08T12:30:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Assisted with hospital appointment.",
+      "rating": 5
+    }
+  ],
+  "credits": [
+    {
+      "id": "cred-1",
+      "userId": "u-vol-1",
+      "hours": 2,
+      "type": "earned",
+      "visitId": "vis-2",
+      "description": "Company visit · Asha Devi",
+      "createdAt": "2026-10-12T18:00:00.000Z"
+    },
+    {
+      "id": "cred-2",
+      "userId": "u-vol-1",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-3",
+      "description": "Hospital visit · R. Kumar",
+      "createdAt": "2026-10-08T12:30:00.000Z"
+    },
+    {
+      "id": "cred-3",
+      "userId": "u-vol-1",
+      "hours": -1,
+      "type": "spent",
+      "description": "Help for my mother · Tech help",
+      "createdAt": "2026-10-02T11:00:00.000Z"
+    },
+    {
+      "id": "cred-4",
+      "userId": "u-vol-1",
+      "hours": 8,
+      "type": "earned",
+      "description": "Prior monthly balance carryforward",
+      "createdAt": "2026-09-30T23:59:59.000Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif-1",
+      "userId": "u-vol-1",
+      "title": "Visit Confirmed",
+      "body": "Asha Devi accepted your visit for Saturday, 4:00 PM.",
+      "read": false,
+      "createdAt": "2026-10-26T12:00:00.000Z"
+    },
+    {
+      "id": "notif-2",
+      "userId": "u-vol-1",
+      "title": "+2 Hours Credited",
+      "body": "Your 2 hours for Company visit with Asha Devi were credited to your wallet.",
+      "read": true,
+      "createdAt": "2026-10-12T18:05:00.000Z"
+    }
+  ],
+  "donations": [
+    {
+      "id": "don-1",
+      "donorName": "Sunil Verma",
+      "amount": 1000,
+      "method": "upi",
+      "receiptNo": "TBI-80G-2026-0104",
+      "createdAt": "2026-10-20T14:20:00.000Z"
+    }
+  ],
+  "adminSummary": {
+    "unitId": "unit-jaipur-1",
+    "unitName": "Jaipur Unit",
+    "pendingApprovals": 12,
+    "openRequests": 8,
+    "visitsThisMonth": 64,
+    "hoursServed": 138
+  }
+}

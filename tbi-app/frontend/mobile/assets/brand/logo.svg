@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <!-- Subtle circular backdrop -->
+  <circle cx="80" cy="80" r="76" fill="#F0F8F4" stroke="#E8F5EF" stroke-width="2" />
+  
+  <!-- Left caring hand (Deep Teal #0D5C3A) -->
+  <path d="M 46 98 C 42 90, 40 80, 44 68 C 46 62, 51 58, 55 63 C 58 66, 56 73, 56 78 C 58 72, 63 67, 67 72 C 70 75, 68 83, 67 88 C 65 96, 56 102, 46 98 Z" 
+        fill="#0D5C3A" />
+        
+  <!-- Right caring hand (Deep Teal #0D5C3A) -->
+  <path d="M 114 98 C 118 90, 120 80, 116 68 C 114 62, 109 58, 105 63 C 102 66, 104 73, 104 78 C 102 72, 97 67, 93 72 C 90 75, 92 83, 93 88 C 95 96, 104 102, 114 98 Z" 
+        fill="#0D5C3A" />
+        
+  <!-- Central cupped palms base connecting the hands -->
+  <path d="M 46 98 C 58 107, 102 107, 114 98 C 104 106, 56 106, 46 98 Z" 
+        fill="#08432A" />
+
+  <!-- Amber Cupped Heart / Time Bank Seed (#D97706) -->
+  <path d="M 80 50 C 76 43, 66 43, 63 50 C 59 58, 70 69, 80 77 C 90 69, 101 58, 97 50 C 94 43, 84 43, 80 50 Z" 
+        fill="#D97706" />
+        
+  <!-- Subtle Golden Clock-Hand Accent inside Heart -->
+  <circle cx="80" cy="58" r="2.5" fill="#FEF3C7" />
+  <line x1="80" y1="58" x2="80" y2="53" stroke="#FEF3C7" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="80" y1="58" x2="84" y2="58" stroke="#FEF3C7" stroke-width="1.5" stroke-linecap="round" />
+</svg>

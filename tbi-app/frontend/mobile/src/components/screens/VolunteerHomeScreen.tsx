@@ -220,6 +220,8 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
           onPress={() => {
             if (activeVisit?.status === 'arrived' && onNavigateToArrival) {
               onNavigateToArrival(activeVisit.id);
+            } else if (activeVisit?.status === 'in_progress') {
+              onNavigateToVisit(activeVisit.id);
             } else if (activeVisit && (activeVisit.status === 'accepted' || activeVisit.status === 'on_the_way') && onNavigateToMap) {
               onNavigateToMap(activeVisit.id);
             } else {
@@ -233,8 +235,18 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
           <Card style={styles.upcomingCard}>
             <View style={styles.upcomingHeader}>
               <Badge
-                label={isHindi ? 'आगामी यात्रा' : 'Upcoming visit'}
-                variant="amber"
+                label={
+                  activeVisit?.status === 'accepted'
+                    ? (isHindi ? 'स्वीकृत विज़िट' : 'Assigned Visit')
+                    : activeVisit?.status === 'on_the_way'
+                    ? (isHindi ? 'रास्ते में हैं' : 'On the Way')
+                    : activeVisit?.status === 'arrived'
+                    ? (isHindi ? 'पहुँच गए हैं' : 'Arrived')
+                    : activeVisit?.status === 'in_progress'
+                    ? (isHindi ? 'विज़िट जारी है' : 'Visit in Progress')
+                    : (isHindi ? 'आगामी यात्रा' : 'Upcoming visit')
+                }
+                variant={activeVisit?.status === 'on_the_way' ? 'teal' : 'amber'}
                 isHindi={isHindi}
               />
               <Text style={styles.upcomingDistance}>1.2 km away</Text>
@@ -255,7 +267,15 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
               </View>
               <View style={styles.startBtnWrap}>
                 <Text style={styles.startBtnText}>
-                  {isHindi ? 'शुरू करें' : 'Open'}
+                  {activeVisit?.status === 'accepted'
+                    ? (isHindi ? 'रास्ते में निकलें' : 'On the Way')
+                    : activeVisit?.status === 'on_the_way'
+                    ? (isHindi ? 'मैं पहुँच गया हूँ' : "I've Arrived")
+                    : activeVisit?.status === 'arrived'
+                    ? (isHindi ? 'ओटीपी दर्ज करें' : 'Enter OTP')
+                    : activeVisit?.status === 'in_progress'
+                    ? (isHindi ? 'विज़िट देखें' : 'View Visit')
+                    : (isHindi ? 'शुरू करें' : 'Open')}
                 </Text>
                 <Ionicons name="chevron-forward" size={14} color={colors.primary} />
               </View>

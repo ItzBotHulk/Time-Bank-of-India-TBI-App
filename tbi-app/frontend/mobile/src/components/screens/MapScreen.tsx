@@ -68,6 +68,7 @@ export const MapScreen: React.FC<MapScreenProps> = ({
   const [visit, setVisit] = useState<Visit | null>(null);
   const [request, setRequest] = useState<HelpRequest | null>(null);
   const [loading, setLoading] = useState(false);
+  const [startingRoute, setStartingRoute] = useState(false);
   const [arriving, setArriving] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
@@ -150,6 +151,34 @@ export const MapScreen: React.FC<MapScreenProps> = ({
       setToastMsg(language === 'hi' ? 'मैप्स ऐप खोलने में असमर्थ' : 'Could not open Google Maps app.');
       setTimeout(() => setToastMsg(''), 2500);
     });
+  };
+
+  // "On the Way" Action: Transitions visit from accepted -> on_the_way
+  const handleStartRoute = async () => {
+    if (startingRoute || arriving) return;
+    setStartingRoute(true);
+
+    if (Platform.OS !== 'web') {
+      try {
+        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      } catch {}
+    }
+
+    try {
+      const updatedVisit = await visitFlowService.startRoute(visitId, visit || undefined);
+      setVisit({ ...updatedVisit });
+      setToastMsg(
+        language === 'hi'
+          ? 'यात्रा शुरू हो गई • रास्ते में हैं'
+          : 'Status updated: On the Way to senior!'
+      );
+      setTimeout(() => setToastMsg(''), 2000);
+    } catch (err: any) {
+      setToastMsg(err.message || 'Failed to start route.');
+      setTimeout(() => setToastMsg(''), 2500);
+    } finally {
+      setStartingRoute(false);
+    }
   };
 
   // "I've arrived" Action
@@ -384,16 +413,28 @@ export const MapScreen: React.FC<MapScreenProps> = ({
             accessibilityLabel={t('map.openInGoogleMaps')}
           />
 
-          {/* Primary Action Button: "I've Arrived" */}
-          <Button
-            title={t('map.iveArrived')}
-            variant="primary"
-            loading={arriving}
-            disabled={arriving || cancelling}
-            onPress={handleArrive}
-            style={styles.arrivedPrimaryBtn}
-            accessibilityLabel={t('map.iveArrived')}
-          />
+          {/* Primary Action Button: "On the Way" or "I've Arrived" */}
+          {visit?.status === 'accepted' ? (
+            <Button
+              title={language === 'hi' ? 'रास्ते में निकलें' : 'On the Way'}
+              variant="primary"
+              loading={startingRoute}
+              disabled={startingRoute || cancelling}
+              onPress={handleStartRoute}
+              style={styles.arrivedPrimaryBtn}
+              accessibilityLabel={language === 'hi' ? 'रास्ते में निकलें' : 'On the Way'}
+            />
+          ) : (
+            <Button
+              title={t('map.iveArrived')}
+              variant="primary"
+              loading={arriving}
+              disabled={arriving || cancelling}
+              onPress={handleArrive}
+              style={styles.arrivedPrimaryBtn}
+              accessibilityLabel={t('map.iveArrived')}
+            />
+          )}
 
           {/* Secondary Action: "Can't Make It" */}
           <Button

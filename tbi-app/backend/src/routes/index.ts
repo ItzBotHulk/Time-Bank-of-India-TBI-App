@@ -46,6 +46,12 @@ router.post(
 // 3. VISITS & CHECK-IN / CHECK-OUT (STATE MACHINE & OTP)
 // ==========================================
 router.post(
+  '/visits/:id/start-route',
+  mockAuthMiddleware,
+  requireRole(['volunteer', 'unit_admin', 'trust_admin']),
+  VisitFlowController.startRoute
+);
+router.post(
   '/visits/:id/arrive',
   mockAuthMiddleware,
   requireRole(['volunteer', 'unit_admin', 'trust_admin']),

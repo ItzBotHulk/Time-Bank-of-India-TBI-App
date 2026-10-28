@@ -179,6 +179,13 @@ export class VisitFlowService {
 
     visit.status = 'on_the_way';
     visit.startedRouteAt = new Date().toISOString();
+
+    const storeVisit = localMockStore.getVisit(visitId) || localMockStore.getActiveVisit();
+    if (storeVisit && storeVisit !== visit) {
+      storeVisit.status = 'on_the_way';
+      storeVisit.startedRouteAt = visit.startedRouteAt;
+    }
+
     return visit;
   }
 
@@ -204,6 +211,16 @@ export class VisitFlowService {
     visit.otpExpiresAt = otpResult.expiresAt;
     visit.otpAttempts = 0;
     visit.otpLocked = false;
+
+    const storeVisit = localMockStore.getVisit(visitId) || localMockStore.getActiveVisit();
+    if (storeVisit && storeVisit !== visit) {
+      storeVisit.status = 'arrived';
+      storeVisit.arrivedAt = visit.arrivedAt;
+      storeVisit.checkInCode = visit.checkInCode;
+      storeVisit.otpExpiresAt = visit.otpExpiresAt;
+      storeVisit.otpAttempts = 0;
+      storeVisit.otpLocked = false;
+    }
 
     return visit;
   }
@@ -303,6 +320,15 @@ export class VisitFlowService {
     visit.otpAttempts = 0;
     visit.checkInAt = new Date(currentTime).toISOString();
     visit.status = 'in_progress';
+
+    const storeVisit = localMockStore.getVisit(visitId) || localMockStore.getActiveVisit();
+    if (storeVisit && storeVisit !== visit) {
+      storeVisit.status = 'in_progress';
+      storeVisit.checkInAt = visit.checkInAt;
+      storeVisit.checkInCode = visit.checkInCode;
+      storeVisit.otpLocked = false;
+      storeVisit.otpAttempts = 0;
+    }
 
     return { success: true, visit };
   }

@@ -337,6 +337,28 @@ describe('Stage 8C-1: Visit Flow Logic, State Machine & Backend Stubs', () => {
       });
     });
 
+    it('POST /visits/:id/start-route transitions accepted visit to on_the_way for volunteer', async () => {
+      // Create visit in accepted status
+      dataStore.createVisit({
+        id: 'vis-start-route-api',
+        requestId: 'req-1',
+        volunteerId: 'u-vol-1',
+        seniorId: 'u-sen-1',
+        seniorName: 'Asha Devi',
+        status: 'accepted',
+        durationMinutes: 0,
+      });
+
+      const res = await request(app)
+        .post('/visits/vis-start-route-api/start-route')
+        .set('x-mock-user-id', 'u-vol-1')
+        .set('x-mock-role', 'volunteer');
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.status).toBe('on_the_way');
+    });
+
     it('POST /visits/:id/arrive transitions visit and generates OTP for volunteer', async () => {
       const res = await request(app)
         .post('/visits/vis-api-1/arrive')

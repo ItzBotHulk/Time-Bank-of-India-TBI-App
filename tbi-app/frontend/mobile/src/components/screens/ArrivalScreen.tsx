@@ -231,8 +231,8 @@ export const ArrivalScreen: React.FC<ArrivalScreenProps> = ({
     if (fullCode.length < VISIT_FLOW_CONFIG.otpLength) {
       setOtpError(
         language === 'hi'
-          ? `कृपया पूरा ${VISIT_FLOW_CONFIG.otpLength}-अंकों का कोड दर्ज करें।`
-          : `Please enter all ${VISIT_FLOW_CONFIG.otpLength} digits.`
+          ? `कृपया पूरा ${VISIT_FLOW_CONFIG.otpLength}-अंकीय ओटीपी दर्ज करें (${fullCode.length}/${VISIT_FLOW_CONFIG.otpLength} दर्ज)।`
+          : `Please enter all ${VISIT_FLOW_CONFIG.otpLength} digits of the OTP (${fullCode.length}/${VISIT_FLOW_CONFIG.otpLength} entered).`
       );
       return;
     }
@@ -255,12 +255,13 @@ export const ArrivalScreen: React.FC<ArrivalScreenProps> = ({
       setTimeout(() => {
         setToastMsg('');
         onVerified(result.visit);
-      }, 800);
+      }, 700);
     } catch (err: any) {
       const errMsg =
-        language === 'hi'
+        err?.message ||
+        (language === 'hi'
           ? 'अमान्य विज़िट कोड। कृपया वरिष्ठ नागरिक से पुष्टि करें।'
-          : 'Incorrect visit code. Please check with the senior.';
+          : 'Incorrect visit code. Please check with the senior.');
       setOtpError(errMsg);
 
       if (Platform.OS !== 'web') {
@@ -291,7 +292,11 @@ export const ArrivalScreen: React.FC<ArrivalScreenProps> = ({
   return (
     <View style={styles.container}>
       {/* Navigation Header */}
-      <ScreenHeader title={t('arrival.title')} onBack={onBack} alignTitle="center" />
+      <ScreenHeader
+        title={language === 'hi' ? 'आगमन सत्यापन' : 'Verify Your Arrival'}
+        onBack={onBack}
+        alignTitle="center"
+      />
 
       <ScrollView
         contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
@@ -314,12 +319,12 @@ export const ArrivalScreen: React.FC<ArrivalScreenProps> = ({
             </View>
 
             <Text style={[styles.cardHeading, { fontSize: scaleFontSize(typography.sizes.titleSm, textScale) }]}>
-              {language === 'hi' ? 'विज़िट चेक-इन कोड दर्ज करें' : 'Enter Visit Check-in Code'}
+              {language === 'hi' ? 'अपने आगमन का सत्यापन करें' : 'Verify Your Arrival'}
             </Text>
             <Text style={[styles.stepSubtitle, { fontSize: scaleFontSize(typography.sizes.bodySm, textScale) }]}>
               {language === 'hi'
                 ? 'वरिष्ठ नागरिक या परिवार के सदस्य से उनकी स्क्रीन पर दिख रहा 4-अंकीय कोड पूछें।'
-                : 'Ask the senior or family member for the 4-digit code shown on their screen.'}
+                : 'Enter the 4-digit check-in OTP provided by the senior citizen.'}
             </Text>
 
             {/* 4 Large Digit Boxes with Teal Focus Indicators */}
@@ -421,13 +426,13 @@ export const ArrivalScreen: React.FC<ArrivalScreenProps> = ({
 
             {/* Submit Verification Button (Minimum 56dp Touch Target, Protected Against Double Taps) */}
             <Button
-              title={language === 'hi' ? 'कोड सत्यापित करें और विज़िट शुरू करें' : 'Verify Code & Start Visit'}
+              title={language === 'hi' ? 'ओटीपी सत्यापित करें और विज़िट शुरू करें' : 'Verify OTP & Start Visit'}
               variant="primary"
               loading={verifyingOtp}
-              disabled={enteredCount < 4 || verifyingOtp}
+              disabled={verifyingOtp}
               onPress={() => triggerOtpVerification()}
               style={styles.primaryButton}
-              accessibilityLabel={language === 'hi' ? 'कोड सत्यापित करें और विज़िट शुरू करें' : 'Verify Code & Start Visit'}
+              accessibilityLabel={language === 'hi' ? 'ओटीपी सत्यापित करें और विज़िट शुरू करें' : 'Verify OTP & Start Visit'}
             />
           </Card>
         </View>

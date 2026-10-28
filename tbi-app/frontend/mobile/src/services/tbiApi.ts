@@ -220,6 +220,22 @@ export const tbiApi = {
     };
   },
 
+  async startRoute(visitId: string, volunteerId: string = 'u-vol-1'): Promise<Visit> {
+    if (isMockModeActive()) {
+      const { visitFlowService } = await import('./visitFlowService');
+      return visitFlowService.startRoute(visitId);
+    }
+
+    const res = await apiFetch<Visit>(`/visits/${visitId}/start-route`, {
+      method: 'POST',
+      headers: { 'x-mock-user-id': volunteerId, 'x-mock-role': 'volunteer' },
+    });
+
+    if (res.data) return res.data;
+    const { visitFlowService } = await import('./visitFlowService');
+    return visitFlowService.startRoute(visitId);
+  },
+
   async arriveVisit(visitId: string, volunteerId: string = 'u-vol-1'): Promise<Visit> {
     if (isMockModeActive()) {
       const { visitFlowService } = await import('./visitFlowService');

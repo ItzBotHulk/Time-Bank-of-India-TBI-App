@@ -17,6 +17,27 @@ import { dataStore } from '../data/store';
  */
 export class VisitFlowController {
   /**
+   * POST /visits/:id/start-route
+   * Transition: accepted -> on_the_way
+   */
+  public static async startRoute(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.params;
+      const visit = VisitFlowService.startRoute(id);
+      res.json({
+        success: true,
+        data: visit,
+        mockNotice: 'Volunteer started travel towards senior',
+      });
+    } catch (err: any) {
+      res.status(400).json({
+        success: false,
+        error: { message: err.message || 'Failed to start route', statusCode: 400 },
+      });
+    }
+  }
+
+  /**
    * POST /visits/:id/arrive
    * Transition: on_the_way -> arrived
    */

@@ -329,7 +329,7 @@
     "successTitle": "Thank You for Your Support!",
     "successReceipt": "Mock Receipt No: {{receipt}}",
     "chooseAmount": "Choose Donation Amount",
-    "mockGatewayNotice": "[MOCK PAYMENT GATEWAY — NO ACTUAL MONEY CHARGED]",
+    "mockGatewayNotice": "Demo payment (mock) — No actual money charged",
     "minAmountToast": "Please select a minimum donation amount of ₹100."
   },
   "nav": {

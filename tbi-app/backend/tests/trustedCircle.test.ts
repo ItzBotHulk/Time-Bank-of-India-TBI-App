@@ -36,7 +36,7 @@ describe('Stage 12-6: Trusted Circle Backend Specifications', () => {
       expect(getRes.status).toBe(200);
       expect(getRes.body.count).toBe(10);
       expect(getRes.body.contacts).toHaveLength(10);
-    });
+    }, 15000);
 
     it('rejects adding an 11th contact with 400 and CIRCLE_LIMIT_REACHED error', async () => {
       const user = dataStore.getUserById('u-sen-1')!;

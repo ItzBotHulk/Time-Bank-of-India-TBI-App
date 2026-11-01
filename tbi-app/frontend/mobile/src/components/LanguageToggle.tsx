@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { colors, radii, spacing } from '../theme';
+import { colors, radii, spacing, shadows } from '../theme';
 import { fontNames } from '../theme/fonts';
 import { useTranslation } from '../i18n';
 
@@ -84,21 +84,17 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   segment: {
-    paddingVertical: 6,
-    paddingHorizontal: 14,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     borderRadius: radii.full,
-    minHeight: 34,
-    minWidth: 64,
+    minHeight: 38,
+    minWidth: 68,
     alignItems: 'center',
     justifyContent: 'center',
   },
   segmentActive: {
     backgroundColor: colors.primary,
-    shadowColor: '#111827',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+    ...shadows.raised,
   },
   text: {
     fontFamily: fontNames.sansSemiBold,

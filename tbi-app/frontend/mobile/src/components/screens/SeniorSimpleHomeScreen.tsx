@@ -12,13 +12,17 @@ import {
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radii, spacing, typography, scaleFontSize, accessibility } from '../../theme';
+import { fontNames } from '../../theme/fonts';
 import { useTranslation } from '../../i18n';
 import { useAppStore } from '../../store';
 import { ServiceType, Visit } from '../../types';
 import { Button } from '../Button';
 import { Toast } from '../Toast';
 import { BottomSheet } from '../BottomSheet';
+import { Badge } from '../Badge';
+import { VerificationCard } from '../VerificationCard';
 import { SpeakRequest } from '../SpeakRequest';
+import { ReadAloudButton } from '../ReadAloudButton';
 import { tbiApi } from '../../services/tbiApi';
 import { localMockStore } from '../../services/localMockStore';
 import { formatDateTimeDisplay, formatLocationDisplay, formatNameDisplay } from '../../utils';
@@ -26,16 +30,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export interface SeniorSimpleHomeScreenProps {
   onRequestSentSuccess?: () => void;
+  onOpenVerification?: (reason?: string) => void;
 }
 
 export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
   onRequestSentSuccess,
+  onOpenVerification,
 }) => {
   const insets = useSafeAreaInsets();
   const TAB_BAR_HEIGHT = 80;
   const bottomPadding = insets.bottom + TAB_BAR_HEIGHT + spacing.md;
 
   const { t, language } = useTranslation();
+  const isHindi = language === 'hi';
   const textScale = useAppStore((state) => state.textScale);
   const currentUser = useAppStore((state) => state.currentUser);
 
@@ -121,18 +128,66 @@ export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
 
   const otpCode = activeVisit?.checkInCode || '4817';
 
+  // -------------------------------------------------------------
+  // Safe Read-Aloud Text Generators (i18n keys only, no codes/phones)
+  // -------------------------------------------------------------
+  const getHomeText = (): string => {
+    const isHi = language === 'hi';
+    const title = t('seniorHome.title');
+    const subtitle = t('seniorHome.subtitle');
+    const askHelpGuide = isHi
+      ? 'सहायता मांगने के लिए नीचे दी गई सेवाओं में से चुनें, जैसे टहलने में साथ, किराने का सामान, या बातचीत। आपातकालीन सहायता के लिए लाल एसओएस बटन का उपयोग करें।'
+      : 'To ask for help, choose from the services below such as walking companion, groceries, or conversation. For urgent assistance, use the red Emergency SOS button.';
+    const statusNote = isVolunteerApproaching
+      ? isHi
+        ? 'आपके पास एक सक्रिय अनुरोध है: स्वयंसेवक आपकी ओर आ रहे हैं।'
+        : 'You have an active request: A volunteer is on the way.'
+      : '';
+    return `${title}. ${subtitle}. ${askHelpGuide} ${statusNote}`.trim();
+  };
+
+  const getRequestStatusText = (): string => {
+    const isHi = language === 'hi';
+    const statusText = activeVisit?.status === 'arrived'
+      ? t('seniorHome.volunteerArrived')
+      : t('seniorHome.volunteerOnTheWay');
+    const volunteerName = activeVisit?.volunteerId === 'u-vol-ravi' ? 'Ravi' : 'Riya';
+    return isHi
+      ? `अनुरोध की स्थिति: ${statusText}। आपके स्वयंसेवक ${volunteerName} हैं। जब वे पहुंचे, तो उनकी तस्वीर और नाम की पुष्टि करें।`
+      : `Request status: ${statusText}. Your volunteer is ${volunteerName}. When they arrive, please verify their photo and name.`;
+  };
+
+  const getAskForHelpText = (): string => {
+    const isHi = language === 'hi';
+    return isHi
+      ? 'सहायता मांगें: पहला कदम, जिस सहायता की आवश्यकता है उसे चुनें। दूसरा कदम, समय चुनें। तीसरा कदम, अनुरोध भेजें बटन दबाएं।'
+      : 'Ask for help: Step 1, select the kind of assistance you need. Step 2, select the time. Step 3, tap Send Request to connect with a verified volunteer.';
+  };
+
   return (
     <View style={styles.container}>
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: bottomPadding }]}
         showsVerticalScrollIndicator={false}>
-        {/* Title & Plain Language Subtitle */}
-        <Text style={[styles.mainTitle, { fontSize: scaleFontSize(typography.sizes.headline, textScale) }]}>
-          {t('seniorHome.title')}
-        </Text>
-        <Text style={[styles.subtitle, { fontSize: scaleFontSize(accessibility.seniorBodyMinSize, textScale) }]}>
-          {t('seniorHome.subtitle')}
-        </Text>
+        {/* Title & Plain Language Subtitle with ReadAloudButton */}
+        <View style={styles.titleWithListenRow}>
+          <View style={{ flex: 1, marginRight: spacing.sm }}>
+            <Text style={[styles.mainTitle, { fontSize: scaleFontSize(typography.sizes.headline, textScale) }]}>
+              {t('seniorHome.title')}
+            </Text>
+            <Text style={[styles.subtitle, { fontSize: scaleFontSize(accessibility.seniorBodyMinSize, textScale) }]}>
+              {t('seniorHome.subtitle')}
+            </Text>
+          </View>
+          <ReadAloudButton getText={getHomeText} style={{ alignSelf: 'flex-start', marginTop: spacing.xs }} />
+        </View>
+
+        {/* Verification Status Card */}
+        <VerificationCard
+          onVerifyPress={() => onOpenVerification && onOpenVerification()}
+          onResubmitPress={(reason) => onOpenVerification && onOpenVerification(reason)}
+          style={{ marginBottom: spacing.md }}
+        />
 
         {/* 1. SENIOR VISIT CODE CARD: Shown ONLY while volunteer is on the way or arrived.
             Hides once visit is in_progress, completed, or cancelled. */}
@@ -142,7 +197,7 @@ export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
             accessible={true}
             accessibilityRole="summary"
             accessibilityLabel={`${t('seniorHome.yourVisitCode')}: ${otpCode.split('').join(' ')}. ${t('seniorHome.shareOnlyWithVolunteer')}`}>
-            {/* Status Pill & Demo Mock Badge */}
+            {/* Status Pill & Demo Mock Badge with ReadAloud */}
             <View style={styles.visitHeaderRow}>
               <View
                 style={[
@@ -161,6 +216,7 @@ export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
                     : t('seniorHome.volunteerOnTheWay')}
                 </Text>
               </View>
+              <ReadAloudButton getText={getRequestStatusText} style={{ marginLeft: 'auto' }} />
             </View>
 
             {/* Title in Plain Language */}
@@ -179,6 +235,28 @@ export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
                   </Text>
                 </View>
               ))}
+            </View>
+
+            {/* Volunteer Details & TBI Verification Badge */}
+            <View style={styles.volunteerDetailsBox}>
+              <View style={styles.volunteerDetailsLeft}>
+                <Ionicons name="person-circle-outline" size={32} color={colors.primary} />
+                <View style={{ marginLeft: spacing.xs }}>
+                  <Text style={styles.volunteerDetailsName}>
+                    {activeVisit?.volunteerId === 'u-vol-ravi' ? 'Ravi Kumar' : 'Riya Sharma'}
+                  </Text>
+                  <Text style={styles.volunteerDetailsRole}>
+                    {language === 'hi' ? 'समय बैंक स्वयंसेवक' : 'Time Bank Volunteer'}
+                  </Text>
+                </View>
+              </View>
+              {localMockStore.getVerification(activeVisit?.volunteerId || 'u-vol-1')?.status === 'verified' && (
+                <Badge
+                  label={t('verification.verifiedByTbi') || (language === 'hi' ? 'टीबीआई द्वारा सत्यापित' : 'Verified by TBI')}
+                  variant="success"
+                  isHindi={language === 'hi'}
+                />
+              )}
             </View>
 
             {/* Prominent Security Notice */}
@@ -220,11 +298,19 @@ export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
               accessibilityRole="button"
               accessibilityLabel={language === 'hi' ? 'सूचना हटाएं' : 'Dismiss notification'}>
               <Text style={styles.cancelDismissText}>
-                {language === 'hi' ? 'समझ गए (बंद करें)' : 'Understood (Dismiss)'}
+                {language === 'hi' ? 'समझ गए' : 'Dismiss'}
               </Text>
             </TouchableOpacity>
           </View>
         )}
+
+        {/* Service Selection Header with ReadAloudButton */}
+        <View style={styles.sectionHeaderRow}>
+          <Text style={[styles.sectionHeading, { fontSize: scaleFontSize(typography.sizes.titleSm, textScale) }]}>
+            {isHindi ? 'सहायता चुनें' : 'Choose Service'}
+          </Text>
+          <ReadAloudButton getText={getAskForHelpText} />
+        </View>
 
         {/* 2x2 Large High-Contrast Service Selection Grid */}
         <View style={styles.grid}>
@@ -303,7 +389,7 @@ export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
         {/* Voice Input (Mock) & Notes Area */}
         <View style={styles.voiceSection}>
           <Text style={[styles.sectionLabel, { fontSize: scaleFontSize(14, textScale) }]}>
-            {language === 'hi' ? 'विवरण (बोलें या लिखें)' : 'Details (Speak or Type)'}
+            {language === 'hi' ? 'अनुरोध विवरण' : 'Request Details'}
           </Text>
 
           {/* SpeakRequest: 56dp+ touch target, mock banner, 2-sec simulation */}
@@ -415,6 +501,23 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: 110,
     gap: spacing.md,
+  },
+  titleWithListenRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xs,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.xs,
+    marginBottom: 4,
+  },
+  sectionHeading: {
+    fontWeight: '800',
+    color: colors.textPrimary,
   },
   mainTitle: {
     fontWeight: '800',
@@ -704,6 +807,31 @@ const styles = StyleSheet.create({
     color: colors.textInverse,
     fontWeight: '800',
     fontSize: 14,
+  },
+  volunteerDetailsBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFFFFF',
+    borderRadius: radii.md,
+    padding: spacing.sm,
+    marginTop: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  volunteerDetailsLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  volunteerDetailsName: {
+    fontFamily: fontNames.sansBold,
+    fontSize: 14,
+    color: colors.textPrimary,
+  },
+  volunteerDetailsRole: {
+    fontFamily: fontNames.sansRegular,
+    fontSize: 12,
+    color: colors.textSecondary,
   },
 });
 

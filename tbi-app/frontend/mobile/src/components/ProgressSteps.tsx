@@ -108,11 +108,8 @@ const styles = StyleSheet.create({
   },
   circleActive: {
     backgroundColor: colors.primary,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 3,
+    borderWidth: 2,
+    borderColor: colors.primaryDark,
   },
   circleInactive: {
     backgroundColor: colors.surface,

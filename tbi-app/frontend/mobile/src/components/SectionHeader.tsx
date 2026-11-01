@@ -80,8 +80,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    paddingVertical: 4,
-    paddingHorizontal: 4,
+    paddingVertical: 6,
+    paddingHorizontal: 6,
+    minHeight: 36,
   },
   actionText: {
     fontFamily: fontNames.sansSemiBold,

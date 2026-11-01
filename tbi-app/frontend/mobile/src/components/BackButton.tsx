@@ -102,8 +102,8 @@ export const BackButton: React.FC<BackButtonProps> = ({
 
 const styles = StyleSheet.create({
   buttonBase: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
     borderRadius: radii.round,
     borderWidth: 1,
     alignItems: 'center',

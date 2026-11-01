@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -7,48 +7,29 @@ import {
   ScrollView,
   Platform,
   Image,
+  TextInput,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
-import { colors, radii, spacing, typography } from '../../theme';
+import { colors, radii, spacing, typography, scaleFontSize } from '../../theme';
 import { fontNames } from '../../theme/fonts';
 import { useTranslation } from '../../i18n';
 import { useAppStore } from '../../store';
-import { UserRole } from '../../types';
+import { UserRole, User } from '../../types';
 import { Button } from '../Button';
 import { TextField } from '../TextField';
-import { TbiLogo } from '../TbiLogo';
 import { LanguageToggle } from '../LanguageToggle';
 import { Toast } from '../Toast';
 import { Screen } from '../Screen';
+import { tbiApi } from '../../services/tbiApi';
 
 export interface LoginScreenProps {
   onLoginSuccess: () => void;
   onNavigateToRegister?: () => void;
 }
 
-const GoogleIcon = () => (
-  <Svg width={18} height={18} viewBox="0 0 48 48">
-    <Path
-      fill="#EA4335"
-      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-    />
-    <Path
-      fill="#4285F4"
-      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-    />
-    <Path
-      fill="#FBBC05"
-      d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.79l7.97-6.2z"
-    />
-    <Path
-      fill="#34A853"
-      d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-    />
-  </Svg>
-);
+type LoginTab = 'otp' | 'pin';
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   onLoginSuccess,
@@ -60,89 +41,180 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   const setCurrentUser = useAppStore((state) => state.setCurrentUser);
   const setCurrentRole = useAppStore((state) => state.setCurrentRole);
+  const textScale = useAppStore((state) => state.textScale);
 
-  const [identifier, setIdentifier] = useState('9876543210');
-  const [password, setPassword] = useState('password123');
-  const [selectedRole, setSelectedRole] = useState<UserRole>('volunteer');
+  const [activeTab, setActiveTab] = useState<LoginTab>('otp');
+  const [phone, setPhone] = useState('9833344556');
+  const [phoneError, setPhoneError] = useState('');
+
+  // Quick PIN state
+  const [pin, setPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
+  const [pinError, setPinError] = useState('');
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
+  const [lockoutRemaining, setLockoutRemaining] = useState<string>('');
   const [loading, setLoading] = useState(false);
-  const [identifierError, setIdentifierError] = useState('');
-  const [passwordError, setPasswordError] = useState('');
+  const [showDemoAccounts, setShowDemoAccounts] = useState(false);
+
+  // OTP state
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpError, setOtpError] = useState('');
+
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const handleLogin = async () => {
-    let hasError = false;
-    setIdentifierError('');
-    setPasswordError('');
+  const pinInputRef = useRef<any>(null);
+  const otpInputRef = useRef<any>(null);
 
-    if (!identifier.trim()) {
-      setIdentifierError(isHindi ? 'कृपया मोबाइल नंबर या ईमेल दर्ज करें' : 'Please enter mobile number or email');
-      hasError = true;
-    } else if (identifier.length < 5) {
-      setIdentifierError(isHindi ? 'मान्य 10-अंकीय नंबर दर्ज करें' : 'Enter a valid identifier');
-      hasError = true;
+  // Lockout countdown timer
+  useEffect(() => {
+    if (!lockedUntil) {
+      setLockoutRemaining('');
+      return;
     }
 
-    if (!password) {
-      setPasswordError(isHindi ? 'कृपया अपना पासवर्ड दर्ज करें' : 'Please enter your password');
-      hasError = true;
+    const updateCountdown = () => {
+      const remainingMs = lockedUntil - Date.now();
+      if (remainingMs <= 0) {
+        setLockedUntil(null);
+        setLockoutRemaining('');
+        setPinError('');
+      } else {
+        const totalSeconds = Math.ceil(remainingMs / 1000);
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        setLockoutRemaining(`${mins}:${secs < 10 ? '0' : ''}${secs}`);
+      }
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }, [lockedUntil]);
+
+  const validatePhone = (value: string): boolean => {
+    const clean = value.replace(/\D/g, '');
+    if (!clean) {
+      setPhoneError(isHindi ? 'कृपया 10-अंकीय मोबाइल नंबर दर्ज करें' : 'Please enter a 10-digit mobile number');
+      return false;
     }
-
-    if (hasError) return;
-
-    setLoading(true);
-    try {
-      Haptics.selectionAsync();
-    } catch {
-      // Haptics optional
+    if (clean.length < 10) {
+      setPhoneError(isHindi ? 'मोबाइल नंबर 10 अंकों का होना चाहिए' : 'Phone number must be 10 digits');
+      return false;
     }
-
-    // Set demo user state
-    setTimeout(() => {
-      const user = {
-        id: selectedRole === 'senior' ? 'u-sen-1' : selectedRole === 'family' ? 'u-fam-1' : 'u-vol-1',
-        name: selectedRole === 'senior' ? 'Asha Devi' : selectedRole === 'family' ? 'Vikram Devi' : 'Riya Sharma',
-        phone: '+91 98765 43210',
-        role: selectedRole,
-        language: language,
-        unitId: 'unit-jaipur-1',
-        status: 'active' as const,
-        emergencyContacts: [
-          { name: 'Sanjay Sharma', phone: '+91 98765 00001', relation: 'Family' },
-        ],
-      };
-
-      setCurrentUser(user);
-      setCurrentRole(selectedRole);
-      setLoading(false);
-      onLoginSuccess();
-    }, 400);
+    setPhoneError('');
+    return true;
   };
 
-  const handleDemoSignIn = (methodName: string) => {
-    setToastMessage(isHindi ? `डेमो साइन इन (${methodName})` : `Demo sign-in (${methodName})`);
+  const handleSendOtp = async () => {
+    if (!validatePhone(phone)) return;
+    setLoading(true);
+    setOtpError('');
     try {
-      Haptics.selectionAsync();
-    } catch {
-      // Haptics optional
+      try { await Haptics.selectionAsync(); } catch {}
+      // Format phone with +91
+      const cleanPhone = phone.startsWith('+91') ? phone : `+91 ${phone.replace(/\D/g, '')}`;
+      await tbiApi.sendOtp(cleanPhone);
+      setOtpSent(true);
+      setToastMessage(isHindi ? 'डेमो OTP भेजा गया: 1234' : 'Demo OTP sent: 1234');
+    } catch (err: any) {
+      setOtpError(err.message || 'Failed to send OTP');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (otpCode.length < 4) {
+      setOtpError(isHindi ? 'कृपया 4-अंकीय OTP दर्ज करें' : 'Please enter 4-digit OTP');
+      return;
+    }
+    setLoading(true);
+    setOtpError('');
+    try {
+      try { await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); } catch {}
+      const cleanPhone = phone.startsWith('+91') ? phone : `+91 ${phone.replace(/\D/g, '')}`;
+      const res = await tbiApi.verifyOtp(cleanPhone, otpCode);
+      if (res && res.user) {
+        setCurrentUser(res.user);
+        const roleToSet = res.user.activeRole || res.user.role || 'volunteer';
+        setCurrentRole(roleToSet);
+        onLoginSuccess();
+      }
+    } catch (err: any) {
+      setOtpError(err.message || 'Invalid OTP');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLoginWithPin = async () => {
+    if (!validatePhone(phone)) return;
+    if (pin.length !== 4) {
+      setPinError(isHindi ? 'कृपया 4-अंकीय पिन दर्ज करें' : 'Please enter 4-digit PIN');
+      return;
     }
 
-    setTimeout(() => {
-      const user = {
-        id: selectedRole === 'senior' ? 'u-sen-1' : selectedRole === 'family' ? 'u-fam-1' : 'u-vol-1',
-        name: selectedRole === 'senior' ? 'Asha Devi' : selectedRole === 'family' ? 'Vikram Devi' : 'Riya Sharma',
-        phone: '+91 98765 43210',
-        role: selectedRole,
-        language: language,
-        unitId: 'unit-jaipur-1',
-        status: 'active' as const,
-        emergencyContacts: [
-          { name: 'Sanjay Sharma', phone: '+91 98765 00001', relation: 'Family' },
-        ],
-      };
-      setCurrentUser(user);
-      setCurrentRole(selectedRole);
-      onLoginSuccess();
-    }, 700);
+    if (lockedUntil && lockedUntil > Date.now()) {
+      return;
+    }
+
+    setLoading(true);
+    setPinError('');
+    try {
+      try { await Haptics.selectionAsync(); } catch {}
+      const cleanPhone = phone.startsWith('+91') ? phone : `+91 ${phone.replace(/\D/g, '')}`;
+      // Never log the PIN!
+      const res = await tbiApi.loginWithPin(cleanPhone, pin);
+      if (res && res.user) {
+        setCurrentUser(res.user);
+        const roleToSet = res.user.activeRole || res.user.role || 'volunteer';
+        setCurrentRole(roleToSet);
+        onLoginSuccess();
+      }
+    } catch (err: any) {
+      if (err.code === 'PIN_LOCKED' || err.lockedUntil) {
+        const lockTime = err.lockedUntil || (Date.now() + 15 * 60 * 1000);
+        setLockedUntil(lockTime);
+        setPinError(
+          t('login.pinLockoutCountdown', { time: lockoutRemaining || '15:00' })
+        );
+      } else {
+        // Generic error message without revealing if phone or PIN was wrong
+        setPinError(t('login.pinGenericError') || 'Incorrect PIN or phone number not found');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotPin = () => {
+    setActiveTab('otp');
+    setPin('');
+    setPinError('');
+    setToastMessage(isHindi ? 'OTP मोड पर स्विच किया गया' : 'Switched to Phone OTP mode');
+  };
+
+  const handleQuickDemoSelect = (pPhone: string, pRole: UserRole, pName: string, pPin?: string) => {
+    setPhone(pPhone);
+    setPinError('');
+    setOtpError('');
+    if (pPin) {
+      setActiveTab('pin');
+      setPin(pPin);
+      setToastMessage(
+        isHindi
+          ? `${pName} (${pRole}) का विवरण और पिन भरा गया`
+          : `Filled details for ${pName} (${pRole})`
+      );
+    } else {
+      setActiveTab('otp');
+      setToastMessage(
+        isHindi
+          ? `${pName} (${pRole}) का नंबर भरा गया`
+          : `Filled phone for ${pName} (${pRole})`
+      );
+    }
   };
 
   return (
@@ -170,7 +242,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           accessibilityLabel="Time Bank of India Trust (REGD) Official Logo"
         />
         <Text style={styles.trustSubtitle}>
-          {isHindi ? 'पंजीकृत चैरिटेबल ट्रस्ट (REGD)' : 'Registered Charitable Trust (REGD)'}
+          {isHindi ? 'पंजीकृत चैरिटेबल ट्रस्ट' : 'Registered Charitable Trust'}
         </Text>
       </View>
 
@@ -186,143 +258,330 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           style={[styles.welcomeSubtitle, isHindi && styles.hindiSubtitle]}
           maxFontSizeMultiplier={1.2}
         >
-          {isHindi ? 'जारी रखने के लिए अपने खाते में साइन इन करें' : 'Sign in to continue to Time Bank of India'}
+          {isHindi ? 'जारी रखने के लिए साइन इन करें' : 'Sign in to continue to Time Bank of India'}
         </Text>
       </View>
 
-      {/* Role Selection Tabs for Demo Experience */}
-      <View style={styles.roleTabsWrap}>
-        <Text style={styles.roleTabsLabel}>
-          {isHindi ? 'भूमिका चुनें (Demo Role)' : 'Demo Active Role:'}
-        </Text>
-        <View style={styles.roleTabs}>
-          {(['volunteer', 'senior', 'family'] as UserRole[]).map((role) => {
-            const isSelected = selectedRole === role;
-            const label =
-              role === 'volunteer'
-                ? isHindi ? 'स्वयंसेवक' : 'Volunteer'
-                : role === 'senior'
-                ? isHindi ? 'वरिष्ठ नागरिक' : 'Senior'
-                : isHindi ? 'परिवार' : 'Family';
+      {/* Main Login Card */}
+      <View style={styles.formCard}>
+        {/* Segmented Control: Phone OTP | Quick PIN */}
+        <View style={styles.segmentedControl}>
+          <TouchableOpacity
+            style={[styles.segmentBtn, activeTab === 'otp' && styles.segmentBtnActive]}
+            onPress={() => {
+              setActiveTab('otp');
+              setPinError('');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t('login.phoneOtpTab')}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name="chatbox-ellipses-outline"
+              size={16}
+              color={activeTab === 'otp' ? colors.primary : colors.textSecondary}
+              style={{ marginRight: 6 }}
+            />
+            <Text
+              style={[
+                styles.segmentText,
+                activeTab === 'otp' && styles.segmentTextActive,
+                isHindi && styles.hindiText,
+              ]}
+            >
+              {t('login.phoneOtpTab')}
+            </Text>
+          </TouchableOpacity>
 
-            return (
-              <TouchableOpacity
-                key={role}
-                onPress={() => setSelectedRole(role)}
-                style={[styles.roleTab, isSelected && styles.roleTabSelected]}
-                accessibilityRole="button"
-                accessibilityLabel={`Select ${label} demo role`}
-                activeOpacity={0.8}
-              >
-                <Text
-                  style={[
-                    styles.roleTabText,
-                    isSelected ? styles.roleTabTextSelected : styles.roleTabTextUnselected,
-                    isHindi && styles.hindiTabText,
-                  ]}
+          <TouchableOpacity
+            style={[styles.segmentBtn, activeTab === 'pin' && styles.segmentBtnActive]}
+            onPress={() => {
+              setActiveTab('pin');
+              setOtpError('');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t('login.quickPinTab')}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name="keypad-outline"
+              size={16}
+              color={activeTab === 'pin' ? colors.primary : colors.textSecondary}
+              style={{ marginRight: 6 }}
+            />
+            <Text
+              style={[
+                styles.segmentText,
+                activeTab === 'pin' && styles.segmentTextActive,
+                isHindi && styles.hindiText,
+              ]}
+            >
+              {t('login.quickPinTab')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Common Mobile Number Input */}
+        <TextField
+          label={t('login.phoneLabel')}
+          placeholder={t('login.phonePlaceholder')}
+          leadingIcon="call-outline"
+          value={phone}
+          onChangeText={(text) => {
+            setPhone(text);
+            if (phoneError) setPhoneError('');
+          }}
+          error={phoneError}
+          keyboardType="phone-pad"
+          isHindi={isHindi}
+        />
+
+        {/* TAB 1: PHONE OTP MODE */}
+        {activeTab === 'otp' && (
+          <View style={styles.tabContent}>
+            {!otpSent ? (
+              <Button
+                title={t('login.sendOtp')}
+                onPress={handleSendOtp}
+                loading={loading}
+                variant="primary"
+                style={styles.actionBtn}
+              />
+            ) : (
+              <View style={styles.otpSection}>
+                <Text style={[styles.codeLabel, isHindi && styles.hindiText]}>
+                  {t('login.enterOtp')}
+                </Text>
+
+                {/* 4-Box Visual Code Input */}
+                <TouchableOpacity
+                  style={styles.boxesRow}
+                  activeOpacity={1}
+                  onPress={() => otpInputRef.current?.focus()}
                 >
-                  {label}
+                  {[0, 1, 2, 3].map((idx) => {
+                    const digit = otpCode[idx] || '';
+                    const isFocused = otpCode.length === idx;
+                    return (
+                      <View
+                        key={idx}
+                        style={[
+                          styles.codeBox,
+                          isFocused && styles.codeBoxFocused,
+                          digit ? styles.codeBoxFilled : null,
+                        ]}
+                      >
+                        <Text style={styles.codeDigit}>{digit}</Text>
+                      </View>
+                    );
+                  })}
+                </TouchableOpacity>
+
+                {/* Hidden native input */}
+                <TextInput
+                  ref={otpInputRef}
+                  value={otpCode}
+                  onChangeText={(text) => {
+                    const clean = text.replace(/\D/g, '').slice(0, 4);
+                    setOtpCode(clean);
+                    if (otpError) setOtpError('');
+                  }}
+                  keyboardType="number-pad"
+                  maxLength={4}
+                  style={styles.hiddenInput}
+                  autoFocus={true}
+                />
+
+                {otpError ? <Text style={styles.errorText}>{otpError}</Text> : null}
+
+                {/* Autofill Demo Pill */}
+                <TouchableOpacity
+                  onPress={() => {
+                    setOtpCode('1234');
+                    setOtpError('');
+                  }}
+                  style={styles.demoPill}
+                  accessibilityRole="button"
+                  accessibilityLabel="Autofill demo OTP"
+                >
+                  <Ionicons name="flash-outline" size={14} color={colors.primary} />
+                  <Text style={[styles.demoPillText, isHindi && styles.hindiText]}>
+                    {t('login.autofillOtp')}
+                  </Text>
+                </TouchableOpacity>
+
+                <Button
+                  title={t('login.verifyOtp')}
+                  onPress={handleVerifyOtp}
+                  loading={loading}
+                  variant="primary"
+                  style={styles.actionBtn}
+                />
+              </View>
+            )}
+          </View>
+        )}
+
+        {/* TAB 2: QUICK PIN MODE */}
+        {activeTab === 'pin' && (
+          <View style={styles.tabContent}>
+            <View style={styles.pinHeaderRow}>
+              <Text style={[styles.codeLabel, isHindi && styles.hindiText]}>
+                {t('login.enter4DigitPin')}
+              </Text>
+              <TouchableOpacity
+                onPress={() => setShowPin(!showPin)}
+                style={styles.showPinBtn}
+                accessibilityRole="button"
+                accessibilityLabel={showPin ? 'Hide PIN' : 'Show PIN'}
+              >
+                <Ionicons
+                  name={showPin ? 'eye-off-outline' : 'eye-outline'}
+                  size={18}
+                  color={colors.primary}
+                />
+                <Text style={[styles.showPinText, isHindi && styles.hindiText]}>
+                  {showPin ? (isHindi ? 'छिपाएं' : 'Hide') : (isHindi ? 'दिखाएं' : 'Show')}
                 </Text>
               </TouchableOpacity>
-            );
-          })}
-        </View>
+            </View>
+
+            {/* 4-Box Visual PIN Input */}
+            <TouchableOpacity
+              style={styles.boxesRow}
+              activeOpacity={1}
+              onPress={() => pinInputRef.current?.focus()}
+            >
+              {[0, 1, 2, 3].map((idx) => {
+                const char = pin[idx] || '';
+                const isFocused = pin.length === idx;
+                return (
+                  <View
+                    key={idx}
+                    style={[
+                      styles.codeBox,
+                      isFocused && styles.codeBoxFocused,
+                      char ? styles.codeBoxFilled : null,
+                      lockedUntil ? styles.codeBoxLocked : null,
+                    ]}
+                  >
+                    <Text style={styles.codeDigit}>
+                      {char ? (showPin ? char : '•') : ''}
+                    </Text>
+                  </View>
+                );
+              })}
+            </TouchableOpacity>
+
+            {/* Hidden native input */}
+            <TextInput
+              ref={pinInputRef}
+              value={pin}
+              onChangeText={(text) => {
+                const clean = text.replace(/\D/g, '').slice(0, 4);
+                setPin(clean);
+                if (pinError) setPinError('');
+              }}
+              keyboardType="number-pad"
+              maxLength={4}
+              editable={!lockedUntil}
+              style={styles.hiddenInput}
+            />
+
+            {/* Error or Lockout Countdown Banner */}
+            {lockedUntil ? (
+              <View style={styles.lockoutBanner}>
+                <Ionicons name="time-outline" size={18} color={colors.danger} />
+                <Text style={[styles.lockoutText, isHindi && styles.hindiText]}>
+                  {t('login.pinLockoutCountdown', { time: lockoutRemaining || '15:00' })}
+                </Text>
+              </View>
+            ) : pinError ? (
+              <Text style={styles.errorText}>{pinError}</Text>
+            ) : null}
+
+            {/* Forgot PIN? Use OTP Link */}
+            <TouchableOpacity
+              onPress={handleForgotPin}
+              style={styles.forgotPinBtn}
+              accessibilityRole="button"
+              accessibilityLabel={t('login.forgotPinLink')}
+            >
+              <Text style={[styles.forgotPinText, isHindi && styles.hindiText]}>
+                {t('login.forgotPinLink')}
+              </Text>
+            </TouchableOpacity>
+
+            {/* Sign In with PIN Button */}
+            <Button
+              title={t('login.signInWithPin')}
+              onPress={handleLoginWithPin}
+              loading={loading}
+              disabled={!!lockedUntil || pin.length !== 4}
+              variant="primary"
+              style={styles.actionBtn}
+            />
+          </View>
+        )}
       </View>
 
-      {/* Main Login Form Card */}
-      <View style={styles.formCard}>
-        {/* Identifier Field */}
-        <TextField
-          label={isHindi ? 'मोबाइल नंबर या ईमेल' : 'Mobile number or email'}
-          placeholder={isHindi ? '10-अंकीय मोबाइल नंबर' : 'e.g. 9876543210'}
-          leadingIcon="call-outline"
-          value={identifier}
-          onChangeText={(text) => {
-            setIdentifier(text);
-            if (identifierError) setIdentifierError('');
-          }}
-          error={identifierError}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          isHindi={isHindi}
-        />
-
-        {/* Password Field */}
-        <TextField
-          label={isHindi ? 'पासवर्ड' : 'Password'}
-          placeholder="••••••••"
-          leadingIcon="lock-closed-outline"
-          isPassword={true}
-          value={password}
-          onChangeText={(text) => {
-            setPassword(text);
-            if (passwordError) setPasswordError('');
-          }}
-          error={passwordError}
-          isHindi={isHindi}
-        />
-
-        {/* Forgot Password Link */}
+      {/* Seed Testing Quick Switch */}
+      <View style={styles.seedSection}>
         <TouchableOpacity
-          onPress={() => setToastMessage(isHindi ? 'पासवर्ड रीसेट लिंक भेजा गया (Demo)' : 'Password reset link sent (Demo)')}
-          style={styles.forgotPassBtn}
+          style={styles.demoAccountsToggle}
+          onPress={() => setShowDemoAccounts((prev) => !prev)}
+          accessible={true}
           accessibilityRole="button"
-          accessibilityLabel={isHindi ? 'पासवर्ड भूल गए?' : 'Forgot password?'}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityLabel={isHindi ? 'डेमो टेस्ट खाते' : 'Demo Test Accounts'}
+          activeOpacity={0.75}
         >
-          <Text style={[styles.forgotPassText, isHindi && styles.hindiText]}>
-            {isHindi ? 'पासवर्ड भूल गए?' : 'Forgot password?'}
+          <Ionicons name="sparkles-outline" size={13} color={colors.textSecondary} />
+          <Text style={[styles.seedLabel, isHindi && styles.hindiText]}>
+            {isHindi ? 'डेमो टेस्ट खाते' : 'Demo Test Accounts'}
           </Text>
+          <Ionicons
+            name={showDemoAccounts ? 'chevron-up' : 'chevron-down'}
+            size={13}
+            color={colors.textMuted}
+          />
         </TouchableOpacity>
 
-        {/* Primary Login Button */}
-        <Button
-          title={isHindi ? 'लॉग इन करें' : 'Login'}
-          onPress={handleLogin}
-          loading={loading}
-          variant="primary"
-          style={styles.loginBtn}
-        />
+        {showDemoAccounts && (
+          <View style={styles.seedButtonsRow}>
+            <TouchableOpacity
+              style={styles.seedBtn}
+              onPress={() => handleQuickDemoSelect('9833344556', 'senior', 'Kailash Chand', '1234')}
+              accessibilityRole="button"
+            >
+              <Text style={styles.seedBtnTitle}>Kailash (Dual Role)</Text>
+              <Text style={styles.seedBtnSub}>PIN: 1234</Text>
+            </TouchableOpacity>
 
-        {/* Or Continue With Divider */}
-        <View style={styles.dividerRow}>
-          <View style={styles.dividerLine} />
-          <Text style={[styles.dividerText, isHindi && styles.hindiDividerText]}>
-            {isHindi ? 'या इसके साथ जारी रखें' : 'or continue with'}
-          </Text>
-          <View style={styles.dividerLine} />
-        </View>
+            <TouchableOpacity
+              style={styles.seedBtn}
+              onPress={() => handleQuickDemoSelect('9876543210', 'volunteer', 'Riya Sharma')}
+              accessibilityRole="button"
+            >
+              <Text style={styles.seedBtnTitle}>Riya (Volunteer)</Text>
+              <Text style={styles.seedBtnSub}>OTP Login</Text>
+            </TouchableOpacity>
 
-        {/* Social / Alternate Login Outline Buttons */}
-        <View style={styles.socialButtonsRow}>
-          <TouchableOpacity
-            style={styles.socialBtn}
-            onPress={() => handleDemoSignIn('Google')}
-            accessibilityRole="button"
-            accessibilityLabel="Continue with Google"
-            activeOpacity={0.8}
-          >
-            <GoogleIcon />
-            <Text style={styles.socialBtnText}>Google</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.socialBtn}
-            onPress={() => handleDemoSignIn('Phone OTP')}
-            accessibilityRole="button"
-            accessibilityLabel="Sign in with Phone OTP"
-            activeOpacity={0.8}
-          >
-            <Ionicons name="chatbox-ellipses-outline" size={18} color={colors.primary} />
-            <Text style={styles.socialBtnText}>Phone OTP</Text>
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity
+              style={styles.seedBtn}
+              onPress={() => handleQuickDemoSelect('9822233445', 'senior', 'Asha Devi')}
+              accessibilityRole="button"
+            >
+              <Text style={styles.seedBtnTitle}>Asha (Senior)</Text>
+              <Text style={styles.seedBtnSub}>OTP Login</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
 
       {/* Footer: Sign Up */}
       <View style={styles.footerSection}>
         <Text style={[styles.footerText, isHindi && styles.hindiText]}>
-          {isHindi ? 'खाता नहीं है?' : "Don't have an account?"}{' '}
+          {t('login.noAccount')}{' '}
         </Text>
         <TouchableOpacity
           onPress={() => {
@@ -334,20 +593,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           }}
           accessibilityRole="button"
           accessibilityLabel="Sign up for a new account"
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <Text style={[styles.signUpLink, isHindi && styles.hindiSignUpLink]}>
-            {isHindi ? 'साइन अप करें' : 'Sign up'}
+            {t('login.signUpLink')}
           </Text>
         </TouchableOpacity>
       </View>
 
-      {/* Demo Toast */}
+      {/* Toast Feedback */}
       {toastMessage && (
-        <Toast
-          message={toastMessage}
-          onHide={() => setToastMessage(null)}
-        />
+        <Toast message={toastMessage} onHide={() => setToastMessage(null)} />
       )}
     </Screen>
   );
@@ -373,8 +628,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   officialLogo: {
-    width: 108,
-    height: 108,
+    width: 104,
+    height: 104,
   },
   trustSubtitle: {
     fontFamily: fontNames.sansSemiBold,
@@ -414,51 +669,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 22,
   },
-  roleTabsWrap: {
-    marginBottom: spacing.md,
-  },
-  roleTabsLabel: {
-    fontFamily: fontNames.sansSemiBold,
-    fontSize: 11,
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 6,
-  },
-  roleTabs: {
-    flexDirection: 'row',
-    backgroundColor: colors.surfaceWarm,
-    borderRadius: radii.control,
-    padding: 3,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: 4,
-  },
-  roleTab: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: radii.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  roleTabSelected: {
-    backgroundColor: colors.primary,
-  },
-  roleTabText: {
-    fontFamily: fontNames.sansSemiBold,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  roleTabTextSelected: {
-    color: '#FFFFFF',
-  },
-  roleTabTextUnselected: {
-    color: colors.textSecondary,
-  },
-  hindiTabText: {
-    fontFamily: fontNames.devanagariSemiBold,
-    fontSize: 12,
-  },
   formCard: {
     backgroundColor: colors.surface,
     borderRadius: radii.card,
@@ -470,73 +680,219 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 6,
     elevation: 2,
-  },
-  forgotPassBtn: {
-    alignSelf: 'flex-end',
-    marginBottom: spacing.md,
-    marginTop: -4,
-  },
-  forgotPassText: {
-    fontFamily: fontNames.sansSemiBold,
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.primary,
-  },
-  hindiText: {
-    fontFamily: fontNames.devanagariMedium,
-  },
-  loginBtn: {
-    height: 54,
     marginBottom: spacing.md,
   },
-  dividerRow: {
+  segmentedControl: {
     flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: spacing.sm,
-    gap: spacing.sm,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: colors.border,
-  },
-  dividerText: {
-    fontFamily: fontNames.sansRegular,
-    fontSize: 12,
-    color: colors.textMuted,
-  },
-  hindiDividerText: {
-    fontFamily: fontNames.devanagariRegular,
-    fontSize: 12,
-  },
-  socialButtonsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  socialBtn: {
-    flex: 1,
-    height: 48,
+    backgroundColor: colors.surfaceWarm,
     borderRadius: radii.control,
-    borderWidth: 1.2,
+    padding: 4,
+    borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    marginBottom: spacing.md,
+  },
+  segmentBtn: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    paddingVertical: 10,
+    borderRadius: radii.sm,
   },
-  socialBtnText: {
+  segmentBtnActive: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  segmentText: {
+    fontFamily: fontNames.sansMedium,
+    fontSize: 13,
+    color: colors.textSecondary,
+  },
+  segmentTextActive: {
+    fontFamily: fontNames.sansBold,
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  tabContent: {
+    marginTop: spacing.xs,
+  },
+  otpSection: {
+    marginTop: spacing.xs,
+  },
+  codeLabel: {
     fontFamily: fontNames.sansSemiBold,
     fontSize: 13,
-    fontWeight: '600',
     color: colors.textPrimary,
+    marginBottom: spacing.xs,
+  },
+  pinHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  showPinBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  showPinText: {
+    fontFamily: fontNames.sansMedium,
+    fontSize: 12,
+    color: colors.primary,
+  },
+  boxesRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginVertical: spacing.sm,
+    gap: 10,
+  },
+  codeBox: {
+    flex: 1,
+    height: 54,
+    borderRadius: radii.control,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  codeBoxFocused: {
+    borderColor: colors.primary,
+    backgroundColor: '#FFFFFF',
+  },
+  codeBoxFilled: {
+    borderColor: colors.primary,
+    backgroundColor: '#FFFFFF',
+  },
+  codeBoxLocked: {
+    borderColor: colors.danger,
+    backgroundColor: '#FEF2F2',
+  },
+  codeDigit: {
+    fontFamily: fontNames.sansBold,
+    fontSize: 22,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  hiddenInput: {
+    position: 'absolute',
+    opacity: 0,
+    width: 1,
+    height: 1,
+  },
+  errorText: {
+    fontFamily: fontNames.sansMedium,
+    fontSize: 12,
+    color: colors.danger,
+    marginBottom: spacing.xs,
+  },
+  lockoutBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderRadius: radii.sm,
+    padding: spacing.sm,
+    gap: 8,
+    marginBottom: spacing.sm,
+  },
+  lockoutText: {
+    fontFamily: fontNames.sansMedium,
+    fontSize: 12,
+    color: colors.danger,
+    flex: 1,
+  },
+  forgotPinBtn: {
+    alignSelf: 'flex-end',
+    marginBottom: spacing.md,
+    marginTop: 2,
+  },
+  forgotPinText: {
+    fontFamily: fontNames.sansSemiBold,
+    fontSize: 13,
+    color: colors.primary,
+  },
+  demoPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: colors.primaryLight,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+    borderRadius: radii.round,
+    gap: 4,
+    marginBottom: spacing.md,
+  },
+  demoPillText: {
+    fontFamily: fontNames.sansMedium,
+    fontSize: 12,
+    color: colors.primary,
+  },
+  actionBtn: {
+    height: 52,
+    marginTop: spacing.xs,
+  },
+  seedSection: {
+    marginBottom: spacing.md,
+  },
+  demoAccountsToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    alignSelf: 'center',
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceWarm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: 8,
+  },
+  seedLabel: {
+    fontFamily: fontNames.sansSemiBold,
+    fontSize: 11,
+    color: colors.textSecondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  seedButtonsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  seedBtn: {
+    flex: 1,
+    padding: 8,
+    borderRadius: radii.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+  },
+  seedBtnTitle: {
+    fontFamily: fontNames.sansSemiBold,
+    fontSize: 11,
+    color: colors.textPrimary,
+  },
+  seedBtnSub: {
+    fontFamily: fontNames.sansRegular,
+    fontSize: 10,
+    color: colors.primary,
+    marginTop: 2,
   },
   footerSection: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: spacing.lg,
+    marginTop: spacing.sm,
   },
   footerText: {
     fontFamily: fontNames.sansRegular,
@@ -546,11 +902,13 @@ const styles = StyleSheet.create({
   signUpLink: {
     fontFamily: fontNames.sansBold,
     fontSize: 14,
-    fontWeight: '700',
     color: colors.primary,
   },
   hindiSignUpLink: {
     fontFamily: fontNames.devanagariBold,
     fontSize: 14,
+  },
+  hindiText: {
+    fontFamily: fontNames.devanagariMedium,
   },
 });

@@ -6,12 +6,16 @@ export interface DashboardPageProps {
   isAdminTrustView: boolean;
   onNavigateToRequests: () => void;
   onNavigateToMembers: () => void;
+  onNavigateToVerification?: () => void;
+  onNavigateToCertificates?: () => void;
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({
   isAdminTrustView,
   onNavigateToRequests,
   onNavigateToMembers,
+  onNavigateToVerification,
+  onNavigateToCertificates,
 }) => {
   const [summary, setSummary] = useState<AdminSummary>({
     unitId: 'unit-jaipur-1',
@@ -26,7 +30,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [hoveredDataPoint, setHoveredDataPoint] = useState<{ date: string; count: number; x: number; y: number } | null>(null);
 
   useEffect(() => {
-    adminApi.getSummary().then(setSummary);
+    adminApi.getSummary(isAdminTrustView).then(setSummary);
     adminApi.getRequests().then(setRequests);
   }, [isAdminTrustView]);
 
@@ -60,10 +64,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   // Visits by Service Breakdown
   const serviceBreakdown = [
-    { service: 'Company Visit', count: 41, pct: 45, color: '#0D5C3A' },
-    { service: 'Hospital Visit', count: 25, pct: 28, color: '#15803D' },
-    { service: 'Errands & Groceries', count: 14, pct: 15, color: '#2F855A' },
-    { service: 'Tech & Phone Help', count: 11, pct: 12, color: '#48BB78' },
+    { service: 'Company Visit', count: 41, pct: 45, color: 'var(--chart-primary)' },
+    { service: 'Hospital Visit', count: 25, pct: 28, color: 'var(--chart-teal-light)' },
+    { service: 'Errands & Groceries', count: 14, pct: 15, color: 'var(--chart-teal-muted)' },
+    { service: 'Tech & Phone Help', count: 11, pct: 12, color: 'var(--chart-accent)' },
   ];
 
   // Needs Attention Items
@@ -93,8 +97,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
       </div>
 
-      {/* 4 Compact KPI Cards with Delta vs Previous Period */}
-      <div className="kpi-grid">
+      {/* 7 Compact KPI Cards including Verification Queue, SLA & Pending Certificates */}
+      <div className="kpi-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
         <div className="kpi-card">
           <span className="kpi-label">Pending Approvals</span>
           <div className="kpi-number-row">
@@ -111,6 +115,48 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <span className="kpi-delta negative">↓ 4 unassigned</span>
           </div>
           <span className="kpi-caption">Avg response time: 24m</span>
+        </div>
+
+        <div
+          className="kpi-card"
+          onClick={onNavigateToVerification}
+          style={{ cursor: onNavigateToVerification ? 'pointer' : undefined }}>
+          <span className="kpi-label">Pending Verifications</span>
+          <div className="kpi-number-row">
+            <span className="kpi-number">
+              {summary.pendingVerifications ?? (isAdminTrustView ? '18' : '2')}
+            </span>
+            <span className="kpi-delta negative">Queue active</span>
+          </div>
+          <span className="kpi-caption">Awaiting document check</span>
+        </div>
+
+        <div
+          className="kpi-card"
+          onClick={onNavigateToVerification}
+          style={{ cursor: onNavigateToVerification ? 'pointer' : undefined }}>
+          <span className="kpi-label">Average Wait</span>
+          <div className="kpi-number-row">
+            <span className="kpi-number">
+              {summary.avgWaitDisplay || (isAdminTrustView ? '38 hrs' : '32 hrs')}
+            </span>
+            <span className="kpi-delta positive">SLA &lt; 48h</span>
+          </div>
+          <span className="kpi-caption">Identity verification queue</span>
+        </div>
+
+        <div
+          className="kpi-card"
+          onClick={onNavigateToCertificates}
+          style={{ cursor: onNavigateToCertificates ? 'pointer' : undefined }}>
+          <span className="kpi-label">Pending Certificates</span>
+          <div className="kpi-number-row">
+            <span className="kpi-number">
+              {summary.pendingCertificates ?? (isAdminTrustView ? '3' : '1')}
+            </span>
+            <span className="kpi-delta warning">Review req.</span>
+          </div>
+          <span className="kpi-caption">Service claim approval</span>
         </div>
 
         <div className="kpi-card">

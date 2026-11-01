@@ -1,9 +1,19 @@
 import { dataStore } from '../data/store';
 import { HelpRequest, ServiceType, Visit } from '../models/types';
+import { config } from '../config';
 
 export class RequestService {
-  public static getAll(filters?: { status?: string; seniorId?: string; volunteerId?: string }) {
-    return dataStore.getRequests(filters);
+  public static getAll(filters?: {
+    status?: string;
+    seniorId?: string;
+    volunteerId?: string;
+    currentUserRole?: string;
+  }) {
+    const excludeAwaiting = filters?.currentUserRole === 'volunteer';
+    return dataStore.getRequests({
+      ...filters,
+      excludeAwaitingVerification: excludeAwaiting,
+    });
   }
 
   public static getById(id: string) {
@@ -25,6 +35,18 @@ export class RequestService {
   }): HelpRequest {
     const senior = dataStore.getUserById(params.seniorId);
 
+    let status: HelpRequest['status'] = 'pending';
+    let awaitingVerification = false;
+
+    // Gating rule: unverified seniors can post requests, but marked awaiting verification & hidden from volunteers
+    if (config.seniorVerificationGating) {
+      const ver = dataStore.getVerificationByUserId(params.seniorId);
+      if (!ver || ver.status !== 'verified') {
+        status = 'awaiting_verification';
+        awaitingVerification = true;
+      }
+    }
+
     const newRequest: HelpRequest = {
       id: `req-${Date.now()}`,
       seniorId: params.seniorId,
@@ -36,7 +58,8 @@ export class RequestService {
       notes: params.notes || '',
       location: params.location || 'Jaipur, Rajasthan',
       distanceKm: Math.round((1.0 + Math.random() * 4.0) * 10) / 10,
-      status: 'pending',
+      status,
+      awaitingVerification,
       createdAt: new Date().toISOString(),
     };
 
@@ -44,6 +67,17 @@ export class RequestService {
   }
 
   public static accept(requestId: string, volunteerId: string): { request: HelpRequest; visit: Visit } {
+    // Gating rule: volunteer cannot accept request unless verified (error code VERIFICATION_REQUIRED)
+    if (config.volunteerVerificationGating) {
+      const ver = dataStore.getVerificationByUserId(volunteerId);
+      if (!ver || ver.status !== 'verified') {
+        const err: any = new Error('Volunteer verification is required to accept requests.');
+        err.code = 'VERIFICATION_REQUIRED';
+        err.statusCode = 403;
+        throw err;
+      }
+    }
+
     const req = dataStore.getRequestById(requestId);
     if (!req) {
       throw new Error(`Help request ${requestId} not found.`);

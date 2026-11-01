@@ -91,7 +91,7 @@ export const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({
       }
       footer={
         <Button
-          title={isHindi ? 'जारी रखें (Continue)' : 'Continue'}
+          title={isHindi ? 'जारी रखें' : 'Continue'}
           onPress={handleContinue}
           variant="primary"
           style={styles.continueBtn}

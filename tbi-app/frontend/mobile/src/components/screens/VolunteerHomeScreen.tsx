@@ -21,6 +21,8 @@ import { Badge } from '../Badge';
 import { Skeleton } from '../Skeleton';
 import { EmptyState } from '../EmptyState';
 import { SectionHeader } from '../SectionHeader';
+import { BottomSheet } from '../BottomSheet';
+import { VerificationCard } from '../VerificationCard';
 import { tbiApi } from '../../services/tbiApi';
 import { visitFlowService } from '../../services/visitFlowService';
 import { localMockStore } from '../../services/localMockStore';
@@ -37,6 +39,7 @@ export interface VolunteerHomeScreenProps {
   onNavigateToWallet: () => void;
   onNavigateToAskHelp: () => void;
   onNavigateToRequests?: () => void;
+  onOpenVerification?: (reason?: string) => void;
 }
 
 type VolunteerTab = 'available' | 'my_tasks' | 'history';
@@ -48,6 +51,7 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
   onNavigateToWallet,
   onNavigateToAskHelp,
   onNavigateToRequests,
+  onOpenVerification,
 }) => {
   const insets = useSafeAreaInsets();
   const TAB_BAR_HEIGHT = 84;
@@ -70,6 +74,7 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
   const [refreshing, setRefreshing] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [isAccepting, setIsAccepting] = useState(false);
+  const [showGatingSheet, setShowGatingSheet] = useState(false);
 
   const loadData = async () => {
     try {
@@ -133,9 +138,19 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
         }
       }, 700);
       loadData();
-    } catch {
-      setToastMsg(isHindi ? 'अनुरोध स्वीकार करने में विफल' : 'Failed to accept request');
-      setTimeout(() => setToastMsg(''), 2000);
+    } catch (err: any) {
+      if (
+        err?.code === 'VERIFICATION_REQUIRED' ||
+        err?.errorCode === 'VERIFICATION_REQUIRED' ||
+        err?.message?.includes('VERIFICATION_REQUIRED') ||
+        err?.message?.includes('Verification required') ||
+        err?.message?.includes('verified')
+      ) {
+        setShowGatingSheet(true);
+      } else {
+        setToastMsg(isHindi ? 'अनुरोध स्वीकार करने में विफल' : 'Failed to accept request');
+        setTimeout(() => setToastMsg(''), 2000);
+      }
     } finally {
       setIsAccepting(false);
     }
@@ -156,6 +171,13 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
           />
         }
       >
+        {/* Status Verification Card */}
+        <VerificationCard
+          onVerifyPress={() => onOpenVerification && onOpenVerification()}
+          onResubmitPress={(reason) => onOpenVerification && onOpenVerification(reason)}
+          style={{ marginBottom: spacing.md }}
+        />
+
         {/* 1. Deep Teal Hero Card for Time Credits */}
         <TouchableOpacity
           activeOpacity={0.92}
@@ -253,7 +275,7 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
             </View>
 
             <Text style={[styles.upcomingTitle, isHindi && styles.hindiHeading]}>
-              {isHindi ? 'शनि, शाम 4:00 • साथ बिताएँ (Company Visit)' : 'Sat, 4:00 PM · Company visit'}
+              {isHindi ? 'शनि, शाम 4:00 • साथ समय बिताना' : 'Sat, 4:00 PM · Company visit'}
             </Text>
 
             <View style={styles.upcomingFooter}>
@@ -313,7 +335,7 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
                 isHindi && styles.hindiTabText,
               ]}
             >
-              {isHindi ? 'सक्रिय कार्य' : 'My Tasks'}
+              {isHindi ? 'सक्रिय सेवा' : 'My Visits'}
             </Text>
           </TouchableOpacity>
 
@@ -427,7 +449,7 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
         {activeTab === 'my_tasks' && (
           <View style={styles.tabContent}>
             <SectionHeader
-              title={isHindi ? 'सक्रिय कार्य' : 'Active Assigned Tasks'}
+              title={isHindi ? 'सक्रिय सेवा' : 'Active Assigned Visits'}
               isHindi={isHindi}
             />
 
@@ -471,7 +493,7 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
             ) : (
               <EmptyState
                 icon="calendar-outline"
-                title={isHindi ? 'कोई सक्रिय कार्य नहीं' : 'No Active Tasks'}
+                title={isHindi ? 'कोई सक्रिय सेवा नहीं' : 'No Active Visits'}
                 description={
                   isHindi
                     ? 'उपलब्ध टैब से अनुरोध स्वीकार करें और सेवा शुरू करें।'
@@ -498,7 +520,10 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
               <Text style={styles.historySenior}>Senior: R. Kumar · SMS Hospital</Text>
               <View style={styles.historyBottom}>
                 <Text style={styles.historyDate}>08 Oct 2026</Text>
-                <Text style={styles.historyRating}>★ 5.0</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <Ionicons name="star" size={12} color={colors.accentDark} />
+                  <Text style={styles.historyRating}>4.9</Text>
+                </View>
               </View>
             </View>
 
@@ -510,12 +535,49 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
               <Text style={styles.historySenior}>Senior: Asha Devi · Malviya Nagar</Text>
               <View style={styles.historyBottom}>
                 <Text style={styles.historyDate}>12 Oct 2026</Text>
-                <Text style={styles.historyRating}>★ 5.0</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <Ionicons name="star" size={12} color={colors.accentDark} />
+                  <Text style={styles.historyRating}>5.0</Text>
+                </View>
               </View>
             </View>
           </View>
         )}
       </ScrollView>
+
+      {/* Gating BottomSheet for Unverified Volunteer */}
+      <BottomSheet
+        visible={showGatingSheet}
+        onClose={() => setShowGatingSheet(false)}
+        title={t('verification.gatingTitle')}
+      >
+        <View style={styles.gatingSheetContent}>
+          <View style={styles.gatingIconCircle}>
+            <Ionicons name="shield-checkmark" size={36} color={colors.primary} />
+          </View>
+          <Text
+            style={[
+              styles.gatingSheetDesc,
+              { fontSize: scaleFontSize(typography.sizes.body, textScale) },
+              isHindi && styles.hindiText,
+            ]}
+          >
+            {t('verification.gatingDesc')}
+          </Text>
+          <View style={{ height: spacing.md }} />
+          <Button
+            title={t('verification.verifyNow')}
+            variant="primary"
+            onPress={() => {
+              setShowGatingSheet(false);
+              if (onOpenVerification) {
+                onOpenVerification();
+              }
+            }}
+            accessibilityLabel={t('verification.verifyNow')}
+          />
+        </View>
+      </BottomSheet>
 
       {/* Toast Feedback */}
       {toastMsg ? <Toast message={toastMsg} onHide={() => setToastMsg('')} /> : null}
@@ -865,5 +927,25 @@ const styles = StyleSheet.create({
   },
   hindiText: {
     fontFamily: fontNames.devanagariRegular,
+  },
+  gatingSheetContent: {
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  gatingIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: radii.full,
+    backgroundColor: colors.primaryLight + '30',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+  gatingSheetDesc: {
+    fontFamily: fontNames.sansRegular,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 22,
+    paddingHorizontal: spacing.sm,
   },
 });

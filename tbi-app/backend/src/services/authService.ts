@@ -33,11 +33,16 @@ export class AuthService {
     let user = dataStore.getUsers().find((u) => u.phone.includes(phone.replace(/\D/g, '').slice(-10)));
 
     if (!user) {
+      const initialRole = role || 'volunteer';
       user = {
         id: `u-user-${Date.now()}`,
-        name: role === 'senior' ? 'Asha Devi' : role === 'family' ? 'Family Member' : 'Riya Sharma',
+        name: initialRole === 'senior' ? 'Asha Devi' : initialRole === 'family' ? 'Family Member' : 'Riya Sharma',
         phone,
-        role: role || 'volunteer',
+        role: initialRole,
+        roles: ['senior', 'volunteer', 'family'].includes(initialRole) ? [initialRole as any] : [],
+        activeRole: initialRole,
+        pincode: '302015',
+        locality: 'Bapu Nagar',
         language: 'en',
         unitId: 'unit-jaipur-1',
         status: 'active',
@@ -52,5 +57,37 @@ export class AuthService {
     const token = `mock-jwt-token-${user.id}-${Date.now()}`;
 
     return { token, user };
+  }
+
+  /**
+   * Switch mobile active role (senior | volunteer | family)
+   * Admin roles can never be mobile roles.
+   */
+  public static switchActiveRole(userId: string, targetRole: string): User {
+    if (['unit_admin', 'trust_admin', 'admin'].includes(targetRole)) {
+      const err: any = new Error('Admin cannot be a mobile role.');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const user = dataStore.getUserById(userId);
+    if (!user) {
+      const err: any = new Error(`User ${userId} not found.`);
+      err.statusCode = 404;
+      throw err;
+    }
+
+    const userRoles = user.roles || (['senior', 'volunteer', 'family'].includes(user.role) ? [user.role as any] : []);
+    if (!userRoles.includes(targetRole as any)) {
+      const err: any = new Error(`User does not possess role: '${targetRole}'.`);
+      err.statusCode = 400;
+      throw err;
+    }
+
+    user.activeRole = targetRole as any;
+    user.role = targetRole as any;
+    dataStore.updateUser(userId, { activeRole: targetRole as any, role: targetRole as any });
+
+    return user;
   }
 }

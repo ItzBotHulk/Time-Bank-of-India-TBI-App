@@ -19,6 +19,12 @@
       "name": "Riya Sharma",
       "phone": "+91 98765 43210",
       "role": "volunteer",
+      "roles": [
+        "volunteer"
+      ],
+      "activeRole": "volunteer",
+      "pincode": "302015",
+      "locality": "Bapu Nagar",
       "language": "en",
       "unitId": "unit-jaipur-1",
       "status": "active",
@@ -35,9 +41,65 @@
       "name": "Amit Patel",
       "phone": "+91 98765 43211",
       "role": "volunteer",
+      "roles": [
+        "volunteer"
+      ],
+      "activeRole": "volunteer",
+      "pincode": "302017",
+      "locality": "Malviya Nagar",
       "language": "hi",
       "unitId": "unit-jaipur-1",
       "status": "active",
+      "emergencyContacts": []
+    },
+    {
+      "id": "u-vol-nisha",
+      "name": "Nisha Patel",
+      "phone": "+91 98765 43299",
+      "role": "volunteer",
+      "roles": [
+        "volunteer"
+      ],
+      "activeRole": "volunteer",
+      "pincode": "302015",
+      "locality": "Tonk Road",
+      "language": "hi",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "emergencyContacts": []
+    },
+    {
+      "id": "u-vol-karan",
+      "name": "Karan Mehra",
+      "phone": "+91 98765 43288",
+      "role": "volunteer",
+      "roles": [
+        "volunteer"
+      ],
+      "activeRole": "volunteer",
+      "pincode": "302015",
+      "locality": "Tonk Road",
+      "language": "en",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "emergencyContacts": []
+    },
+    {
+      "id": "u-vol-ravi",
+      "name": "Ravi Verma",
+      "phone": "+91 98765 11223",
+      "role": "volunteer",
+      "roles": [
+        "volunteer"
+      ],
+      "activeRole": "volunteer",
+      "pincode": "302004",
+      "locality": "Raja Park",
+      "language": "en",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "isVerified": false,
+      "verificationStatus": "needs_resubmission",
       "emergencyContacts": []
     },
     {
@@ -45,9 +107,17 @@
       "name": "Asha Devi",
       "phone": "+91 98111 22334",
       "role": "senior",
+      "roles": [
+        "senior"
+      ],
+      "activeRole": "senior",
+      "pincode": "302015",
+      "locality": "Bapu Nagar",
       "language": "hi",
       "unitId": "unit-jaipur-1",
       "status": "active",
+      "isVerified": true,
+      "verificationStatus": "verified",
       "consentShareVisitsWithFamily": true,
       "emergencyContacts": [
         {
@@ -62,17 +132,33 @@
       "name": "R. Kumar",
       "phone": "+91 98222 55667",
       "role": "senior",
+      "roles": [
+        "senior"
+      ],
+      "activeRole": "senior",
+      "pincode": "302021",
+      "locality": "Vaishali Nagar",
       "language": "en",
       "unitId": "unit-jaipur-1",
       "status": "active",
+      "isVerified": true,
+      "verificationStatus": "verified",
       "consentShareVisitsWithFamily": true,
-      "emergencyContacts": []
+      "emergencyContacts": [],
+      "pinHash": "d0caf5e9d4e56daa5b37a77f8f8379c934032d6f50cacd5fd8ad8d32f6aff2c87a8ef1f5ae092f3a044ff09853d642e92791797b903e76a6b9e3cd0699b7fbdf",
+      "pinSalt": "0123456789abcdef0123456789abcdef"
     },
     {
       "id": "u-sen-3",
       "name": "M. Sharma",
       "phone": "+91 98333 77889",
       "role": "senior",
+      "roles": [
+        "senior"
+      ],
+      "activeRole": "senior",
+      "pincode": "302017",
+      "locality": "Malviya Nagar",
       "language": "hi",
       "unitId": "unit-jaipur-1",
       "status": "active",
@@ -84,6 +170,12 @@
       "name": "S. Gupta",
       "phone": "+91 98444 99001",
       "role": "senior",
+      "roles": [
+        "senior"
+      ],
+      "activeRole": "senior",
+      "pincode": "302021",
+      "locality": "Vaishali Nagar",
       "language": "en",
       "unitId": "unit-jaipur-1",
       "status": "active",
@@ -91,13 +183,80 @@
       "emergencyContacts": []
     },
     {
+      "id": "u-sen-meena",
+      "name": "Meena Sharma",
+      "phone": "+91 98111 55667",
+      "role": "senior",
+      "roles": [
+        "senior"
+      ],
+      "activeRole": "senior",
+      "pincode": "302015",
+      "locality": "Bapu Nagar",
+      "language": "hi",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "isVerified": false,
+      "verificationStatus": "in_review",
+      "consentShareVisitsWithFamily": true,
+      "emergencyContacts": [],
+      "pinHash": "d0caf5e9d4e56daa5b37a77f8f8379c934032d6f50cacd5fd8ad8d32f6aff2c87a8ef1f5ae092f3a044ff09853d642e92791797b903e76a6b9e3cd0699b7fbdf",
+      "pinSalt": "0123456789abcdef0123456789abcdef"
+    },
+    {
+      "id": "u-dual-1",
+      "name": "Kailash Chand",
+      "phone": "+91 98333 44556",
+      "role": "senior",
+      "roles": [
+        "senior",
+        "volunteer"
+      ],
+      "activeRole": "senior",
+      "pincode": "302017",
+      "locality": "Malviya Nagar",
+      "language": "en",
+      "unitId": "unit-jaipur-1",
+      "status": "active",
+      "isVerified": true,
+      "verificationStatus": "verified",
+      "consentShareVisitsWithFamily": true,
+      "emergencyContacts": [],
+      "pinHash": "d0caf5e9d4e56daa5b37a77f8f8379c934032d6f50cacd5fd8ad8d32f6aff2c87a8ef1f5ae092f3a044ff09853d642e92791797b903e76a6b9e3cd0699b7fbdf",
+      "pinSalt": "0123456789abcdef0123456789abcdef"
+    },
+    {
+      "id": "u-vol-delhi-1",
+      "name": "Pooja Malhotra",
+      "phone": "+91 98100 11223",
+      "role": "volunteer",
+      "roles": [
+        "volunteer"
+      ],
+      "activeRole": "volunteer",
+      "pincode": "110017",
+      "locality": "Hauz Khas",
+      "language": "en",
+      "unitId": "unit-delhi-1",
+      "status": "active",
+      "emergencyContacts": []
+    },
+    {
       "id": "u-fam-1",
       "name": "Vikram Devi",
       "phone": "+91 98222 33445",
       "role": "family",
+      "roles": [
+        "family"
+      ],
+      "activeRole": "family",
+      "pincode": "302015",
+      "locality": "Bapu Nagar",
       "language": "en",
       "unitId": "unit-jaipur-1",
       "status": "active",
+      "isVerified": false,
+      "verificationStatus": "needs_resubmission",
       "emergencyContacts": []
     },
     {
@@ -105,9 +264,15 @@
       "name": "Unit Coordinator (Jaipur)",
       "phone": "+91 98999 11223",
       "role": "unit_admin",
+      "roles": [],
+      "activeRole": "unit_admin",
+      "pincode": "302004",
+      "locality": "Raja Park",
       "language": "en",
       "unitId": "unit-jaipur-1",
       "status": "active",
+      "isVerified": false,
+      "verificationStatus": "needs_resubmission",
       "emergencyContacts": []
     },
     {
@@ -115,9 +280,28 @@
       "name": "Trust Admin",
       "phone": "+91 99000 00000",
       "role": "trust_admin",
+      "roles": [],
+      "activeRole": "trust_admin",
+      "pincode": "110017",
+      "locality": "Hauz Khas",
       "language": "en",
       "unitId": "unit-jaipur-1",
       "status": "active",
+      "isVerified": false,
+      "verificationStatus": "needs_resubmission",
+      "emergencyContacts": []
+    },
+    {
+      "id": "u-vol-new",
+      "name": "Kavita Sharma",
+      "phone": "+919876543299",
+      "roles": [
+        "volunteer"
+      ],
+      "activeRole": "volunteer",
+      "status": "active",
+      "unitId": "unit-jaipur-1",
+      "verificationStatus": "verified",
       "emergencyContacts": []
     }
   ],
@@ -234,6 +418,216 @@
       "durationMinutes": 180,
       "notes": "Assisted with hospital appointment.",
       "rating": 5
+    },
+    {
+      "id": "vis-4",
+      "requestId": "req-prev-3",
+      "volunteerId": "u-vol-1",
+      "seniorId": "u-sen-3",
+      "seniorName": "M. Sharma",
+      "service": "errands",
+      "status": "completed",
+      "checkInAt": "2026-09-24T14:00:00.000Z",
+      "checkOutAt": "2026-09-24T17:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Helped pick up groceries and organized utility bills.",
+      "rating": 5
+    },
+    {
+      "id": "vis-5",
+      "requestId": "req-prev-4",
+      "volunteerId": "u-vol-1",
+      "seniorId": "u-sen-4",
+      "seniorName": "S. Gupta",
+      "service": "company",
+      "status": "completed",
+      "checkInAt": "2026-09-14T13:00:00.000Z",
+      "checkOutAt": "2026-09-14T17:00:00.000Z",
+      "durationMinutes": 240,
+      "notes": "Pleasant afternoon reading books and sharing tea.",
+      "rating": 5
+    },
+    {
+      "id": "vis-6",
+      "requestId": "req-prev-5",
+      "volunteerId": "u-vol-1",
+      "seniorId": "u-sen-1",
+      "seniorName": "Asha Devi",
+      "service": "tech_help",
+      "status": "completed",
+      "checkInAt": "2026-08-28T10:00:00.000Z",
+      "checkOutAt": "2026-08-28T13:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Configured video calling on tablet and taught navigation.",
+      "rating": 5
+    },
+    {
+      "id": "vis-7",
+      "requestId": "req-prev-6",
+      "volunteerId": "u-vol-1",
+      "seniorId": "u-sen-2",
+      "seniorName": "R. Kumar",
+      "service": "company",
+      "status": "completed",
+      "checkInAt": "2026-08-15T15:00:00.000Z",
+      "checkOutAt": "2026-08-15T18:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Independence Day celebration and neighbourhood walk.",
+      "rating": 5
+    },
+    {
+      "id": "vis-amit-1",
+      "requestId": "req-amit-prev-1",
+      "volunteerId": "u-vol-2",
+      "seniorId": "u-sen-1",
+      "seniorName": "Asha Devi",
+      "service": "company",
+      "status": "completed",
+      "checkInAt": "2026-08-10T14:00:00.000Z",
+      "checkOutAt": "2026-08-10T17:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Tea and evening conversation.",
+      "rating": 5
+    },
+    {
+      "id": "vis-amit-2",
+      "requestId": "req-amit-prev-2",
+      "volunteerId": "u-vol-2",
+      "seniorId": "u-sen-2",
+      "seniorName": "R. Kumar",
+      "service": "errands",
+      "status": "completed",
+      "checkInAt": "2026-09-05T10:00:00.000Z",
+      "checkOutAt": "2026-09-05T13:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Delivered medicines and groceries.",
+      "rating": 5
+    },
+    {
+      "id": "vis-amit-3",
+      "requestId": "req-amit-prev-3",
+      "volunteerId": "u-vol-2",
+      "seniorId": "u-sen-3",
+      "seniorName": "M. Sharma",
+      "service": "company",
+      "status": "completed",
+      "checkInAt": "2026-09-20T15:00:00.000Z",
+      "checkOutAt": "2026-09-20T18:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Walk in the garden.",
+      "rating": 5
+    },
+    {
+      "id": "vis-amit-4",
+      "requestId": "req-amit-prev-4",
+      "volunteerId": "u-vol-2",
+      "seniorId": "u-sen-4",
+      "seniorName": "S. Gupta",
+      "service": "tech_help",
+      "status": "completed",
+      "checkInAt": "2026-10-24T11:00:00.000Z",
+      "checkOutAt": "2026-10-24T14:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Assisted with online banking app setup.",
+      "rating": 5
+    },
+    {
+      "id": "vis-nisha-1",
+      "requestId": "req-nisha-prev-1",
+      "volunteerId": "u-vol-nisha",
+      "seniorId": "u-sen-1",
+      "seniorName": "Asha Devi",
+      "service": "company",
+      "status": "completed",
+      "checkInAt": "2026-07-20T14:00:00.000Z",
+      "checkOutAt": "2026-07-20T17:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Read newspaper and talked about old Jaipur.",
+      "rating": 5
+    },
+    {
+      "id": "vis-nisha-2",
+      "requestId": "req-nisha-prev-2",
+      "volunteerId": "u-vol-nisha",
+      "seniorId": "u-sen-2",
+      "seniorName": "R. Kumar",
+      "service": "hospital_visit",
+      "status": "completed",
+      "checkInAt": "2026-08-18T09:00:00.000Z",
+      "checkOutAt": "2026-08-18T12:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Accompanied to eye clinic checkup.",
+      "rating": 5
+    },
+    {
+      "id": "vis-nisha-3",
+      "requestId": "req-nisha-prev-3",
+      "volunteerId": "u-vol-nisha",
+      "seniorId": "u-sen-3",
+      "seniorName": "M. Sharma",
+      "service": "errands",
+      "status": "completed",
+      "checkInAt": "2026-09-10T11:00:00.000Z",
+      "checkOutAt": "2026-09-10T14:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Picked up pension slips.",
+      "rating": 5
+    },
+    {
+      "id": "vis-nisha-4",
+      "requestId": "req-nisha-prev-4",
+      "volunteerId": "u-vol-nisha",
+      "seniorId": "u-sen-4",
+      "seniorName": "S. Gupta",
+      "service": "company",
+      "status": "completed",
+      "checkInAt": "2026-09-28T15:00:00.000Z",
+      "checkOutAt": "2026-09-28T18:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Evening tea and books.",
+      "rating": 5
+    },
+    {
+      "id": "vis-nisha-5",
+      "requestId": "req-nisha-prev-5",
+      "volunteerId": "u-vol-nisha",
+      "seniorId": "u-sen-1",
+      "seniorName": "Asha Devi",
+      "service": "errands",
+      "status": "completed",
+      "checkInAt": "2026-10-18T10:00:00.000Z",
+      "checkOutAt": "2026-10-18T13:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Assisted with utility bill payments.",
+      "rating": 5
+    },
+    {
+      "id": "vis-karan-1",
+      "requestId": "req-karan-prev-1",
+      "volunteerId": "u-vol-karan",
+      "seniorId": "u-sen-1",
+      "seniorName": "Asha Devi",
+      "service": "company",
+      "status": "completed",
+      "checkInAt": "2026-09-15T15:00:00.000Z",
+      "checkOutAt": "2026-09-15T18:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Shared board game and evening walk.",
+      "rating": 5
+    },
+    {
+      "id": "vis-karan-2",
+      "requestId": "req-karan-prev-2",
+      "volunteerId": "u-vol-karan",
+      "seniorId": "u-sen-2",
+      "seniorName": "R. Kumar",
+      "service": "tech_help",
+      "status": "completed",
+      "checkInAt": "2026-10-20T10:00:00.000Z",
+      "checkOutAt": "2026-10-20T13:00:00.000Z",
+      "durationMinutes": 180,
+      "notes": "Helped configure smartphone contacts.",
+      "rating": 5
     }
   ],
   "credits": [
@@ -258,18 +652,145 @@
     {
       "id": "cred-3",
       "userId": "u-vol-1",
-      "hours": -1,
+      "hours": -6,
       "type": "spent",
-      "description": "Help for my mother · Tech help",
+      "description": "Help for my mother · Elder companion care",
       "createdAt": "2026-10-02T11:00:00.000Z"
     },
     {
       "id": "cred-4",
       "userId": "u-vol-1",
-      "hours": 8,
+      "hours": 3,
       "type": "earned",
-      "description": "Prior monthly balance carryforward",
-      "createdAt": "2026-09-30T23:59:59.000Z"
+      "visitId": "vis-4",
+      "description": "Errands · M. Sharma",
+      "createdAt": "2026-09-24T17:00:00.000Z"
+    },
+    {
+      "id": "cred-5",
+      "userId": "u-vol-1",
+      "hours": 4,
+      "type": "earned",
+      "visitId": "vis-5",
+      "description": "Company visit · S. Gupta",
+      "createdAt": "2026-09-14T17:00:00.000Z"
+    },
+    {
+      "id": "cred-6",
+      "userId": "u-vol-1",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-6",
+      "description": "Tech help · Asha Devi",
+      "createdAt": "2026-08-28T13:00:00.000Z"
+    },
+    {
+      "id": "cred-7",
+      "userId": "u-vol-1",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-7",
+      "description": "Company visit · R. Kumar",
+      "createdAt": "2026-08-15T18:00:00.000Z"
+    },
+    {
+      "id": "cred-amit-1",
+      "userId": "u-vol-2",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-amit-1",
+      "description": "Company visit · Asha Devi",
+      "createdAt": "2026-08-10T17:00:00.000Z"
+    },
+    {
+      "id": "cred-amit-2",
+      "userId": "u-vol-2",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-amit-2",
+      "description": "Errands · R. Kumar",
+      "createdAt": "2026-09-05T13:00:00.000Z"
+    },
+    {
+      "id": "cred-amit-3",
+      "userId": "u-vol-2",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-amit-3",
+      "description": "Company visit · M. Sharma",
+      "createdAt": "2026-09-20T18:00:00.000Z"
+    },
+    {
+      "id": "cred-amit-4",
+      "userId": "u-vol-2",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-amit-4",
+      "description": "Tech help · S. Gupta",
+      "createdAt": "2026-10-24T14:00:00.000Z"
+    },
+    {
+      "id": "cred-nisha-1",
+      "userId": "u-vol-nisha",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-nisha-1",
+      "description": "Company visit · Asha Devi",
+      "createdAt": "2026-07-20T17:00:00.000Z"
+    },
+    {
+      "id": "cred-nisha-2",
+      "userId": "u-vol-nisha",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-nisha-2",
+      "description": "Hospital visit · R. Kumar",
+      "createdAt": "2026-08-18T12:00:00.000Z"
+    },
+    {
+      "id": "cred-nisha-3",
+      "userId": "u-vol-nisha",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-nisha-3",
+      "description": "Errands · M. Sharma",
+      "createdAt": "2026-09-10T14:00:00.000Z"
+    },
+    {
+      "id": "cred-nisha-4",
+      "userId": "u-vol-nisha",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-nisha-4",
+      "description": "Company visit · S. Gupta",
+      "createdAt": "2026-09-28T18:00:00.000Z"
+    },
+    {
+      "id": "cred-nisha-5",
+      "userId": "u-vol-nisha",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-nisha-5",
+      "description": "Errands · Asha Devi",
+      "createdAt": "2026-10-18T13:00:00.000Z"
+    },
+    {
+      "id": "cred-karan-1",
+      "userId": "u-vol-karan",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-karan-1",
+      "description": "Company visit · Asha Devi",
+      "createdAt": "2026-09-15T18:00:00.000Z"
+    },
+    {
+      "id": "cred-karan-2",
+      "userId": "u-vol-karan",
+      "hours": 3,
+      "type": "earned",
+      "visitId": "vis-karan-2",
+      "description": "Tech help · R. Kumar",
+      "createdAt": "2026-10-20T13:00:00.000Z"
     }
   ],
   "notifications": [
@@ -307,5 +828,381 @@
     "openRequests": 8,
     "visitsThisMonth": 64,
     "hoursServed": 138
-  }
+  },
+  "verifications": [
+    {
+      "id": "ver-riya-1",
+      "userId": "u-vol-1",
+      "status": "verified",
+      "method": "digilocker_demo",
+      "idType": "aadhaar",
+      "idLast4": "1234",
+      "documents": [],
+      "submittedAt": "2026-10-01T10:00:00.000Z",
+      "decidedAt": "2026-10-01T10:00:05.000Z",
+      "decidedBy": "system-digilocker-demo",
+      "decisionReason": "Verified via simulated DigiLocker",
+      "history": [
+        {
+          "id": "hist-riya-1",
+          "action": "digilocker_verified",
+          "fromStatus": "not_started",
+          "toStatus": "verified",
+          "performedBy": "u-vol-1",
+          "timestamp": "2026-10-01T10:00:05.000Z",
+          "note": "Simulated DigiLocker instant verification"
+        }
+      ]
+    },
+    {
+      "id": "ver-meena-1",
+      "userId": "u-sen-meena",
+      "status": "in_review",
+      "method": "manual_upload",
+      "idType": "aadhaar",
+      "idLast4": "4321",
+      "documents": [
+        {
+          "id": "doc-meena-front",
+          "side": "front",
+          "fileName": "sample_aadhaar_front.svg",
+          "mimeType": "image/jpeg",
+          "sizeBytes": 245000,
+          "storedRef": "sample_documents/sample_aadhaar_front.svg"
+        },
+        {
+          "id": "doc-meena-back",
+          "side": "back",
+          "fileName": "sample_aadhaar_back.svg",
+          "mimeType": "image/jpeg",
+          "sizeBytes": 230000,
+          "storedRef": "sample_documents/sample_aadhaar_back.svg"
+        }
+      ],
+      "submittedAt": "2026-10-31T09:30:00.000Z",
+      "history": [
+        {
+          "id": "hist-meena-1",
+          "action": "submitted",
+          "fromStatus": "not_started",
+          "toStatus": "in_review",
+          "performedBy": "u-sen-meena",
+          "timestamp": "2026-10-31T09:30:00.000Z",
+          "note": "Manual upload submitted by applicant"
+        }
+      ]
+    },
+    {
+      "id": "ver-ravi-1",
+      "userId": "u-vol-ravi",
+      "status": "needs_resubmission",
+      "method": "manual_upload",
+      "idType": "voter_id",
+      "idLast4": "7890",
+      "documents": [
+        {
+          "id": "doc-ravi-front",
+          "side": "front",
+          "fileName": "sample_voter_id_front.svg",
+          "mimeType": "image/jpeg",
+          "sizeBytes": 190000,
+          "storedRef": "sample_documents/sample_voter_id_front.svg"
+        }
+      ],
+      "submittedAt": "2026-10-30T14:15:00.000Z",
+      "decidedAt": "2026-10-30T17:00:00.000Z",
+      "decidedBy": "u-adm-1",
+      "decisionReason": "ID photo is blurry, please upload a clearer copy",
+      "adminChecklist": {
+        "nameMatches": true,
+        "photoClear": false,
+        "notExpired": true,
+        "detailsLegible": true
+      },
+      "history": [
+        {
+          "id": "hist-ravi-1",
+          "action": "submitted",
+          "fromStatus": "not_started",
+          "toStatus": "in_review",
+          "performedBy": "u-vol-ravi",
+          "timestamp": "2026-10-30T14:15:00.000Z"
+        },
+        {
+          "id": "hist-ravi-2",
+          "action": "decision_needs_resubmission",
+          "fromStatus": "in_review",
+          "toStatus": "needs_resubmission",
+          "performedBy": "u-adm-1",
+          "timestamp": "2026-10-30T17:00:00.000Z",
+          "reason": "ID photo is blurry, please upload a clearer copy"
+        }
+      ]
+    },
+    {
+      "id": "ver-kailash-1",
+      "userId": "u-dual-1",
+      "status": "verified",
+      "method": "assisted_by_admin",
+      "idType": "driving_licence",
+      "idLast4": "9012",
+      "documents": [
+        {
+          "id": "doc-kailash-front",
+          "side": "front",
+          "fileName": "sample_driving_licence_front.svg",
+          "mimeType": "image/jpeg",
+          "sizeBytes": 220000,
+          "storedRef": "sample_documents/sample_driving_licence_front.svg"
+        }
+      ],
+      "submittedAt": "2026-10-15T11:00:00.000Z",
+      "decidedAt": "2026-10-15T11:20:00.000Z",
+      "decidedBy": "u-adm-1",
+      "decisionReason": "Assisted in-person verification by admin",
+      "assistedNote": "Verified in person at Jaipur Unit office with physical driving licence",
+      "adminChecklist": {
+        "nameMatches": true,
+        "photoClear": true,
+        "notExpired": true,
+        "detailsLegible": true
+      },
+      "history": [
+        {
+          "id": "hist-kailash-1",
+          "action": "assisted_verification",
+          "fromStatus": "not_started",
+          "toStatus": "verified",
+          "performedBy": "u-adm-1",
+          "timestamp": "2026-10-15T11:20:00.000Z",
+          "note": "Verified in person at Jaipur Unit office with physical driving licence"
+        }
+      ]
+    },
+    {
+      "id": "ver-asha-1",
+      "userId": "u-sen-1",
+      "status": "verified",
+      "method": "digilocker_demo",
+      "idType": "aadhaar",
+      "idLast4": "5678",
+      "documents": [],
+      "submittedAt": "2026-10-01T09:00:00.000Z",
+      "decidedAt": "2026-10-01T09:00:05.000Z",
+      "decidedBy": "system-digilocker-demo",
+      "decisionReason": "Verified via simulated DigiLocker",
+      "history": []
+    },
+    {
+      "id": "ver-kumar-1",
+      "userId": "u-sen-2",
+      "status": "verified",
+      "method": "manual_upload",
+      "idType": "aadhaar",
+      "idLast4": "9988",
+      "documents": [],
+      "submittedAt": "2026-10-02T10:00:00.000Z",
+      "decidedAt": "2026-10-02T11:00:00.000Z",
+      "decidedBy": "u-adm-1",
+      "decisionReason": "Approved by unit admin",
+      "history": []
+    },
+    {
+      "id": "ver-amit-1",
+      "userId": "u-vol-2",
+      "status": "verified",
+      "method": "digilocker_demo",
+      "idType": "aadhaar",
+      "idLast4": "3344",
+      "documents": [],
+      "submittedAt": "2026-10-05T10:00:00.000Z",
+      "decidedAt": "2026-10-05T10:00:05.000Z",
+      "decidedBy": "system-digilocker-demo",
+      "decisionReason": "Verified via simulated DigiLocker",
+      "history": []
+    },
+    {
+      "id": "ver-delhi-1",
+      "userId": "u-vol-delhi-1",
+      "status": "verified",
+      "method": "digilocker_demo",
+      "idType": "aadhaar",
+      "idLast4": "7711",
+      "documents": [],
+      "submittedAt": "2026-10-06T10:00:00.000Z",
+      "decidedAt": "2026-10-06T10:00:05.000Z",
+      "decidedBy": "system-digilocker-demo",
+      "decisionReason": "Verified via simulated DigiLocker",
+      "history": []
+    },
+    {
+      "id": "ver-nisha-1",
+      "userId": "u-vol-nisha",
+      "status": "verified",
+      "method": "digilocker_demo",
+      "idType": "aadhaar",
+      "idLast4": "8899",
+      "documents": [],
+      "submittedAt": "2026-10-01T10:00:00.000Z",
+      "decidedAt": "2026-10-01T10:00:05.000Z",
+      "decidedBy": "system-digilocker-demo",
+      "decisionReason": "Verified via simulated DigiLocker",
+      "history": []
+    },
+    {
+      "id": "ver-karan-1",
+      "userId": "u-vol-karan",
+      "status": "verified",
+      "method": "digilocker_demo",
+      "idType": "aadhaar",
+      "idLast4": "2211",
+      "documents": [],
+      "submittedAt": "2026-10-02T10:00:00.000Z",
+      "decidedAt": "2026-10-02T10:00:05.000Z",
+      "decidedBy": "system-digilocker-demo",
+      "decisionReason": "Verified via simulated DigiLocker",
+      "history": []
+    }
+  ],
+  "documentAccessLogs": [],
+  "thankYouNotes": [
+    {
+      "id": "ty-1",
+      "visitId": "vis-2",
+      "fromSeniorId": "u-sen-1",
+      "fromSeniorName": "Asha Devi",
+      "toVolunteerId": "u-vol-1",
+      "text": "Thank you so much Riya for your patience, warm conversation, and helping with my medicine schedule!",
+      "presetKey": "warm_conversation",
+      "createdAt": "2026-10-12T18:15:00.000Z",
+      "hiddenByVolunteer": false
+    },
+    {
+      "id": "ty-2",
+      "visitId": "vis-5",
+      "fromSeniorId": "u-sen-4",
+      "fromSeniorName": "S. Gupta",
+      "toVolunteerId": "u-vol-1",
+      "text": "Very polite and thoughtful support. You made my day so much brighter!",
+      "presetKey": "thoughtful_support",
+      "createdAt": "2026-09-14T17:30:00.000Z",
+      "hiddenByVolunteer": false
+    }
+  ],
+  "certificateRequests": [
+    {
+      "id": "cr-amit-1",
+      "volunteerId": "u-vol-2",
+      "volunteerName": "Amit Patel",
+      "unitId": "unit-jaipur-1",
+      "status": "requested",
+      "requestedAt": "2026-10-25T10:00:00.000Z",
+      "hoursAtRequest": 720,
+      "visitsAtRequest": 4,
+      "periodFrom": "2026-08-10T14:00:00.000Z",
+      "periodTo": "2026-10-24T14:00:00.000Z",
+      "verificationStatusAtRequest": "verified",
+      "adminChecklist": {
+        "hoursMatchLedger": true,
+        "identityVerified": true,
+        "noOpenConcern": true,
+        "notSuspended": true
+      },
+      "history": [
+        {
+          "id": "h-cr-1",
+          "action": "requested",
+          "toStatus": "requested",
+          "performedBy": "u-vol-2",
+          "timestamp": "2026-10-25T10:00:00.000Z"
+        }
+      ],
+      "createdAt": "2026-10-25T10:00:00.000Z",
+      "updatedAt": "2026-10-25T10:00:00.000Z"
+    },
+    {
+      "id": "cr-nisha-1",
+      "volunteerId": "u-vol-nisha",
+      "volunteerName": "Nisha Patel",
+      "unitId": "unit-jaipur-1",
+      "status": "approved",
+      "requestedAt": "2026-10-20T09:00:00.000Z",
+      "hoursAtRequest": 900,
+      "visitsAtRequest": 5,
+      "periodFrom": "2026-07-20T14:00:00.000Z",
+      "periodTo": "2026-10-18T13:00:00.000Z",
+      "verificationStatusAtRequest": "verified",
+      "adminChecklist": {
+        "hoursMatchLedger": true,
+        "identityVerified": true,
+        "noOpenConcern": true,
+        "notSuspended": true
+      },
+      "decidedBy": "u-adm-1",
+      "decidedAt": "2026-10-21T11:00:00.000Z",
+      "certificateNumber": "TBI-CERT-2026-0001",
+      "issuedMinutesSnapshot": 900,
+      "history": [
+        {
+          "id": "h-cr-2",
+          "action": "requested",
+          "toStatus": "requested",
+          "performedBy": "u-vol-nisha",
+          "timestamp": "2026-10-20T09:00:00.000Z"
+        },
+        {
+          "id": "h-cr-3",
+          "action": "approved",
+          "fromStatus": "requested",
+          "toStatus": "approved",
+          "performedBy": "u-adm-1",
+          "timestamp": "2026-10-21T11:00:00.000Z"
+        }
+      ],
+      "createdAt": "2026-10-20T09:00:00.000Z",
+      "updatedAt": "2026-10-21T11:00:00.000Z"
+    },
+    {
+      "id": "cr-karan-1",
+      "volunteerId": "u-vol-karan",
+      "volunteerName": "Karan Mehra",
+      "unitId": "unit-jaipur-1",
+      "status": "rejected",
+      "requestedAt": "2026-10-22T14:00:00.000Z",
+      "hoursAtRequest": 360,
+      "visitsAtRequest": 2,
+      "periodFrom": "2026-09-15T15:00:00.000Z",
+      "periodTo": "2026-10-20T13:00:00.000Z",
+      "verificationStatusAtRequest": "verified",
+      "adminChecklist": {
+        "hoursMatchLedger": false,
+        "identityVerified": true,
+        "noOpenConcern": true,
+        "notSuspended": true
+      },
+      "decidedBy": "u-adm-1",
+      "decidedAt": "2026-10-23T10:00:00.000Z",
+      "decisionReason": "Please complete 10 hours first",
+      "history": [
+        {
+          "id": "h-cr-4",
+          "action": "requested",
+          "toStatus": "requested",
+          "performedBy": "u-vol-karan",
+          "timestamp": "2026-10-22T14:00:00.000Z"
+        },
+        {
+          "id": "h-cr-5",
+          "action": "rejected",
+          "fromStatus": "requested",
+          "toStatus": "rejected",
+          "performedBy": "u-adm-1",
+          "timestamp": "2026-10-23T10:00:00.000Z",
+          "reason": "Please complete 10 hours first"
+        }
+      ],
+      "createdAt": "2026-10-22T14:00:00.000Z",
+      "updatedAt": "2026-10-23T10:00:00.000Z"
+    }
+  ]
 }

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380">
+  <rect width="600" height="380" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="4"/>
+  <!-- Header -->
+  <rect width="600" height="50" rx="16" fill="#E2E8F0"/>
+  <rect y="30" width="600" height="20" fill="#E2E8F0"/>
+  <text x="300" y="34" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A" text-anchor="middle">DEMO GOVERNMENT OF INDIA (MOCK ADDRESS)</text>
+  
+  <!-- Watermark Diagonal -->
+  <g transform="rotate(-25 300 200)">
+    <rect x="50" y="170" width="500" height="60" fill="#EF4444" fill-opacity="0.15" rx="8"/>
+    <text x="300" y="212" font-family="Arial, sans-serif" font-size="34" font-weight="900" fill="#DC2626" text-anchor="middle" letter-spacing="2">SAMPLE ID: NOT REAL</text>
+  </g>
+
+  <!-- Synthetic Address -->
+  <text x="40" y="90" font-family="Arial, sans-serif" font-size="14" fill="#64748B">Address / पता (Synthetic):</text>
+  <text x="40" y="120" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1E293B">Plot 12, Doctors Colony, Bapu Nagar</text>
+  <text x="40" y="145" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1E293B">Jaipur, Rajasthan - 302015</text>
+  <text x="40" y="170" font-family="Arial, sans-serif" font-size="14" fill="#64748B">PIN: 302015 (Jaipur Central Unit)</text>
+
+  <!-- Mock QR Barcode Box -->
+  <rect x="420" y="80" width="140" height="140" rx="8" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="490" y="155" font-family="Arial, sans-serif" font-size="12" fill="#64748B" text-anchor="middle">MOCK QR CODE</text>
+
+  <!-- Masked ID -->
+  <rect x="40" y="300" width="520" height="50" rx="8" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="300" y="333" font-family="Courier, monospace" font-size="24" font-weight="bold" fill="#0F172A" text-anchor="middle" letter-spacing="4">XXXX XXXX 4321</text>
+  
+  <!-- Footer Disclaimer -->
+  <text x="300" y="368" font-family="Arial, sans-serif" font-size="11" fill="#DC2626" font-weight="bold" text-anchor="middle">FOR DEMO PURPOSES ONLY · NO REAL DATA · PRIVACY PROTECTED</text>
+</svg>

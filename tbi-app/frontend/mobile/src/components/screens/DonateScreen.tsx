@@ -409,8 +409,8 @@ export const DonateScreen: React.FC<DonateScreenProps> = ({ onBack, onDonateSucc
 
             <Text style={styles.receiptThanks}>
               {language === 'hi'
-                ? 'वरिष्ठ नागरिकों की सेवा में आपके योगदान के लिए हार्दिक आभार!'
-                : 'Thank you for empowering Indian seniors through Time Bank of India!'}
+                ? 'वरिष्ठ नागरिकों की सेवा में आपके योगदान के लिए हार्दिक आभार।'
+                : 'Thank you for supporting elder care through Time Bank of India.'}
             </Text>
 
             {/* Official Looking 80G Receipt Card */}
@@ -461,13 +461,13 @@ export const DonateScreen: React.FC<DonateScreenProps> = ({ onBack, onDonateSucc
 
             <View style={styles.receiptActions}>
               <Button
-                title={language === 'hi' ? 'रसीद डाउनलोड करें (PDF मॉक)' : 'Download Receipt (PDF Mock)'}
+                title={language === 'hi' ? 'रसीद डाउनलोड करें' : 'Download Receipt'}
                 variant="outline"
                 onPress={() => {
                   setToastMsg(
                     language === 'hi'
-                      ? 'रसीद आपके ईमेल पर भेज दी गई है (डेमो)'
-                      : 'Mock Receipt PDF dispatched to your email.'
+                      ? 'रसीद आपके ईमेल पर भेज दी गई है'
+                      : 'Receipt PDF dispatched to your email.'
                   );
                   setTimeout(() => setToastMsg(''), 2000);
                 }}

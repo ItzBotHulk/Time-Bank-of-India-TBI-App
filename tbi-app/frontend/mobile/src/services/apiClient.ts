@@ -26,10 +26,18 @@ export const getDataSourceMode = (): DataSourceMode => currentDataSource;
 export const isMockModeActive = (): boolean => currentDataSource === 'local_mock';
 
 
+export interface ApiFetchResult<T> {
+  data: T | null;
+  isMock: boolean;
+  error?: string;
+  errorCode?: string;
+  statusCode?: number;
+}
+
 export async function apiFetch<T>(
   endpoint: string,
   options?: RequestInit
-): Promise<{ data: T | null; isMock: boolean; error?: string }> {
+): Promise<ApiFetchResult<T>> {
   if (isMockModeActive()) {
     return { data: null, isMock: true };
   }
@@ -48,11 +56,20 @@ export async function apiFetch<T>(
     });
     clearTimeout(timeoutId);
 
+    const json = await res.json().catch(() => null);
+
     if (!res.ok) {
-      throw new Error(`HTTP error ${res.status}`);
+      const errCode = json?.error?.code;
+      const errMsg = json?.error?.message || `HTTP error ${res.status}`;
+      return {
+        data: null,
+        isMock: false,
+        error: errMsg,
+        errorCode: errCode,
+        statusCode: res.status,
+      };
     }
 
-    const json = await res.json();
     return { data: json.data !== undefined ? json.data : json, isMock: false };
   } catch (err: unknown) {
     console.warn(`[TBI API] Falling back to local Mock Mode for ${endpoint}:`, (err as Error).message);

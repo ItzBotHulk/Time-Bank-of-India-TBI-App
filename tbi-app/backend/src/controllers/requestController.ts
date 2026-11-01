@@ -9,6 +9,7 @@ export class RequestController {
         status: status as string,
         seniorId: seniorId as string,
         volunteerId: volunteerId as string,
+        currentUserRole: req.user?.role,
       });
       res.json({ success: true, data: requests });
     } catch (err) {

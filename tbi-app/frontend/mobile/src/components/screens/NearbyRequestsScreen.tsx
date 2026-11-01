@@ -33,6 +33,7 @@ export interface NearbyRequestsScreenProps {
   onBack?: () => void;
   onNavigateToVisit?: (visitId: string) => void;
   onNavigateToMap?: (visitId: string) => void;
+  onOpenVerification?: (reason?: string) => void;
 }
 
 type FilterType = 'all' | 'under2km' | ServiceType;
@@ -41,6 +42,7 @@ export const NearbyRequestsScreen: React.FC<NearbyRequestsScreenProps> = ({
   onBack,
   onNavigateToVisit,
   onNavigateToMap,
+  onOpenVerification,
 }) => {
   const insets = useSafeAreaInsets();
   const TAB_BAR_HEIGHT = 80;
@@ -57,6 +59,7 @@ export const NearbyRequestsScreen: React.FC<NearbyRequestsScreenProps> = ({
   const [toastMsg, setToastMsg] = useState('');
   const [selectedReqForModal, setSelectedReqForModal] = useState<HelpRequest | null>(null);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
+  const [showGatingSheet, setShowGatingSheet] = useState(false);
 
   const loadRequests = async () => {
     try {
@@ -132,13 +135,24 @@ export const NearbyRequestsScreen: React.FC<NearbyRequestsScreenProps> = ({
         }
       }, 800);
     } catch (err: any) {
-      setToastMsg(
-        err.message ||
-        (language === 'hi'
-          ? 'स्वीकार करने में त्रुटि। कृपया पुनः प्रयास करें।'
-          : 'Failed to accept request. Please try again.')
-      );
-      setTimeout(() => setToastMsg(''), 2000);
+      if (
+        err?.code === 'VERIFICATION_REQUIRED' ||
+        err?.errorCode === 'VERIFICATION_REQUIRED' ||
+        err?.message?.includes('VERIFICATION_REQUIRED') ||
+        err?.message?.includes('Verification required') ||
+        err?.message?.includes('verified')
+      ) {
+        setSelectedReqForModal(null);
+        setShowGatingSheet(true);
+      } else {
+        setToastMsg(
+          err.message ||
+          (language === 'hi'
+            ? 'स्वीकार करने में त्रुटि। कृपया पुनः प्रयास करें।'
+            : 'Failed to accept request. Please try again.')
+        );
+        setTimeout(() => setToastMsg(''), 2000);
+      }
     } finally {
       setAcceptingId(null);
     }
@@ -348,6 +362,39 @@ export const NearbyRequestsScreen: React.FC<NearbyRequestsScreenProps> = ({
         )}
       </BottomSheet>
 
+      {/* Verification Required Gating BottomSheet */}
+      <BottomSheet
+        visible={showGatingSheet}
+        onClose={() => setShowGatingSheet(false)}
+        title={t('verification.gatingTitle')}
+      >
+        <View style={styles.gatingSheetContent}>
+          <View style={styles.gatingIconCircle}>
+            <Ionicons name="shield-checkmark" size={36} color={colors.primary} />
+          </View>
+          <Text
+            style={[
+              styles.gatingSheetDesc,
+              { fontSize: scaleFontSize(typography.sizes.body, textScale) },
+            ]}
+          >
+            {t('verification.gatingDesc')}
+          </Text>
+          <View style={{ height: spacing.md }} />
+          <Button
+            title={t('verification.verifyNow')}
+            variant="primary"
+            onPress={() => {
+              setShowGatingSheet(false);
+              if (onOpenVerification) {
+                onOpenVerification();
+              }
+            }}
+            accessibilityLabel={t('verification.verifyNow')}
+          />
+        </View>
+      </BottomSheet>
+
       <Toast visible={!!toastMsg} message={toastMsg} type="success" />
     </View>
   );
@@ -516,5 +563,24 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     lineHeight: 16,
     flex: 1,
+  },
+  gatingSheetContent: {
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  gatingIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: radii.full,
+    backgroundColor: colors.primaryLight + '30',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+  gatingSheetDesc: {
+    color: colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 22,
+    paddingHorizontal: spacing.sm,
   },
 });

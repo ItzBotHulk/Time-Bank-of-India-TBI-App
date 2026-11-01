@@ -60,7 +60,7 @@ const cardVariants: Record<'surface' | 'teal' | 'bordered' | 'warm', ViewStyle> 
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    ...shadows.card,
+    ...shadows.raised,
   },
   teal: {
     backgroundColor: colors.primary,

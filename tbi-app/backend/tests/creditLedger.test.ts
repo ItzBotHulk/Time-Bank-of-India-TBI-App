@@ -10,13 +10,13 @@ describe('Credit Ledger Service & Business Logic', () => {
 
   describe('1. Wallet Balance Rule (Balance = Sum of Ledger Entries)', () => {
     it('accurately computes user wallet balance from credit ledger entries', () => {
-      // In seed data: u-vol-1 has +2 (vis-2), +3 (vis-3), -1 (spent), +8 (carryforward) = 12 hrs
+      // In seed data: u-vol-1 has 18 earned hrs across completed visits, -6 spent hrs = 12 hrs net balance
       const wallet = CreditService.getWalletSummary('u-vol-1');
 
       expect(wallet.balanceHours).toBe(12);
-      expect(wallet.earnedHours).toBe(13); // 2 + 3 + 8 = 13
-      expect(wallet.spentHours).toBe(1); // 1 hr spent
-      expect(wallet.entries.length).toBe(4);
+      expect(wallet.earnedHours).toBe(18);
+      expect(wallet.spentHours).toBe(6);
+      expect(wallet.entries.length).toBe(7);
     });
 
     it('returns 0 balance for a user with no ledger entries', () => {

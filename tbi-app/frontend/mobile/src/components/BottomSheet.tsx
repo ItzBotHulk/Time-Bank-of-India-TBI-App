@@ -8,7 +8,10 @@ import {
   StyleSheet,
   ViewStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radii, spacing, typography, scaleFontSize } from '../theme';
+import { fontNames } from '../theme/fonts';
 import { useAppStore } from '../store';
 
 export interface BottomSheetProps {
@@ -19,8 +22,6 @@ export interface BottomSheetProps {
   contentStyle?: ViewStyle;
 }
 
-import { Ionicons } from '@expo/vector-icons';
-
 export const BottomSheet: React.FC<BottomSheetProps> = ({
   visible,
   onClose,
@@ -28,6 +29,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
   children,
   contentStyle,
 }) => {
+  const insets = useSafeAreaInsets();
   const textScale = useAppStore((state) => state.textScale);
 
   return (
@@ -39,15 +41,25 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
       <TouchableWithoutFeedback onPress={onClose}>
         <View style={styles.overlay}>
           <TouchableWithoutFeedback>
-            <View style={[styles.sheet, contentStyle]}>
+            <View
+              style={[
+                styles.sheet,
+                { paddingBottom: Math.max(insets.bottom + spacing.md, spacing.xl) },
+                contentStyle,
+              ]}>
               <View style={styles.handle} />
               {title && (
                 <View style={styles.header}>
-                  <Text style={[styles.title, { fontSize: scaleFontSize(typography.sizes.titleMd, textScale) }]}>
+                  <Text
+                    style={[
+                      styles.title,
+                      { fontSize: scaleFontSize(typography.sizes.titleMd, textScale) },
+                    ]}>
                     {title}
                   </Text>
                   <TouchableOpacity
                     onPress={onClose}
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                     accessible={true}
                     accessibilityRole="button"
                     accessibilityLabel="Close sheet">
@@ -72,17 +84,16 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: radii.xxl,
-    borderTopRightRadius: radii.xxl,
+    borderTopLeftRadius: radii.hero,
+    borderTopRightRadius: radii.hero,
     paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.massive,
     paddingTop: spacing.md,
     maxHeight: '85%',
   },
   handle: {
     width: 40,
     height: 4,
-    backgroundColor: colors.cardBorder,
+    backgroundColor: colors.borderDark,
     borderRadius: radii.full,
     alignSelf: 'center',
     marginBottom: spacing.md,
@@ -91,16 +102,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
   title: {
-    fontWeight: '800',
+    fontFamily: fontNames.sansBold,
+    fontWeight: '700',
     color: colors.textPrimary,
-  },
-  closeText: {
-    fontSize: 20,
-    color: colors.textSecondary,
-    fontWeight: '600',
-    padding: spacing.xs,
+    letterSpacing: -0.2,
   },
 });

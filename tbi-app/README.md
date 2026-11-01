@@ -114,6 +114,16 @@ The prototype is engineered to deliver a realistic user experience in Expo Go wi
 | **Donations & 80G Receipt** | Instant mock transaction; generates official-styled Form 10BE tax exemption receipt. | Razorpay / Cashfree Indian payment gateway with automated Form 10BE filing. | 50% deduction calculated accurately under Indian IT Act. |
 | **PAN Handling** | Masked with show/hide toggle; omitted from receipt; never logged or saved. | Encrypted PAN vault complying with Income Tax Department IT security guidelines. | Strict privacy: zero persistent storage or console logs. |
 | **Voice Input** | Web Speech API in web browser; simulated conversational fallback in mobile. | Custom Hindi / English ASR (e.g. OpenAI Whisper or Bhashini ASR via dev build). | Zero audio stored; microphone permission prompt required. |
+| **DigiLocker Verification** | **Simulated** mock consent screen in TBI visual style with "Simulated: no connection to DigiLocker" ribbon; synthetic identity verification. | Official NeGD / Digital India Corporation DigiLocker Requester Organization integration with OAuth 2.0 and PKI XML verification. | Zero real Aadhaar or DigiLocker API calls; fully Expo Go compatible. |
+| **ID Storage & Privacy** | **Temporary, in-memory** ephemeral store with synthetic sample files; strictly retains only the last 4 digits (`idLast4`). | Hardware-encrypted blob storage (S3/GCS with AES-256-GCM) with automated TTL deletion and DPDP Act audit logging. | Zero full ID numbers, PINs, OTPs, or document contents ever written to logs or storage. |
+| **Quick PIN Authentication** | **Demo** 4-digit PIN hashed using Node/crypto `scrypt` with random cryptographic salt; 5-attempt / 15-minute lockout with live countdown. | Hardware-backed device binding (Secure Enclave / Android Keystore), biometric authentication (FaceID/Biometrics), rate limiting, and OTP reset fallback. | 4-digit PIN is weak for production; production architecture requirements documented (*TBI to confirm*). |
+| **Pincode Geo Directory** | **Sample** offline directory mapping sample pincodes in Jaipur (302015, 302017, 302004, 302021) and Delhi (110017) to localities and operational units. | Integration with Department of Posts National Pincode Directory API and spatial GIS unit boundaries. | Instant locality resolution and automatic unit assignment during signup. |
+| **Assisted Verification** | **Demo workflow** allowing members without smartphones or physical documents to request phone or in-person verification by local unit admin. | Coordinated field visits by Anganwadi workers, RWA trust desks, and accredited TBI community coordinators. | Ensures universal digital inclusion for non-tech-savvy elders. |
+| **Certificate of Service** | **Sample, not official** demo certificate with synthetic certificate number (`TBI-CERT-2026-XXXX`), placeholder signatory `[Authorised signatory: to be added by TBI]`, and disclaimer line *"Sample certificate: not official until approved by TBI"*. | Digitally signed verifiable credential (PKI / W3C Verifiable Credential standard) issued by accredited TBI Trust trustees. | Minimum 10 hours eligibility marked *"TBI to confirm"*; offers Save as PDF and Share via `expo-print` and `expo-sharing`. |
+| **Impact Card** | **Real calculation, sample data** derived strictly from volunteer's completed visits and credit ledger. Generates clean shareable card with TBI branding, first name, and aggregate metrics. | Verifiable digital badge on social profiles with dynamic QR verification link. | Never displays senior names, addresses, or sensitive locations; English and Hindi text rendering. |
+| **Read Aloud (TTS)** | **Device voice engines** via `expo-speech` with speech rate toggle (Normal 1.0x, Slow 0.75x) and language-specific voice fallback. | Neural cloud TTS (e.g. Bhashini / Indian regional AI voices) with regional accents. | Strict security allowlist: NEVER reads visit codes, OTPs, PINs, PAN, Aadhaar, phone numbers, or addresses of other people. |
+| **Thank-You Notes** | **Demo storage** in thread-safe in-memory store; limited strictly to 1 note per completed visit by the senior or approved family member; volunteer can hide notes from impact view. | Permanent encrypted gratitude journal with optional audio clips stored in cloud object storage. | Privacy by design: Admin sees only aggregate counts, never individual note text. |
+| **Admin Impact Report** | **Sample data** for Jaipur and Delhi units with period filtering (This Month, Last 3 Months, Custom Range) and single-source-of-truth parity with volunteer wallets and dashboard. | Multi-unit data warehouse (ClickHouse / Snowflake) with automated statutory audit reports. | Small counts (<5) masked as `"<5"` to prevent elder re-identification; zero heavy charting libraries; clean A4 browser print styling. |
 | **Data Storage** | Thread-safe, deep-cloned in-memory data store with deterministic Jaipur seed data. | PostgreSQL database with ACID transactions, Row-Level Security, and Prisma/TypeORM. | Instant reset capability; restart clears ephemeral data. |
 | **CSV Import** | Client-side PapaParse engine with real-time error validation and row feedback. | Asynchronous background worker (BullMQ/Redis) with audit trails and batch rollbacks. | Supports multi-row import with instant error highlighting. |
 | **Data Source** | Sample Jaipur volunteer and senior citizen directory. | Verified resident database integrated with local community units and RWAs. | Privacy-preserving synthetic profiles. |
@@ -165,6 +175,44 @@ Follow this script to demonstrate the complete Time Bank of India visit cycle in
 
 ---
 
+### ⏱️ Minute 3:00 – 3:40: Volunteer Gating, Identity Verification & DigiLocker Simulation (v1.2)
+- **Screen**: Volunteer Home (`VolunteerHomeScreen.tsx`) & Verification Screen (`VerificationScreen.tsx`)
+- **Action**:
+  1. Switch to unverified volunteer **Ravi Verma** (`u-vol-ravi`).
+  2. Ravi attempts to tap **"Accept Request"** on an open senior request.
+  3. Notice the **Verification Required** bottom sheet appears—preventing unverified volunteers from committing to doorstep visits while keeping buttons active and helpful.
+  4. Tap **"Verify Now"**. Highlight the 3 method cards:
+     - *"Verify with DigiLocker"* (recommended with simulated disclaimer ribbon).
+     - *"Upload ID photos"* (with camera/gallery picker and last-4 masking).
+     - *"Get help from my unit admin"* (for members without smartphones or physical documents).
+  5. Tap **"Upload ID photos"**, select Aadhaar, enter last 4 digits `7890`, and upload front document. Tap Submit.
+- **What to say**:
+  > *"Trust and safety begin before a volunteer ever reaches an elder's doorstep. When unverified volunteer Ravi attempts to accept a request, the app prevents dead-ends with a clear Verification Required bottom sheet. Ravi taps Verify Now. Notice our three methods: DigiLocker simulation, ID photo upload, and an assisted verification option for members without smartphones. Ravi uploads his ID card. Under privacy-by-design, only the last 4 digits are recorded, and document thumbnails are encrypted."*
+
+### ⏱️ Minute 3:40 – 4:20: Admin Audit Queue, Reveal with Reason & Approval (v1.2)
+- **Screen**: Admin Web Portal (`VerificationPage.tsx` at `http://localhost:5173/verification`)
+- **Action**:
+  1. Navigate to the new **"Verification"** tab in the admin sidebar (shows pending badge).
+  2. Locate Ravi Verma in the Jaipur Unit queue table (highlight the waiting-time chip).
+  3. Open Ravi's detail drawer. Point out blurred thumbnails.
+  4. Click **"Reveal"**. In the modal, select audit reason: *"Identity check"* and confirm.
+  5. The document unblurs with a dynamic watermark showing the admin's name and timestamp, with no download button and a 60-second auto-hide idle timer.
+  6. Tick the 4 checklist items (*Name matches, Photo clear, Not expired, Details legible*). Click **"Approve"**.
+- **What to say**:
+  > *"Switching to the Unit Administrator portal. Under DPDP Act strict scoping, unit admins only see applicants from their assigned unit. Notice document thumbnails are blurred by default. When the admin clicks Reveal, they must provide an explicit audit reason—such as 'Identity check'—which logs their identity, timestamp, and IP address. The viewer overlays a dynamic watermark and hides after 60 seconds. The admin verifies the four-point checklist and clicks Approve."*
+
+### ⏱️ Minute 4:20 – 5:00: Instant Gating Unlock, Quick PIN Login & Dual-Role Switching (v1.2)
+- **Screen**: Mobile App Home (`VolunteerHomeScreen.tsx`), Login Screen (`LoginScreen.tsx`), Header Role Chip
+- **Action**:
+  1. Return to Ravi's mobile screen. On poll / pull-to-refresh, status card turns green: **"Identity Verified"**.
+  2. Ravi taps **"Accept Request"**—the request is immediately accepted and transit begins!
+  3. Sign out and show the **Quick PIN Login** tab: enter phone `+91 98333 44556` and 4-digit PIN `1234` for dual-role user **Kailash Chand**.
+  4. In the Home header, tap the **Active Role Chip** (`Senior` ⇄ `Volunteer`). Switch between Senior and Volunteer modes without logging out.
+- **What to say**:
+  > *"Instantly on mobile, Ravi's verification badge turns green. He can now accept requests immediately without restarting the app. Finally, notice the Quick PIN sign-in tab with 4-box masked input and 5-attempt security lockout, and the new header role switcher allowing dual-role members like Kailash Chand to switch seamlessly between requesting elder companionship and volunteering in their neighborhood. That is Prototype v1.2—verified, accessible, and privacy-preserving."*
+
+---
+
 ## 4. Visit Flow State Machine & Security Architecture
 
 ### 4.1 State Machine Transition Rules
@@ -198,18 +246,24 @@ stateDiagram-v2
 
 ## 5. Production Readiness & Known Limitations
 
+> [!WARNING]
+> **Demo Backend & Auth Notice:** The backend API in this repository is a reference demonstration server. The mock authentication system (OTP, mock JWT tokens, and simulated PIN verification) is intended solely for local testing and presentation, and **is not secure for production use**. Real deployments must use production-grade auth providers, cryptographic session signing, rate limiters, and transport security.
+>
+> **DigiLocker Integration Notice:** The DigiLocker flow in this prototype is **purely simulated** for UX and workflow demonstration. No actual connections or API calls are made to DigiLocker or UIDAI. Real DigiLocker integration requires TBI Trust to formally register as a Requester Organization with the National e-Governance Division (NeGD) / Digital India Corporation, sign an MOU, and complete technical onboarding with production OAuth 2.0 credentials and HMAC-SHA256 signatures.
+
 To transition from this demonstration prototype to a nationwide production deployment, the following components must be built:
 
-1. **Relational Database**: Transition from the in-memory JavaScript store to PostgreSQL with strict foreign key constraints, connection pooling (PgBouncer), and automated point-in-time recovery.
-2. **Authentication & RBAC**: Replace mock OTP with telecom-grade SMS OTP via CDAC / Karvy / ValueFirst, backed by JWT sessions and database-enforced Role-Based Access Control.
-3. **DPDP Act 2023 Compliance**: Formal consent manager for senior data sharing, verifiable parent/guardian consent mechanisms, and automated data deletion workflows (*to be confirmed with TBI legal counsel*).
-4. **TRAI DLT Registration**: Register TBI Trust as a Principal Entity under Telecom Regulatory Authority of India (TRAI) guidelines with approved SMS sender IDs and pre-registered message templates.
-5. **Income Tax Section 80G Registration**: Obtain valid 80G approval from the Indian Income Tax Department and link automated Form 10BE filing for all donor receipts.
-6. **Encrypted PAN Vault**: If PAN is collected for tax exemption, store it in an AES-256 encrypted database column with access restricted to authorized finance personnel.
-7. **Production Speech Recognition**: Build an Expo Development Build integrating native microphone permissions and a Hindi/regional acoustic model (e.g., Bhashini API or OpenAI Whisper) with strict zero-audio-retention policies.
-8. **Navigation Directions API**: Integrate Google Directions API or OpenRouteService via a rate-limited backend proxy for in-app turn-by-turn routing.
-9. **Cloud Infrastructure**: Deploy backend services on containerized Kubernetes or AWS ECS with automated daily backups, SSL termination, and CloudWatch / Sentry monitoring.
-10. **Offline Fallback for Non-Smartphone Seniors**: Implement an Interactive Voice Response (IVR) telephone gateway and physical community Anganwadi/RWA trust desks equipped with photo ID badges.
+1. **Official DigiLocker Onboarding (TODO)**: Formally onboard TBI Trust as an authorized Requester Organization through the official DigiLocker / NeGD onboarding process, integrate production DigiLocker API gateways, and handle cryptographic document verification.
+2. **Relational Database**: Transition from the in-memory JavaScript store to PostgreSQL with strict foreign key constraints, connection pooling (PgBouncer), and automated point-in-time recovery.
+3. **Authentication & RBAC**: Replace mock OTP with telecom-grade SMS OTP via CDAC / Karvy / ValueFirst, backed by JWT sessions and database-enforced Role-Based Access Control.
+4. **DPDP Act 2023 Compliance**: Formal consent manager for senior data sharing, verifiable parent/guardian consent mechanisms, and automated data deletion workflows (*to be confirmed with TBI legal counsel*).
+5. **TRAI DLT Registration**: Register TBI Trust as a Principal Entity under Telecom Regulatory Authority of India (TRAI) guidelines with approved SMS sender IDs and pre-registered message templates.
+6. **Income Tax Section 80G Registration**: Obtain valid 80G approval from the Indian Income Tax Department and link automated Form 10BE filing for all donor receipts.
+7. **Encrypted PAN Vault**: If PAN is collected for tax exemption, store it in an AES-256 encrypted database column with access restricted to authorized finance personnel.
+8. **Production Speech Recognition**: Build an Expo Development Build integrating native microphone permissions and a Hindi/regional acoustic model (e.g., Bhashini API or OpenAI Whisper) with strict zero-audio-retention policies.
+9. **Navigation Directions API**: Integrate Google Directions API or OpenRouteService via a rate-limited backend proxy for in-app turn-by-turn routing.
+10. **Cloud Infrastructure**: Deploy backend services on containerized Kubernetes or AWS ECS with automated daily backups, SSL termination, and CloudWatch / Sentry monitoring.
+11. **Offline Fallback for Non-Smartphone Seniors**: Implement an Interactive Voice Response (IVR) telephone gateway and physical community Anganwadi/RWA trust desks equipped with photo ID badges.
 
 ---
 
@@ -217,11 +271,16 @@ To transition from this demonstration prototype to a nationwide production deplo
 
 The following operational rules are currently implemented as prototype defaults and **must be reviewed and confirmed by TBI Trust leadership**:
 
-1. **Credit Expiry**: Do banked time credits expire after a certain number of months/years, or do they roll over indefinitely as social capital?
-2. **Minimum Balance & Overdraft**: Are seniors allowed to request help if their credit balance is zero (negative balance allowance or social safety net)?
-3. **Senior Credit Requirement**: Does a senior citizen need to *earn* time credits to receive help, or is elder assistance freely gifted by the community?
-4. **Volunteer Vetting & Verification**: What background check level is mandatory before a volunteer can accept visits (Aadhaar e-KYC, police verification certificate, in-person unit admin interview)?
-5. **Time Rounding**: Are volunteer visit hours rounded to the nearest 15 minutes, 30 minutes, or full hours when calculating ledger credits?
+1. **DigiLocker Auto-Verification**: Should verified DigiLocker credentials automatically grant active volunteer status, or is a secondary in-person unit admin review mandatory? *(Default in demo: Auto-verify ON — TBI to confirm)*.
+2. **Senior Verification Gating**: Are unverified seniors permitted to post requests that remain marked "awaiting verification" and hidden from volunteers until verified? *(Default in demo: ON — TBI to confirm)*.
+3. **Volunteer Verification Gating**: Is identity verification mandatory before a volunteer can accept any doorstep visit? *(Default in demo: ON with code VERIFICATION_REQUIRED — TBI to confirm)*.
+4. **PIN Lockout & Security Thresholds**: Should incorrect PIN attempts lock the account after 5 tries for 15 minutes, or should an SMS OTP reset be triggered immediately? *(Default in demo: 5 attempts, 15 min lock — TBI to confirm)*.
+5. **Quick PIN Security & Production Requirements**: A 4-digit PIN is weak on its own and inherently vulnerable to brute-force attacks if stored or transmitted insecurely. Production deployment strictly requires hardware-backed device binding (Secure Enclave / Android Keystore), cryptographic rate-limiting with exponential backoff, and a mandatory Phone OTP fallback when device binding changes or lockout triggers. *(TBI to confirm)*.
+6. **Credit Expiry**: Do banked time credits expire after a certain number of months/years, or do they roll over indefinitely as social capital?
+7. **Minimum Balance & Overdraft**: Are seniors allowed to request help if their credit balance is zero (negative balance allowance or social safety net)?
+8. **Senior Credit Requirement**: Does a senior citizen need to *earn* time credits to receive help, or is elder assistance freely gifted by the community?
+9. **Volunteer Vetting & Verification**: What background check level is mandatory before a volunteer can accept visits (Aadhaar e-KYC, police verification certificate, in-person unit admin interview)?
+10. **Time Rounding**: Are volunteer visit hours rounded to the nearest 15 minutes, 30 minutes, or full hours when calculating ledger credits?
 
 ---
 

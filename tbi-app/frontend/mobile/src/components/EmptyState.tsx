@@ -12,6 +12,7 @@ export interface EmptyStateProps {
   icon?: keyof typeof Ionicons.glyphMap;
   actionTitle?: string;
   onActionPress?: () => void;
+  isHindi?: boolean;
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
@@ -20,6 +21,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   icon,
   actionTitle,
   onActionPress,
+  isHindi = false,
 }) => {
   const textScale = useAppStore((state) => state.textScale);
 
@@ -27,12 +29,13 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     <View style={styles.container}>
       {icon && (
         <View style={styles.iconWrap}>
-          <Ionicons name={icon} size={36} color={colors.primary} />
+          <Ionicons name={icon} size={32} color={colors.primary} />
         </View>
       )}
       <Text
         style={[
           styles.title,
+          isHindi && styles.hindiTitle,
           { fontSize: scaleFontSize(typography.sizes.titleSm, textScale) },
         ]}
       >
@@ -42,6 +45,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         <Text
           style={[
             styles.description,
+            isHindi && styles.hindiDescription,
             { fontSize: scaleFontSize(typography.sizes.bodySm, textScale) },
           ]}
         >
@@ -68,9 +72,9 @@ const styles = StyleSheet.create({
     marginVertical: spacing.md,
   },
   iconWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
@@ -83,13 +87,21 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: spacing.xs,
   },
+  hindiTitle: {
+    fontFamily: fontNames.devanagariBold,
+    lineHeight: 26,
+  },
   description: {
     fontFamily: fontNames.sansRegular,
     color: colors.textSecondary,
     textAlign: 'center',
     marginBottom: spacing.md,
-    lineHeight: 20,
+    lineHeight: 22,
     paddingHorizontal: spacing.md,
+  },
+  hindiDescription: {
+    fontFamily: fontNames.devanagariRegular,
+    lineHeight: 22,
   },
   btn: {
     marginTop: spacing.xs,

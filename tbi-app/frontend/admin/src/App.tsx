@@ -3,19 +3,33 @@ import { Sidebar, type AdminTab } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { DashboardPage } from './pages/DashboardPage';
 import { MembersPage } from './pages/MembersPage';
+import { VerificationPage } from './pages/VerificationPage';
 import { RequestsPage } from './pages/RequestsPage';
 import { VisitsPage } from './pages/VisitsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { DonationsPage } from './pages/DonationsPage';
+import { ImpactPage } from './pages/ImpactPage';
+import { CertificatesPage } from './pages/CertificatesPage';
+import { adminApi } from './services/api';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<AdminTab>(() => {
+    const tabParam = new URLSearchParams(window.location.search).get('tab');
+    if (tabParam === 'impact' || tabParam === 'members' || tabParam === 'verification' ||
+        tabParam === 'requests' || tabParam === 'visits' || tabParam === 'reports' ||
+        tabParam === 'donations' || tabParam === 'certificates') {
+      return tabParam as AdminTab;
+    }
+    return 'dashboard';
+  });
   const [isAdminTrustView, setIsAdminTrustView] = useState(false);
   const [isBackendLive, setIsBackendLive] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshCounter, setRefreshCounter] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSystemModal, setShowSystemModal] = useState(false);
+  const [pendingVerifCount, setPendingVerifCount] = useState(0);
+  const [pendingCertCount, setPendingCertCount] = useState(0);
 
   useEffect(() => {
     fetch('http://localhost:4000/health')
@@ -25,6 +39,23 @@ export default function App() {
       })
       .catch(() => setIsBackendLive(false));
   }, []);
+
+  useEffect(() => {
+    adminApi.getVerificationQueue(isAdminTrustView)
+      .then((queue) => {
+        const pending = queue.filter(
+          (item) => item.status === 'in_review' || item.status === 'needs_resubmission'
+        ).length;
+        setPendingVerifCount(pending);
+      })
+      .catch(() => setPendingVerifCount(0));
+
+    adminApi.getCertificates({ status: 'requested' }, isAdminTrustView)
+      .then((items) => {
+        setPendingCertCount(items.length);
+      })
+      .catch(() => setPendingCertCount(0));
+  }, [isAdminTrustView, refreshCounter]);
 
   const handleGlobalRefresh = () => {
     setIsRefreshing(true);
@@ -38,12 +69,18 @@ export default function App() {
     switch (tab) {
       case 'members':
         return 'Members & Approvals';
+      case 'verification':
+        return 'Identity Verification';
       case 'requests':
         return 'Help Requests';
       case 'visits':
         return 'Visit Logs';
       case 'reports':
         return 'Audit & Reports';
+      case 'impact':
+        return 'Community Impact Report';
+      case 'certificates':
+        return 'Certificates of Service';
       case 'donations':
         return 'Donations & 80G Receipts';
       case 'dashboard':
@@ -57,6 +94,14 @@ export default function App() {
       case 'members':
         return (
           <MembersPage
+            key={refreshCounter}
+            searchQuery={searchQuery}
+            isAdminTrustView={isAdminTrustView}
+          />
+        );
+      case 'verification':
+        return (
+          <VerificationPage
             key={refreshCounter}
             searchQuery={searchQuery}
             isAdminTrustView={isAdminTrustView}
@@ -83,6 +128,21 @@ export default function App() {
             searchQuery={searchQuery}
           />
         );
+      case 'impact':
+        return (
+          <ImpactPage
+            key={refreshCounter}
+            isAdminTrustView={isAdminTrustView}
+          />
+        );
+      case 'certificates':
+        return (
+          <CertificatesPage
+            key={refreshCounter}
+            searchQuery={searchQuery}
+            isAdminTrustView={isAdminTrustView}
+          />
+        );
       case 'donations':
         return (
           <DonationsPage
@@ -98,6 +158,8 @@ export default function App() {
             isAdminTrustView={isAdminTrustView}
             onNavigateToRequests={() => setActiveTab('requests')}
             onNavigateToMembers={() => setActiveTab('members')}
+            onNavigateToVerification={() => setActiveTab('verification')}
+            onNavigateToCertificates={() => setActiveTab('certificates')}
           />
         );
     }
@@ -110,9 +172,14 @@ export default function App() {
         onTabChange={(tab) => {
           setActiveTab(tab);
           setSearchQuery('');
+          const url = new URL(window.location.href);
+          url.searchParams.set('tab', tab);
+          window.history.replaceState({}, '', url.toString());
         }}
         isAdminTrustView={isAdminTrustView}
         onToggleTrustView={() => setIsAdminTrustView((prev) => !prev)}
+        pendingVerificationCount={pendingVerifCount}
+        pendingCertificatesCount={pendingCertCount}
       />
 
       <div className="main-wrapper">
@@ -162,8 +229,11 @@ export default function App() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 <span className="receipt-item-label">DPDP Act 2023 Compliance Status</span>
-                <div style={{ fontSize: '13px', color: 'var(--color-success)', fontWeight: '600' }}>
-                  ✓ In-memory synthetic data only · No PII, OTP or coordinates stored
+                <div style={{ fontSize: '13px', color: 'var(--color-success)', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>In-memory synthetic data only · No PII, OTP or coordinates stored</span>
                 </div>
               </div>
 

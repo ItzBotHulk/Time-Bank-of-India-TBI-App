@@ -206,16 +206,16 @@ export const WelcomeSplashScreen: React.FC<WelcomeSplashScreenProps> = ({
         {/* Action Buttons & Language Switcher */}
         <View style={styles.bottomSection}>
           <Button
-            title={isHindi ? 'आगे बढ़ें (Sign In)' : 'Get Started'}
+            title={isHindi ? 'शुरू करें' : 'Get Started'}
             onPress={onContinue}
             variant="primary"
             style={styles.primaryBtn}
           />
 
-          {!isHindi && (
+          {onRegister && (
             <Button
-              title="शुरू करें (Use in Hindi)"
-              onPress={handleHindiStart}
+              title={isHindi ? 'नया खाता बनाएं' : 'Create Account'}
+              onPress={onRegister}
               variant="outline"
               style={styles.secondaryBtn}
             />

@@ -24,6 +24,11 @@ import {
   FamilyHomeScreen,
   MapScreen,
   ArrivalScreen,
+  VerificationScreen,
+  TrustedCircleScreen,
+  ImpactScreen,
+  VoiceSettingsScreen,
+  Toast,
   TabKey,
 } from '../components';
 import { formatNameDisplay } from '../utils';
@@ -45,6 +50,31 @@ export default function AppEntry() {
   const [showSos, setShowSos] = useState(false);
   const [isRequestsPushed, setIsRequestsPushed] = useState(false);
   const [isDonatePushed, setIsDonatePushed] = useState(false);
+  const [showVerification, setShowVerification] = useState(false);
+  const [showTrustedCircle, setShowTrustedCircle] = useState(false);
+  const [showImpact, setShowImpact] = useState(false);
+  const [showVoiceSettings, setShowVoiceSettings] = useState(false);
+  const [verificationInitialReason, setVerificationInitialReason] = useState<string | undefined>(undefined);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const isVisitActive = !!activeVisitId || !!activeMapVisitId || !!activeArrivalVisitId;
+
+  const handleRoleSwitchPress = () => {
+    if (isVisitActive) {
+      setToastMessage(
+        language === 'hi'
+          ? 'यात्रा जारी रहने के दौरान भूमिका नहीं बदली जा सकती। कृपया पहले सक्रिय यात्रा को पूरा करें या रद्द करें।'
+          : 'Cannot switch roles while a visit is in progress. Please complete or cancel the active visit before switching.'
+      );
+      return;
+    }
+    setShowRoleModal(true);
+  };
+
+  const handleOpenVerification = (reason?: string) => {
+    setVerificationInitialReason(reason);
+    setShowVerification(true);
+  };
 
   // 1. Welcome / Intro Splash Flow (Showcase Screen 1)
   if (authStep === 'welcome' || authStep === 'language_select') {
@@ -88,11 +118,56 @@ export default function AppEntry() {
 
   // Render content based on active role and tab
   const renderTabContent = () => {
-    // 1. Overlay screens (Notifications & SOS)
+    // 1. Overlay screens (Verification, Notifications & SOS)
+    if (showVerification) {
+      return (
+        <VerificationScreen
+          initialReason={verificationInitialReason}
+          onBack={() => {
+            setShowVerification(false);
+            setVerificationInitialReason(undefined);
+          }}
+          onSuccess={() => {
+            setShowVerification(false);
+            setVerificationInitialReason(undefined);
+          }}
+          onSkip={() => {
+            setShowVerification(false);
+            setVerificationInitialReason(undefined);
+          }}
+        />
+      );
+    }
+
+    if (showTrustedCircle) {
+      return (
+        <TrustedCircleScreen
+          onBack={() => setShowTrustedCircle(false)}
+        />
+      );
+    }
+
+    if (showImpact) {
+      return (
+        <ImpactScreen
+          onBack={() => setShowImpact(false)}
+        />
+      );
+    }
+
+    if (showVoiceSettings) {
+      return (
+        <VoiceSettingsScreen
+          onBack={() => setShowVoiceSettings(false)}
+        />
+      );
+    }
+
     if (showNotifications) {
       return (
         <NotificationsScreen
           onBack={() => setShowNotifications(false)}
+          onOpenVerification={handleOpenVerification}
         />
       );
     }
@@ -171,6 +246,10 @@ export default function AppEntry() {
             setAuthStep('welcome');
           }}
           onOpenRoleModal={() => setShowRoleModal(true)}
+          onOpenVerification={handleOpenVerification}
+          onOpenTrustedCircle={() => setShowTrustedCircle(true)}
+          onOpenImpact={() => setShowImpact(true)}
+          onOpenVoiceSettings={() => setShowVoiceSettings(true)}
         />
       );
     }
@@ -208,6 +287,7 @@ export default function AppEntry() {
           onRequestSentSuccess={() => {
             // Handled via toast in screen
           }}
+          onOpenVerification={handleOpenVerification}
         />
       );
     }
@@ -243,7 +323,7 @@ export default function AppEntry() {
     switch (activeTab) {
       case 'wallet':
         // Figma Screen 4: Time credit wallet
-        return <WalletScreen />;
+        return <WalletScreen onOpenImpact={() => setShowImpact(true)} />;
 
       case 'requests':
         // Figma Screen 9: Full nearby requests list
@@ -255,6 +335,7 @@ export default function AppEntry() {
             onNavigateToVisit={(id) => {
               setActiveVisitId(id || 'vis-1');
             }}
+            onOpenVerification={handleOpenVerification}
             onBack={
               isRequestsPushed
                 ? () => {
@@ -293,6 +374,7 @@ export default function AppEntry() {
               setIsRequestsPushed(true);
               setActiveTab('requests');
             }}
+            onOpenVerification={handleOpenVerification}
             onNavigateToAskHelp={() => {
               // Quick demo helper to showcase Senior Simple Mode
               useAppStore.getState().setCurrentRole('senior');
@@ -303,6 +385,10 @@ export default function AppEntry() {
   };
 
   const isHeaderHidden =
+    showVerification ||
+    showTrustedCircle ||
+    showImpact ||
+    showVoiceSettings ||
     showNotifications ||
     showSos ||
     !!activeVisitId ||
@@ -312,6 +398,10 @@ export default function AppEntry() {
     isDonatePushed;
 
   const isTabBarHidden =
+    showVerification ||
+    showTrustedCircle ||
+    showImpact ||
+    showVoiceSettings ||
     showNotifications ||
     showSos ||
     !!activeVisitId ||
@@ -346,7 +436,8 @@ export default function AppEntry() {
               ? 'सत्यापित स्वयंसेवक • जयपुर'
               : 'Verified Volunteer • Jaipur'
           }
-          onAvatarPress={() => setShowRoleModal(true)}
+          onRoleSwitchPress={handleRoleSwitchPress}
+          onAvatarPress={handleRoleSwitchPress}
           onNotificationPress={() => setShowNotifications(true)}
         />
       )}
@@ -383,6 +474,14 @@ export default function AppEntry() {
           setActiveTab('home');
         }}
       />
+
+      {/* Toast notifications */}
+      {toastMessage && (
+        <Toast
+          message={toastMessage}
+          onHide={() => setToastMessage(null)}
+        />
+      )}
     </View>
   );
 }

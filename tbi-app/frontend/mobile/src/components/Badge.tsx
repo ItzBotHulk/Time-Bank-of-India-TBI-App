@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radii, spacing } from '../theme';
 import { fontNames } from '../theme/fonts';
 
@@ -9,6 +10,7 @@ export interface BadgeProps {
   label: string;
   variant?: BadgeVariant;
   showDot?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
   style?: ViewStyle;
   isHindi?: boolean;
 }
@@ -17,6 +19,7 @@ export const Badge: React.FC<BadgeProps> = ({
   label,
   variant = 'neutral',
   showDot = true,
+  icon,
   style,
   isHindi = false,
 }) => {
@@ -24,7 +27,11 @@ export const Badge: React.FC<BadgeProps> = ({
 
   return (
     <View style={[styles.container, currentVariant.container, style]}>
-      {showDot && <View style={[styles.dot, currentVariant.dot]} />}
+      {icon ? (
+        <Ionicons name={icon} size={11} color={currentVariant.text.color} />
+      ) : showDot ? (
+        <View style={[styles.dot, currentVariant.dot]} />
+      ) : null}
       <Text
         style={[
           styles.text,

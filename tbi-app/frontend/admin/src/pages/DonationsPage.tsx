@@ -9,8 +9,8 @@ const INITIAL_DONATIONS: Donation[] = [
   {
     id: 'don-1',
     donorName: 'Sunil Verma',
-    amount: 1000,
-    amountWords: 'Rupees One Thousand Only',
+    amount: 1100,
+    amountWords: 'Rupees One Thousand One Hundred Only',
     method: 'UPI (PhonePe)',
     receiptNo: 'TBI-80G-2026-0104',
     date: '20 Oct 2026',
@@ -21,8 +21,8 @@ const INITIAL_DONATIONS: Donation[] = [
   {
     id: 'don-2',
     donorName: 'Dr. Anita Mehta',
-    amount: 5000,
-    amountWords: 'Rupees Five Thousand Only',
+    amount: 5100,
+    amountWords: 'Rupees Five Thousand One Hundred Only',
     method: 'Card / Net Banking',
     receiptNo: 'TBI-80G-2026-0105',
     date: '24 Oct 2026',
@@ -45,8 +45,8 @@ const INITIAL_DONATIONS: Donation[] = [
   {
     id: 'don-4',
     donorName: 'Rajesh Khanna',
-    amount: 10000,
-    amountWords: 'Rupees Ten Thousand Only',
+    amount: 11000,
+    amountWords: 'Rupees Eleven Thousand Only',
     method: 'Net Banking (NEFT)',
     receiptNo: 'TBI-80G-2026-0107',
     date: '28 Oct 2026',

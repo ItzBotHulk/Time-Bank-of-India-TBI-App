@@ -1,13 +1,16 @@
 import React from 'react';
 import tbiLogo from '../assets/tbi_trust_logo.png';
+import type { AdminTab } from '../types';
 
-export type AdminTab = 'dashboard' | 'members' | 'requests' | 'visits' | 'reports' | 'donations';
+export { type AdminTab };
 
 export interface SidebarProps {
   activeTab: AdminTab;
   onTabChange: (tab: AdminTab) => void;
   isAdminTrustView: boolean;
   onToggleTrustView: () => void;
+  pendingVerificationCount?: number;
+  pendingCertificatesCount?: number;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -15,8 +18,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onTabChange,
   isAdminTrustView,
   onToggleTrustView,
+  pendingVerificationCount = 0,
+  pendingCertificatesCount = 0,
 }) => {
-  const operationsNav: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
+  const operationsNav: Array<{ id: AdminTab; label: string; icon: React.ReactNode; badge?: number }> = [
     {
       id: 'dashboard',
       label: 'Dashboard',
@@ -30,6 +35,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ),
     },
     {
+      id: 'certificates',
+      label: 'Certificates',
+      badge: pendingCertificatesCount,
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="8" r="6" />
+          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+        </svg>
+      ),
+    },
+    {
       id: 'members',
       label: 'Members & Approvals',
       icon: (
@@ -38,6 +54,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <circle cx="9" cy="7" r="4" />
           <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
           <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      ),
+    },
+    {
+      id: 'verification',
+      label: 'Verification',
+      badge: pendingVerificationCount,
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
         </svg>
       ),
     },
@@ -68,7 +95,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
   ];
 
-  const financialNav: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
+  const financialNav: Array<{ id: AdminTab; label: string; icon: React.ReactNode; badge?: number }> = [
     {
       id: 'donations',
       label: 'Donations & 80G',
@@ -88,6 +115,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <line x1="16" y1="13" x2="8" y2="13" />
           <line x1="16" y1="17" x2="8" y2="17" />
           <polyline points="10 9 9 9 8 9" />
+        </svg>
+      ),
+    },
+    {
+      id: 'impact',
+      label: 'Impact Report',
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 20v-6M6 20V10M18 20V4" />
         </svg>
       ),
     },
@@ -121,7 +157,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => onTabChange(tab.id)}
                 title={tab.label}>
                 <span className="nav-icon">{tab.icon}</span>
-                <span>{tab.label}</span>
+                <span style={{ flex: 1, textAlign: 'left' }}>{tab.label}</span>
+                {typeof tab.badge === 'number' && tab.badge > 0 && (
+                  <span
+                    className="nav-badge"
+                    style={{
+                      background: '#DC2626',
+                      color: '#FFFFFF',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      lineHeight: '1',
+                      padding: '2px 7px',
+                      borderRadius: '10px',
+                    }}>
+                    {tab.badge}
+                  </span>
+                )}
               </button>
             </li>
           ))}
@@ -136,7 +187,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => onTabChange(tab.id)}
                 title={tab.label}>
                 <span className="nav-icon">{tab.icon}</span>
-                <span>{tab.label}</span>
+                <span style={{ flex: 1, textAlign: 'left' }}>{tab.label}</span>
+                {typeof tab.badge === 'number' && tab.badge > 0 && (
+                  <span
+                    className="nav-badge"
+                    style={{
+                      background: '#DC2626',
+                      color: '#FFFFFF',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      lineHeight: '1',
+                      padding: '2px 7px',
+                      borderRadius: '10px',
+                    }}>
+                    {tab.badge}
+                  </span>
+                )}
               </button>
             </li>
           ))}

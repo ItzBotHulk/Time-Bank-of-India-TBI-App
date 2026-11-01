@@ -16,6 +16,7 @@ import { useAppStore } from '../../store';
 import { Button } from '../Button';
 import { Toast } from '../Toast';
 import { ScreenHeader } from '../ScreenHeader';
+import { ReadAloudButton } from '../ReadAloudButton';
 import { isMockModeActive, apiFetch } from '../../services/apiClient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -93,9 +94,21 @@ export const SosScreen: React.FC<SosScreenProps> = ({ onBack }) => {
     }
   };
 
+  const getSosExplanationText = (): string => {
+    const isHi = language === 'hi';
+    return isHi
+      ? 'आपातकालीन सहायता निर्देश: आपातकालीन अलर्ट बटन दबाने से आपके विश्वस्त संपर्कों और समन्वयकों को आपकी लाइव स्थिति का संदेश तुरंत भेजा जाएगा। पुलिस, आग, या तत्काल चिकित्सा आपातकाल के लिए राष्ट्रीय आपातकालीन 112 पर तुरंत कॉल करें।'
+      : 'Emergency SOS instructions: Pressing the Emergency Alert button immediately notifies your trusted circle and community coordinators with your location. For life-threatening police, fire, or medical emergencies, call National Emergency 112 directly.';
+  };
+
   return (
     <View style={styles.container}>
-      <ScreenHeader title={t('sos.title')} onBack={onBack} alignTitle="center" />
+      <ScreenHeader
+        title={t('sos.title')}
+        onBack={onBack}
+        alignTitle="center"
+        rightAction={<ReadAloudButton getText={getSosExplanationText} variant="icon" />}
+      />
 
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: bottomPadding }]}
@@ -148,6 +161,41 @@ export const SosScreen: React.FC<SosScreenProps> = ({ onBack }) => {
             isSimpleMode={true}
             style={styles.triggerSosBtn}
           />
+
+          {/* Trusted Circle Alert Recipients (Stage 12-6) */}
+          {((currentUser?.emergencyContacts || []).length > 0) && (
+            <View style={{ marginTop: spacing.sm, paddingTop: spacing.xs, borderTopWidth: 1, borderTopColor: colors.borderLight }}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary, marginBottom: 4 }}>
+                {language === 'hi' ? 'विश्वसनीय घेरा प्राप्तकर्ता:' : 'Trusted Circle Recipients:'}
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {(currentUser?.emergencyContacts || [])
+                  .filter((c) => c.receiveSosAlerts !== false)
+                  .map((c, idx) => (
+                    <View
+                      key={c.id || idx}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        backgroundColor: alertSent ? '#DCFCE7' : '#F1F5F9',
+                        paddingHorizontal: 8,
+                        paddingVertical: 3,
+                        borderRadius: 8,
+                      }}>
+                      <Ionicons
+                        name={alertSent ? 'checkmark-circle' : 'time-outline'}
+                        size={12}
+                        color={alertSent ? colors.success : colors.textSecondary}
+                        style={{ marginRight: 4 }}
+                      />
+                      <Text style={{ fontSize: 11, fontWeight: '600', color: alertSent ? colors.success : colors.textPrimary }}>
+                        {c.name} ({c.relation})
+                      </Text>
+                    </View>
+                  ))}
+              </View>
+            </View>
+          )}
         </View>
 
         {/* Direct Offline Phone & SMS Fallback (Zero-Internet Protection) */}

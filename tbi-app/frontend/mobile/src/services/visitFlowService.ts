@@ -21,6 +21,8 @@
 
 import { Visit, VisitStatus } from '../types';
 import { localMockStore } from './localMockStore';
+import { tbiApi } from './tbiApi';
+import { isMockModeActive } from './apiClient';
 
 /**
  * Visit Flow & Code Configuration
@@ -133,7 +135,12 @@ export class VisitFlowService {
   public static async accept(requestId: string, volunteerId: string = 'u-vol-1'): Promise<Visit> {
     const allReqs = localMockStore.getRequests();
     const req = allReqs.find((r) => r.id === requestId);
-    localMockStore.acceptRequest(requestId, volunteerId);
+
+    if (!isMockModeActive()) {
+      await tbiApi.acceptRequest(requestId, volunteerId);
+    } else {
+      localMockStore.acceptRequest(requestId, volunteerId);
+    }
 
     const exactAddress = req?.exactAddress || req?.location || '14-B, Doctors Colony, Bapu Nagar, Jaipur';
     const approximateArea = req?.approximateArea || req?.location || 'Bapu Nagar, Jaipur';

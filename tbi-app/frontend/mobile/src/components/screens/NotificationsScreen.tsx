@@ -19,9 +19,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export interface NotificationsScreenProps {
   onBack?: () => void;
+  onOpenVerification?: (reason?: string) => void;
 }
 
-export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({ onBack }) => {
+export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
+  onBack,
+  onOpenVerification,
+}) => {
   const insets = useSafeAreaInsets();
   const bottomPadding = insets.bottom + spacing.xl;
   const { t, language } = useTranslation();
@@ -29,6 +33,43 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({ onBack
   const currentUser = useAppStore((state) => state.currentUser);
 
   const [notifications, setNotifications] = useState<AppNotification[]>([
+    {
+      id: 'notif-v1',
+      userId: 'u-vol-ravi',
+      type: 'verification_needs_resubmission',
+      title: language === 'hi' ? 'कार्रवाई आवश्यक: दस्तावेज़ पुनः जमा करें' : 'Action Required: Re-upload Documents',
+      body:
+        language === 'hi'
+          ? 'व्यवस्थापक का कारण: आईडी कार्ड की फोटो धुंधली है। कृपया पुनः अपलोड करें।'
+          : 'Admin reason: Photo blurry or details unreadable. Please re-upload.',
+      reason: 'Photo blurry or details unreadable. Please re-upload.',
+      read: false,
+      createdAt: '2026-10-31T10:00:00.000Z',
+    },
+    {
+      id: 'notif-v2',
+      userId: 'u-sen-meena',
+      type: 'verification_submitted',
+      title: language === 'hi' ? 'सत्यापन अनुरोध समीक्षाधीन' : 'Verification In Review',
+      body:
+        language === 'hi'
+          ? 'आपके पहचान दस्तावेज़ आपके स्थानीय इकाई व्यवस्थापक के पास समीक्षा के लिए जमा हो गए हैं।'
+          : 'Your identity documents have been submitted to your unit admin for review.',
+      read: false,
+      createdAt: '2026-10-31T09:30:00.000Z',
+    },
+    {
+      id: 'notif-v3',
+      userId: 'u-vol-1',
+      type: 'verification_approved',
+      title: language === 'hi' ? 'पहचान सत्यापित' : 'Identity Verified',
+      body:
+        language === 'hi'
+          ? 'आपकी पहचान सत्यापित हो गई है। अब आप सेवा अनुरोध स्वीकार कर सकते हैं।'
+          : 'Your identity has been verified. You can now accept requests.',
+      read: true,
+      createdAt: '2026-10-30T15:00:00.000Z',
+    },
     {
       id: 'notif-1',
       userId: 'u-vol-1',
@@ -138,7 +179,18 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({ onBack
             <TouchableOpacity
               key={notif.id}
               activeOpacity={0.8}
-              onPress={() => handleMarkAsRead(notif.id)}
+              onPress={() => {
+                handleMarkAsRead(notif.id);
+                if (
+                  (notif.type?.startsWith('verification') ||
+                    notif.title.includes('Verification') ||
+                    notif.title.includes('सत्यापन') ||
+                    notif.title.includes('दस्तावेज़')) &&
+                  onOpenVerification
+                ) {
+                  onOpenVerification(notif.reason);
+                }
+              }}
               style={[
                 styles.notifItem,
                 !notif.read && styles.notifItemUnread,

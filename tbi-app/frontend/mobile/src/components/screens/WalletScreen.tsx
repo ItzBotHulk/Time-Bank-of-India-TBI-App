@@ -9,6 +9,7 @@ import {
   Platform,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radii, spacing, typography, scaleFontSize } from '../../theme';
 import { useTranslation } from '../../i18n';
 import { useAppStore } from '../../store';
@@ -24,7 +25,11 @@ import { WalletSummary } from '../../types';
 import { formatDescriptionDisplay, formatNameDisplay } from '../../utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-export const WalletScreen: React.FC = () => {
+export interface WalletScreenProps {
+  onOpenImpact?: () => void;
+}
+
+export const WalletScreen: React.FC<WalletScreenProps> = ({ onOpenImpact }) => {
   const insets = useSafeAreaInsets();
   const TAB_BAR_HEIGHT = 80;
   const bottomPadding = insets.bottom + TAB_BAR_HEIGHT + spacing.md;
@@ -132,10 +137,22 @@ export const WalletScreen: React.FC = () => {
         contentContainerStyle={[styles.scroll, { paddingBottom: bottomPadding }]}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
-        {/* Title (Figma Screen 4) */}
-        <Text style={[styles.mainTitle, { fontSize: scaleFontSize(typography.sizes.headline, textScale) }]}>
-          {t('wallet.title')}
-        </Text>
+        {/* Title & View Impact Link */}
+        <View style={styles.titleRow}>
+          <Text style={[styles.mainTitle, { fontSize: scaleFontSize(typography.sizes.headline, textScale) }]}>
+            {t('wallet.title')}
+          </Text>
+          {onOpenImpact && (
+            <TouchableOpacity
+              onPress={onOpenImpact}
+              accessibilityRole="button"
+              accessibilityLabel={t('wallet.viewImpact')}
+              style={styles.viewImpactLink}>
+              <Ionicons name="ribbon-outline" size={16} color={colors.primary} style={{ marginRight: 4 }} />
+              <Text style={styles.viewImpactText}>{t('wallet.viewImpact')}</Text>
+            </TouchableOpacity>
+          )}
+        </View>
 
         {/* 1. Circular Progress Credit Ring (Figma Screen 4) */}
         <CreditRing
@@ -300,10 +317,30 @@ const styles = StyleSheet.create({
     paddingBottom: 110,
     gap: spacing.md,
   },
+  titleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
   mainTitle: {
     fontWeight: '800',
     color: colors.textPrimary,
-    marginBottom: spacing.xs,
+  },
+  viewImpactLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+  },
+  viewImpactText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#92400E',
   },
   metricsRow: {
     flexDirection: 'row',

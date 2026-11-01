@@ -15,7 +15,16 @@ export class AdminController {
 
   public static async getMembers(req: Request, res: Response, next: NextFunction) {
     try {
-      const members = dataStore.getUsers();
+      const rawMembers = dataStore.getUsers();
+      // Privacy by design: Admin sees only the count, never the contact details
+      const members = rawMembers.map((m) => {
+        const circleCount = (m.emergencyContacts || []).length;
+        const { emergencyContacts, pinHash, pinSalt, ...safeMember } = m as any;
+        return {
+          ...safeMember,
+          trustedCircleCount: circleCount,
+        };
+      });
       res.json({ success: true, data: members });
     } catch (err) {
       next(err);

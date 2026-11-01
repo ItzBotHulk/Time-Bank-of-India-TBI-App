@@ -14,4 +14,15 @@ export const config = {
   seniorMinCreditBalanceRequired: false,
   // TODO: Confirm volunteer verification background check requirements with TBI
   volunteerVerificationRequired: true,
+
+  // Stage 12-1: Verification Foundation Policies (Marked: TBI to confirm)
+  // TBI to confirm: DigiLocker auto-verification for demo prototype
+  digilockerAutoVerify: true,
+  // TBI to confirm: Senior unverified requests marked awaiting verification and hidden from volunteers
+  seniorVerificationGating: true,
+  // TBI to confirm: Volunteers must be verified to accept requests
+  volunteerVerificationGating: true,
+  // TBI to confirm: PIN max failed attempts and lockout duration
+  pinMaxAttempts: 5,
+  pinLockoutDurationMs: 15 * 60 * 1000, // 15 minutes
 };

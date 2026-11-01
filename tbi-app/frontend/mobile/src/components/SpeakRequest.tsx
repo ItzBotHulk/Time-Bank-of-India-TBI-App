@@ -140,7 +140,7 @@ export const SpeakRequest: React.FC<SpeakRequestProps> = ({ onTranscriptReady })
       {/* Honest Mock Banner */}
       <View style={styles.mockBanner}>
         <Text style={styles.mockText}>
-          {isHindi ? 'डेमो वॉइस इनपुट (मॉक)' : 'Demo voice input (mock)'}
+          {isHindi ? 'डेमो वॉइस इनपुट' : 'Demo voice input'}
         </Text>
       </View>
     </View>

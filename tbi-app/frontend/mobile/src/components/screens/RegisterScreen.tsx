@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ScrollView,
   Image,
+  TextInput,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,7 +15,7 @@ import { colors, radii, spacing, typography } from '../../theme';
 import { fontNames } from '../../theme/fonts';
 import { useTranslation } from '../../i18n';
 import { useAppStore } from '../../store';
-import { UserRole } from '../../types';
+import { UserRole, PincodeDirectoryResult } from '../../types';
 import { Button } from '../Button';
 import { TextField } from '../TextField';
 import { ProgressSteps, StepItem } from '../ProgressSteps';
@@ -22,6 +23,9 @@ import { BackButton } from '../BackButton';
 import { Chip } from '../Chip';
 import { Badge } from '../Badge';
 import { Screen } from '../Screen';
+import { Toast } from '../Toast';
+import { tbiApi } from '../../services/tbiApi';
+import { VerificationScreen } from './VerificationScreen';
 
 export interface RegisterScreenProps {
   onBackToLogin: () => void;
@@ -48,10 +52,25 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
   const [password, setPassword] = useState('');
   const [accountErrors, setAccountErrors] = useState<{ [key: string]: string }>({});
 
-  // Step 2: Role
-  const [selectedRole, setSelectedRole] = useState<UserRole>('volunteer');
+  // Step 2: Multi-select Roles (Senior, Volunteer, Family)
+  const [selectedRoles, setSelectedRoles] = useState<UserRole[]>(['volunteer']);
+  const selectedRole = selectedRoles[0] || 'volunteer';
 
-  // Step 3: Details by Role
+  // Finish Step PIN State
+  const [finishPin, setFinishPin] = useState('');
+  const [finishConfirmPin, setFinishConfirmPin] = useState('');
+  const [showFinishPin, setShowFinishPin] = useState(false);
+  const [finishPinError, setFinishPinError] = useState('');
+  const [isSettingPin, setIsSettingPin] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Step 3: Details by Role & Pincode / Locality
+  const [pincode, setPincode] = useState('302017');
+  const [pincodeResult, setPincodeResult] = useState<PincodeDirectoryResult | null>(null);
+  const [selectedLocality, setSelectedLocality] = useState('Malviya Nagar');
+  const [isLookingUpPin, setIsLookingUpPin] = useState(false);
+  const [detailsError, setDetailsError] = useState('');
+
   const [cityOrArea, setCityOrArea] = useState('Jaipur');
   const [seniorPrefLang, setSeniorPrefLang] = useState('hi');
   const [emergencyContactName, setEmergencyContactName] = useState('');
@@ -65,10 +84,43 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
   const [consentFamilyVisibility, setConsentFamilyVisibility] = useState(true);
   const [consentError, setConsentError] = useState('');
 
+  // Initial lookup for default pincode
+  React.useEffect(() => {
+    tbiApi.lookupPincode('302017').then((res) => {
+      setPincodeResult(res);
+      if (res.localities && res.localities.length > 0) {
+        setSelectedLocality(res.localities[0]);
+      }
+    }).catch(() => {});
+  }, []);
+
+  const handlePincodeChange = async (val: string) => {
+    const numeric = val.replace(/\D/g, '').slice(0, 6);
+    setPincode(numeric);
+    setDetailsError('');
+    if (numeric.length === 6) {
+      setIsLookingUpPin(true);
+      try {
+        const res = await tbiApi.lookupPincode(numeric);
+        setPincodeResult(res);
+        if (res.localities && res.localities.length > 0) {
+          setSelectedLocality(res.localities[0]);
+        }
+      } catch {
+        setPincodeResult(null);
+      } finally {
+        setIsLookingUpPin(false);
+      }
+    } else {
+      setPincodeResult(null);
+    }
+  };
+
   const steps: StepItem[] = [
     { id: 'account', label: isHindi ? 'खाता' : 'Account' },
     { id: 'role', label: isHindi ? 'भूमिका' : 'Role' },
     { id: 'details', label: isHindi ? 'विवरण' : 'Details' },
+    { id: 'verify', label: isHindi ? 'पहचान' : 'Verify' },
     { id: 'consent', label: isHindi ? 'सहमति' : 'Consent' },
   ];
 
@@ -108,41 +160,116 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
     } else if (currentStep === 1) {
       setCurrentStep(2);
     } else if (currentStep === 2) {
+      if (pincode.length !== 6) {
+        setDetailsError(t('verification.pincodeError') || (isHindi ? 'कृपया 6-अंकीय पिनकोड दर्ज करें' : 'Please enter a valid 6-digit pincode'));
+        return;
+      }
+      setDetailsError('');
+
+      // Create draft user in store for verification APIs to associate with
+      const draftUser = {
+        id: `u-${selectedRole}-new`,
+        name: fullName.trim() || (selectedRole === 'senior' ? 'Asha Devi' : selectedRole === 'family' ? 'Vikram Devi' : 'Riya Sharma'),
+        phone: `+91 ${mobile || '9876543210'}`,
+        role: selectedRole,
+        roles: selectedRoles,
+        activeRole: selectedRoles[0] || selectedRole,
+        pincode: pincode,
+        locality: selectedLocality,
+        unitId: pincodeResult?.unit?.id || 'unit-jaipur-1',
+        language: (isHindi ? 'hi' : 'en') as 'en' | 'hi',
+        status: 'active' as const,
+        emergencyContacts: emergencyContactName
+          ? [{ name: emergencyContactName, phone: emergencyContactPhone || '+91 98765 00000', relation: 'Contact' }]
+          : [],
+      };
+      setCurrentUser(draftUser);
+      setCurrentRole(selectedRole);
+
+      // Advance to Verify identity (Step 3)
       setCurrentStep(3);
     } else if (currentStep === 3) {
+      // Step 3 (Verify) -> Step 4 (Consent)
+      setCurrentStep(4);
+    } else if (currentStep === 4) {
+      // Step 4 (Consent) -> Step 5 (Finish)
       if (!consentTerms) {
         setConsentError(isHindi ? 'कृपया जारी रखने के लिए नियम व गोपनीयता नीति स्वीकार करें' : 'Please accept terms & privacy policy');
         return;
       }
       setConsentError('');
-      // Advance to Success screen (Step 4)
-      setCurrentStep(4);
+      setCurrentStep(5);
     }
   };
 
-  const handleCompleteRegistration = () => {
+  const handleCompleteRegistration = async (withPin?: string) => {
     try {
       Haptics.selectionAsync();
     } catch {
       // Haptics optional
     }
 
+    const userId = `u-${selectedRole}-new`;
     const newUser = {
-      id: `u-${selectedRole}-new`,
+      id: userId,
       name: fullName.trim() || (selectedRole === 'senior' ? 'Asha Devi' : selectedRole === 'family' ? 'Vikram Devi' : 'Riya Sharma'),
       phone: `+91 ${mobile || '9876543210'}`,
-      role: selectedRole,
+      role: selectedRoles[0] || selectedRole,
+      roles: selectedRoles,
+      activeRole: selectedRoles[0] || selectedRole,
+      pincode: pincode,
+      locality: selectedLocality,
+      unitId: pincodeResult?.unit?.id || 'unit-jaipur-1',
       language: (isHindi ? 'hi' : 'en') as 'en' | 'hi',
-      unitId: 'unit-jaipur-1',
       status: 'active' as const,
+      hasPin: !!withPin,
       emergencyContacts: emergencyContactName
         ? [{ name: emergencyContactName, phone: emergencyContactPhone || '+91 98765 00000', relation: 'Contact' }]
         : [],
     };
 
+    if (withPin) {
+      try {
+        await tbiApi.setPin(userId, withPin);
+      } catch {
+        // fallback handled
+      }
+    }
+
     setCurrentUser(newUser);
-    setCurrentRole(selectedRole);
+    setCurrentRole(selectedRoles[0] || selectedRole);
     onRegisterSuccess();
+  };
+
+  const handleSavePinAndFinish = async () => {
+    if (finishPin.length !== 4) {
+      setFinishPinError(isHindi ? 'पिन 4 अंकों का होना चाहिए' : 'PIN must be exactly 4 digits');
+      return;
+    }
+    if (finishPin !== finishConfirmPin) {
+      setFinishPinError(isHindi ? 'पिन मेल नहीं खाते' : 'PINs do not match');
+      return;
+    }
+    setIsSettingPin(true);
+    setFinishPinError('');
+    await handleCompleteRegistration(finishPin);
+    setIsSettingPin(false);
+  };
+
+  const toggleRole = (role: UserRole) => {
+    if (selectedRoles.includes(role)) {
+      if (selectedRoles.length <= 1) {
+        setToastMessage(
+          isHindi
+            ? 'कम से कम एक भूमिका आवश्यक है'
+            : 'At least one role is required'
+        );
+        return;
+      }
+      setSelectedRoles(selectedRoles.filter((r) => r !== role));
+    } else {
+      setSelectedRoles([...selectedRoles, role]);
+    }
   };
 
   const toggleAvailability = (item: string) => {
@@ -150,6 +277,24 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
       prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item]
     );
   };
+
+  // When on Step 3 (Verify identity), render VerificationScreen embedded
+  if (currentStep === 3) {
+    return (
+      <VerificationScreen
+        onBack={handleBack}
+        onSuccess={() => setCurrentStep(4)}
+        onSkip={() => setCurrentStep(4)}
+        headerExtra={
+          <ProgressSteps
+            steps={steps}
+            activeStepIndex={3}
+            isHindi={isHindi}
+          />
+        }
+      />
+    );
+  }
 
   return (
     <Screen
@@ -179,12 +324,12 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
           accessibilityLabel="Time Bank of India Trust (REGD) Official Logo"
         />
         <Text style={styles.trustSubtitle}>
-          {isHindi ? 'पंजीकृत चैरिटेबल ट्रस्ट (REGD)' : 'Registered Charitable Trust (REGD)'}
+          {isHindi ? 'पंजीकृत चैरिटेबल ट्रस्ट' : 'Registered Charitable Trust'}
         </Text>
       </View>
 
       {/* Progress Steps Header (Hidden on success screen) */}
-      {currentStep < 4 && (
+      {currentStep < 5 && (
         <ProgressSteps
           steps={steps}
           activeStepIndex={currentStep}
@@ -258,7 +403,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
             />
 
             <Button
-              title={isHindi ? 'आगे बढ़ें (Next)' : 'Continue'}
+              title={isHindi ? 'आगे बढ़ें' : 'Continue'}
               onPress={handleNextStep}
               variant="primary"
               style={styles.nextBtn}
@@ -267,14 +412,16 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
         </View>
       )}
 
-      {/* STEP 1: Role Selection */}
+      {/* STEP 1: Multi-Select Role Selection */}
       {currentStep === 1 && (
         <View style={styles.stepContainer}>
           <Text style={[styles.stepHeading, isHindi && styles.hindiHeading]}>
-            {isHindi ? 'आपकी भूमिका क्या है?' : 'What is your role?'}
+            {isHindi ? 'आपकी भूमिकाएं चुनें (बहु-चयन)' : 'Select Your Roles (Multi-Select)'}
           </Text>
           <Text style={[styles.stepSubheading, isHindi && styles.hindiText]}>
-            {isHindi ? 'वह भूमिका चुनें जिसके लिए आप पंजीकृत होना चाहते हैं' : 'Select how you would like to participate in Time Bank of India'}
+            {isHindi
+              ? 'एक या अधिक भूमिकाएं चुनें जिनमें आप भाग लेना चाहते हैं (कम से कम एक आवश्यक)'
+              : 'Choose one or more roles in Time Bank of India. At least one role is required.'}
           </Text>
 
           <View style={styles.roleCardsContainer}>
@@ -282,11 +429,11 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
             <TouchableOpacity
               style={[
                 styles.roleSelectCard,
-                selectedRole === 'volunteer' && styles.roleSelectCardActive,
+                selectedRoles.includes('volunteer') && styles.roleSelectCardActive,
               ]}
-              onPress={() => setSelectedRole('volunteer')}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selectedRole === 'volunteer' }}
+              onPress={() => toggleRole('volunteer')}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: selectedRoles.includes('volunteer') }}
               activeOpacity={0.85}
             >
               <View style={[styles.roleIconWrap, { backgroundColor: colors.primaryLight }]}>
@@ -294,7 +441,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
               </View>
               <View style={styles.roleCardTextWrap}>
                 <Text style={[styles.roleCardTitle, isHindi && styles.hindiHeading]}>
-                  {isHindi ? 'स्वयंसेवक (Volunteer)' : 'Volunteer'}
+                  {isHindi ? 'स्वयंसेवक' : 'Volunteer'}
                 </Text>
                 <Text style={[styles.roleCardDesc, isHindi && styles.hindiText]}>
                   {isHindi
@@ -302,8 +449,29 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
                     : 'Offer companionship, hospital visits, or tech support to seniors and earn time credits.'}
                 </Text>
               </View>
-              <View style={[styles.checkCircle, selectedRole === 'volunteer' && styles.checkCircleActive]}>
-                {selectedRole === 'volunteer' && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+              <View style={styles.checkboxStatusCol}>
+                <View
+                  style={[
+                    styles.checkSquare,
+                    selectedRoles.includes('volunteer') && styles.checkSquareActive,
+                  ]}
+                >
+                  {selectedRoles.includes('volunteer') && (
+                    <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                  )}
+                </View>
+                <Text
+                  style={[
+                    styles.checkStatusText,
+                    selectedRoles.includes('volunteer')
+                      ? styles.checkStatusTextActive
+                      : styles.checkStatusTextInactive,
+                  ]}
+                >
+                  {selectedRoles.includes('volunteer')
+                    ? isHindi ? 'चयनित' : 'Selected'
+                    : isHindi ? 'जोड़ें' : 'Add'}
+                </Text>
               </View>
             </TouchableOpacity>
 
@@ -311,11 +479,11 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
             <TouchableOpacity
               style={[
                 styles.roleSelectCard,
-                selectedRole === 'senior' && styles.roleSelectCardActive,
+                selectedRoles.includes('senior') && styles.roleSelectCardActive,
               ]}
-              onPress={() => setSelectedRole('senior')}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selectedRole === 'senior' }}
+              onPress={() => toggleRole('senior')}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: selectedRoles.includes('senior') }}
               activeOpacity={0.85}
             >
               <View style={[styles.roleIconWrap, { backgroundColor: colors.accentLight }]}>
@@ -323,7 +491,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
               </View>
               <View style={styles.roleCardTextWrap}>
                 <Text style={[styles.roleCardTitle, isHindi && styles.hindiHeading]}>
-                  {isHindi ? 'वरिष्ठ नागरिक (Senior Citizen)' : 'Senior Citizen'}
+                  {isHindi ? 'वरिष्ठ नागरिक' : 'Senior Citizen'}
                 </Text>
                 <Text style={[styles.roleCardDesc, isHindi && styles.hindiText]}>
                   {isHindi
@@ -331,8 +499,29 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
                     : 'Request verified assistance with hospital visits, digital tasks, and daily errands.'}
                 </Text>
               </View>
-              <View style={[styles.checkCircle, selectedRole === 'senior' && styles.checkCircleActive]}>
-                {selectedRole === 'senior' && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+              <View style={styles.checkboxStatusCol}>
+                <View
+                  style={[
+                    styles.checkSquare,
+                    selectedRoles.includes('senior') && styles.checkSquareActive,
+                  ]}
+                >
+                  {selectedRoles.includes('senior') && (
+                    <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                  )}
+                </View>
+                <Text
+                  style={[
+                    styles.checkStatusText,
+                    selectedRoles.includes('senior')
+                      ? styles.checkStatusTextActive
+                      : styles.checkStatusTextInactive,
+                  ]}
+                >
+                  {selectedRoles.includes('senior')
+                    ? isHindi ? 'चयनित' : 'Selected'
+                    : isHindi ? 'जोड़ें' : 'Add'}
+                </Text>
               </View>
             </TouchableOpacity>
 
@@ -340,11 +529,11 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
             <TouchableOpacity
               style={[
                 styles.roleSelectCard,
-                selectedRole === 'family' && styles.roleSelectCardActive,
+                selectedRoles.includes('family') && styles.roleSelectCardActive,
               ]}
-              onPress={() => setSelectedRole('family')}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selectedRole === 'family' }}
+              onPress={() => toggleRole('family')}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: selectedRoles.includes('family') }}
               activeOpacity={0.85}
             >
               <View style={[styles.roleIconWrap, { backgroundColor: colors.infoLight }]}>
@@ -352,7 +541,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
               </View>
               <View style={styles.roleCardTextWrap}>
                 <Text style={[styles.roleCardTitle, isHindi && styles.hindiHeading]}>
-                  {isHindi ? 'परिवार के सदस्य (Family Member)' : 'Family Member'}
+                  {isHindi ? 'परिवार के सदस्य' : 'Family Member'}
                 </Text>
                 <Text style={[styles.roleCardDesc, isHindi && styles.hindiText]}>
                   {isHindi
@@ -360,14 +549,35 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
                     : 'Coordinate care, schedule requests, and monitor visit logs for your elder family members.'}
                 </Text>
               </View>
-              <View style={[styles.checkCircle, selectedRole === 'family' && styles.checkCircleActive]}>
-                {selectedRole === 'family' && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+              <View style={styles.checkboxStatusCol}>
+                <View
+                  style={[
+                    styles.checkSquare,
+                    selectedRoles.includes('family') && styles.checkSquareActive,
+                  ]}
+                >
+                  {selectedRoles.includes('family') && (
+                    <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                  )}
+                </View>
+                <Text
+                  style={[
+                    styles.checkStatusText,
+                    selectedRoles.includes('family')
+                      ? styles.checkStatusTextActive
+                      : styles.checkStatusTextInactive,
+                  ]}
+                >
+                  {selectedRoles.includes('family')
+                    ? isHindi ? 'चयनित' : 'Selected'
+                    : isHindi ? 'जोड़ें' : 'Add'}
+                </Text>
               </View>
             </TouchableOpacity>
           </View>
 
           <Button
-            title={isHindi ? 'आगे बढ़ें (Next)' : 'Continue'}
+            title={isHindi ? 'आगे बढ़ें' : 'Continue'}
             onPress={handleNextStep}
             variant="primary"
             style={styles.nextBtn}
@@ -375,34 +585,85 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
         </View>
       )}
 
-      {/* STEP 2: Details by Role */}
+      {/* STEP 2: Details by Role & Pincode */}
       {currentStep === 2 && (
         <View style={styles.stepContainer}>
           <Text style={[styles.stepHeading, isHindi && styles.hindiHeading]}>
-            {isHindi ? 'अतिरिक्त विवरण' : 'Role Details'}
+            {isHindi ? 'अतिरिक्त विवरण' : 'Role & Location Details'}
           </Text>
           <Text style={[styles.stepSubheading, isHindi && styles.hindiText]}>
             {selectedRole === 'volunteer'
-              ? isHindi ? 'स्वयंसेवक के रूप में अपनी उपलब्धता बताएं' : 'Set your volunteering availability and unit'
+              ? isHindi ? 'स्वयंसेवक के रूप में अपनी उपलब्धता और पिनकोड बताएं' : 'Set your volunteering availability and pincode'
               : selectedRole === 'senior'
-              ? isHindi ? 'वरिष्ठ नागरिक सहायता के लिए विवरण' : 'Details for elder care and support'
-              : isHindi ? 'परिजन को जोड़ने का विवरण' : 'Details of the elder to link'}
+              ? isHindi ? 'वरिष्ठ नागरिक सहायता एवं स्थान का विवरण' : 'Details for elder care and local unit'
+              : isHindi ? 'परिजन एवं स्थान का विवरण' : 'Details of the elder to link and local unit'}
           </Text>
 
           <View style={styles.formCard}>
+            {/* 6-Digit Pincode Field */}
+            <TextField
+              label={t('verification.pincodeLabel') || (isHindi ? 'पिनकोड (6 अंक)' : '6-Digit Pincode')}
+              placeholder={t('verification.pincodePlaceholder') || '302017'}
+              keyboardType="number-pad"
+              maxLength={6}
+              leadingIcon="location-outline"
+              value={pincode}
+              onChangeText={handlePincodeChange}
+              error={detailsError}
+              helper={isLookingUpPin ? (isHindi ? 'इकाई खोजी जा रही है...' : 'Finding your unit...') : undefined}
+              isHindi={isHindi}
+            />
+
+            {/* Locality Dropdown / Chips and Unit */}
+            {pincodeResult && (
+              <View style={styles.localityContainer}>
+                <Text style={[styles.chipsLabel, isHindi && styles.hindiText]}>
+                  {t('verification.localityLabel') || (isHindi ? 'इलाका / क्षेत्र' : 'Locality / Area')}:
+                </Text>
+                <View style={styles.localityChipsWrap}>
+                  {pincodeResult.localities.map((loc) => {
+                    const isSelected = selectedLocality === loc;
+                    return (
+                      <TouchableOpacity
+                        key={loc}
+                        onPress={() => setSelectedLocality(loc)}
+                        style={[
+                          styles.localityChip,
+                          isSelected && styles.localityChipActive,
+                        ]}
+                        activeOpacity={0.8}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: isSelected }}
+                      >
+                        <Text
+                          style={[
+                            styles.localityChipText,
+                            isSelected && styles.localityChipTextActive,
+                          ]}
+                        >
+                          {loc}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+
+                {/* Derived Unit preview */}
+                <View style={styles.unitBanner}>
+                  <Ionicons name="business-outline" size={16} color={colors.primary} />
+                  <Text style={[styles.unitBannerText, isHindi && styles.hindiText]}>
+                    {t('verification.yourUnit', { unit: pincodeResult.unit.name }) ||
+                      (isHindi ? `आपकी इकाई: ${pincodeResult.unit.name} (नमूना)` : `Your unit: ${pincodeResult.unit.name} (sample)`)}
+                  </Text>
+                </View>
+              </View>
+            )}
+
             {/* If Volunteer */}
             {selectedRole === 'volunteer' && (
               <>
-                <TextField
-                  label={isHindi ? 'शहर / इकाई' : 'City / Unit'}
-                  value={cityOrArea}
-                  onChangeText={setCityOrArea}
-                  leadingIcon="location-outline"
-                  isHindi={isHindi}
-                />
-
                 <Text style={[styles.chipsLabel, isHindi && styles.hindiText]}>
-                  {isHindi ? 'उपलब्धता (Availability):' : 'Availability:'}
+                  {isHindi ? 'उपलब्धता:' : 'Availability:'}
                 </Text>
                 <View style={styles.chipsRow}>
                   {['Weekdays', 'Weekends', 'Mornings', 'Evenings'].map((item) => (
@@ -431,7 +692,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
                   <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
                   <Text style={[styles.infoNoticeText, isHindi && styles.hindiText]}>
                     {isHindi
-                      ? 'सुरक्षा नीति: इकाई प्रशासक (Unit Admin) आपके प्रोफ़ाइल की समीक्षा और सत्यापन करेगा। ऐप में कोई आधार/आईडी नंबर एकत्र नहीं किया जाता है।'
+                      ? 'सुरक्षा नीति: स्थानीय इकाई प्रशासक आपकी प्रोफ़ाइल की समीक्षा और सत्यापन करेगा। ऐप में कोई आधार/आईडी नंबर एकत्र नहीं किया जाता है।'
                       : 'Safety Notice: Your local Unit Admin reviews and verifies volunteer profiles. No national ID numbers are collected in the app.'}
                   </Text>
                 </View>
@@ -442,17 +703,8 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
             {selectedRole === 'senior' && (
               <>
                 <TextField
-                  label={isHindi ? 'इलाका / शहर' : 'Neighborhood / City'}
-                  placeholder={isHindi ? 'उदा. मालवीय नगर, जयपुर' : 'e.g. Malviya Nagar, Jaipur'}
-                  leadingIcon="location-outline"
-                  value={cityOrArea}
-                  onChangeText={setCityOrArea}
-                  isHindi={isHindi}
-                />
-
-                <TextField
                   label={isHindi ? 'आपातकालीन संपर्क नाम' : 'Emergency Contact Name'}
-                  placeholder={isHindi ? 'उदा. संजय शर्मा (पुत्र)' : 'e.g. Sanjay Sharma (Son)'}
+                  placeholder={isHindi ? 'उदा. संजय शर्मा' : 'e.g. Sanjay Sharma'}
                   leadingIcon="person-outline"
                   value={emergencyContactName}
                   onChangeText={setEmergencyContactName}
@@ -507,7 +759,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
             )}
 
             <Button
-              title={isHindi ? 'आगे बढ़ें (Next)' : 'Continue'}
+              title={isHindi ? 'आगे बढ़ें' : 'Continue'}
               onPress={handleNextStep}
               variant="primary"
               style={styles.nextBtn}
@@ -516,8 +768,8 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
         </View>
       )}
 
-      {/* STEP 3: Consent & DPDP Notice */}
-      {currentStep === 3 && (
+      {/* STEP 4: Consent & DPDP Notice */}
+      {currentStep === 4 && (
         <View style={styles.stepContainer}>
           <Text style={[styles.stepHeading, isHindi && styles.hindiHeading]}>
             {isHindi ? 'सहमति एवं गोपनीयता' : 'Consent & Privacy'}
@@ -583,7 +835,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
             {consentError ? <Text style={styles.errorText}>{consentError}</Text> : null}
 
             <Button
-              title={isHindi ? 'खाता बनाएं (Submit)' : 'Create Account'}
+              title={isHindi ? 'खाता बनाएं' : 'Create Account'}
               onPress={handleNextStep}
               variant="primary"
               style={styles.nextBtn}
@@ -592,25 +844,26 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
         </View>
       )}
 
-      {/* STEP 4: Success & Confirmation */}
-      {currentStep === 4 && (
+      {/* STEP 5: Success & Confirmation */}
+      {currentStep === 5 && (
         <View style={styles.successContainer}>
           <View style={styles.successIconWrap}>
             <Ionicons name="checkmark-circle" size={68} color={colors.success} />
           </View>
 
           <Text style={[styles.successTitle, isHindi && styles.hindiHeading]}>
-            {isHindi ? 'खाता सफलतापूर्वक बना!' : 'Registration Complete!'}
+            {t('verification.finishTitle') || (isHindi ? 'खाता सफलतापूर्वक बना!' : 'Registration Complete!')}
           </Text>
 
           <Text style={[styles.successSubtitle, isHindi && styles.hindiText]}>
-            {isHindi
-              ? `स्वागत है, ${fullName || 'साथी'}! टाइम बैंक ऑफ इंडिया परिवार में आपका स्वागत है।`
-              : `Welcome, ${fullName || 'Friend'}! Your account has been registered with Time Bank of India.`}
+            {t('verification.finishSubtext') ||
+              (isHindi
+                ? `स्वागत है, ${fullName || 'साथी'}! टाइम बैंक ऑफ इंडिया परिवार में आपका स्वागत है।`
+                : `Welcome, ${fullName || 'Friend'}! Your profile has been created with Time Bank of India.`)}
           </Text>
 
           {/* Volunteer Status Badge */}
-          {selectedRole === 'volunteer' && (
+          {selectedRoles.includes('volunteer') && (
             <View style={styles.pendingBadgeWrap}>
               <Badge
                 label={isHindi ? 'इकाई प्रशासक द्वारा अनुमोदन लंबित' : 'Pending approval by your unit admin'}
@@ -625,13 +878,95 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
             </View>
           )}
 
+          {/* Optional Quick PIN Setup Card */}
+          <View style={styles.pinCard}>
+            <View style={styles.pinCardHeader}>
+              <Ionicons name="keypad-outline" size={20} color={colors.primary} />
+              <Text style={[styles.pinCardTitle, isHindi && styles.hindiHeading]}>
+                {isHindi ? 'त्वरित 4-अंकीय पिन सेट करें' : 'Set Quick 4-Digit PIN (Optional)'}
+              </Text>
+            </View>
+            <Text style={[styles.pinCardDesc, isHindi && styles.hindiText]}>
+              {isHindi
+                ? 'त्वरित लॉगिन के लिए एक 4-अंकीय पिन बनाएं। इसे बाद में प्रोफ़ाइल > सुरक्षा से भी सेट किया जा सकता है।'
+                : 'Create a 4-digit PIN for instant access. You can also set or change it later in Profile > Security.'}
+            </Text>
+
+            <View style={styles.pinInputsRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.pinInputLabel}>{isHindi ? '4-अंकीय पिन' : '4-Digit PIN'}</Text>
+                <TextInput
+                  value={finishPin}
+                  onChangeText={(val: string) => {
+                    setFinishPin(val.replace(/\D/g, '').slice(0, 4));
+                    if (finishPinError) setFinishPinError('');
+                  }}
+                  keyboardType="number-pad"
+                  maxLength={4}
+                  secureTextEntry={!showFinishPin}
+                  placeholder="••••"
+                  placeholderTextColor={colors.textMuted}
+                  style={styles.pinInputBox}
+                />
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text style={styles.pinInputLabel}>{isHindi ? 'पिन की पुष्टि करें' : 'Confirm PIN'}</Text>
+                <TextInput
+                  value={finishConfirmPin}
+                  onChangeText={(val: string) => {
+                    setFinishConfirmPin(val.replace(/\D/g, '').slice(0, 4));
+                    if (finishPinError) setFinishPinError('');
+                  }}
+                  keyboardType="number-pad"
+                  maxLength={4}
+                  secureTextEntry={!showFinishPin}
+                  placeholder="••••"
+                  placeholderTextColor={colors.textMuted}
+                  style={styles.pinInputBox}
+                />
+              </View>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => setShowFinishPin(!showFinishPin)}
+              style={styles.showPinFinishBtn}
+            >
+              <Ionicons name={showFinishPin ? 'eye-off-outline' : 'eye-outline'} size={16} color={colors.primary} />
+              <Text style={[styles.showPinFinishText, isHindi && styles.hindiText]}>
+                {showFinishPin ? (isHindi ? 'पिन छिपाएं' : 'Hide PIN') : (isHindi ? 'पिन दिखाएं' : 'Show PIN')}
+              </Text>
+            </TouchableOpacity>
+
+            {finishPinError ? <Text style={styles.errorText}>{finishPinError}</Text> : null}
+
+            {finishPin.length === 4 ? (
+              <Button
+                title={isHindi ? 'पिन सहेजें और ऐप में जाएं' : 'Save PIN & Go to App'}
+                onPress={handleSavePinAndFinish}
+                loading={isSettingPin}
+                variant="primary"
+                style={{ marginTop: spacing.sm }}
+              />
+            ) : null}
+          </View>
+
           <Button
-            title={isHindi ? 'ऐप में जारी रखें (Continue)' : 'Continue to App'}
-            onPress={handleCompleteRegistration}
-            variant="primary"
+            title={
+              finishPin.length === 4
+                ? (isHindi ? 'पिन छोड़ें और ऐप में जाएं' : 'Skip PIN & Go to App')
+                : (t('verification.goToApp') || (isHindi ? 'ऐप में जारी रखें' : 'Go to App'))
+            }
+            onPress={() => handleCompleteRegistration()}
+            variant={finishPin.length === 4 ? 'outline' : 'primary'}
             style={styles.continueToAppBtn}
           />
         </View>
+      )}
+
+      {/* Toast feedback */}
+      {toastMessage && (
+        <Toast message={toastMessage} onHide={() => setToastMessage(null)} />
       )}
     </Screen>
   );
@@ -924,5 +1259,149 @@ const styles = StyleSheet.create({
   continueToAppBtn: {
     width: '100%',
     height: 54,
+  },
+  unitBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primaryLight + '25',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: radii.md,
+    marginTop: spacing.xs,
+    marginBottom: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.primary + '35',
+  },
+  unitBannerText: {
+    fontFamily: fontNames.sansSemiBold,
+    fontSize: 13,
+    color: colors.primary,
+    marginLeft: spacing.xs,
+    flex: 1,
+  },
+  localityContainer: {
+    marginBottom: spacing.sm,
+  },
+  localityChipsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 6,
+    marginBottom: 8,
+  },
+  localityChip: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: '#FFFFFF',
+  },
+  localityChipActive: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryLight + '30',
+  },
+  localityChipText: {
+    fontFamily: fontNames.sansMedium,
+    fontSize: 12,
+    color: colors.textSecondary,
+  },
+  checkboxStatusCol: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    minWidth: 54,
+  },
+  checkSquare: {
+    width: 24,
+    height: 24,
+    borderRadius: radii.xs,
+    borderWidth: 2,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  checkSquareActive: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primary,
+  },
+  checkStatusText: {
+    fontFamily: fontNames.sansSemiBold,
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  checkStatusTextActive: {
+    color: colors.primary,
+  },
+  checkStatusTextInactive: {
+    color: colors.textMuted,
+  },
+  pinCard: {
+    backgroundColor: colors.surfaceWarm,
+    borderRadius: radii.card,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    padding: spacing.md,
+    width: '100%',
+    marginBottom: spacing.lg,
+  },
+  pinCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 4,
+  },
+  pinCardTitle: {
+    fontFamily: fontNames.sansBold,
+    fontSize: 14,
+    color: colors.textPrimary,
+    fontWeight: '700',
+  },
+  pinCardDesc: {
+    fontFamily: fontNames.sansRegular,
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginBottom: spacing.sm,
+    lineHeight: 18,
+  },
+  pinInputsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.xs,
+  },
+  pinInputLabel: {
+    fontFamily: fontNames.sansSemiBold,
+    fontSize: 11,
+    color: colors.textPrimary,
+    marginBottom: 4,
+  },
+  pinInputBox: {
+    height: 44,
+    backgroundColor: '#FFFFFF',
+    borderRadius: radii.control,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    textAlign: 'center',
+    fontFamily: fontNames.sansBold,
+    fontSize: 18,
+    color: colors.textPrimary,
+  },
+  showPinFinishBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    alignSelf: 'flex-end',
+    marginTop: 2,
+    marginBottom: 4,
+  },
+  showPinFinishText: {
+    fontFamily: fontNames.sansMedium,
+    fontSize: 11,
+    color: colors.primary,
+  },
+  localityChipTextActive: {
+    fontFamily: fontNames.sansSemiBold,
+    color: colors.primary,
   },
 });

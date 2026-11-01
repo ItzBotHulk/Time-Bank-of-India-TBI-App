@@ -94,6 +94,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     marginBottom: spacing.xs,
     gap: spacing.sm,
+    minHeight: 48,
   },
   leadingWrap: {
     alignItems: 'center',

@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import type { User, UserRole, UserStatus, BackgroundCheckStatus, ActivityLogItem } from '../types';
+import { adminApi } from '../services/api';
 
 export interface MembersPageProps {
   searchQuery?: string;
@@ -12,6 +13,7 @@ const INITIAL_MEMBERS: User[] = [
     name: 'Riya Sharma',
     phone: '+91 98765 43210',
     role: 'volunteer',
+    verificationStatus: 'verified',
     language: 'en',
     unitId: 'unit-jaipur-1',
     status: 'active',
@@ -238,11 +240,81 @@ const INITIAL_MEMBERS: User[] = [
     name: 'Nitin Kapoor',
     phone: '+91 98101 22334',
     role: 'volunteer',
+    verificationStatus: 'verified',
     language: 'en',
     unitId: 'unit-delhi-1',
     status: 'active',
     joinedDate: '10 Sep 2026',
     address: 'Connaught Place, New Delhi',
+    verification: {
+      phoneVerified: true,
+      idProofVerified: true,
+      idProofDocType: 'Aadhaar Card',
+      addressVerified: true,
+      backgroundCheckStatus: 'cleared',
+    },
+  },
+  {
+    id: 'u-vol-ravi',
+    name: 'Ravi Kumar',
+    phone: '+91 98290 88771',
+    role: 'volunteer',
+    roles: ['volunteer'],
+    activeRole: 'volunteer',
+    verificationStatus: 'needs_resubmission',
+    language: 'en',
+    unitId: 'unit-jaipur-1',
+    locality: 'Malviya Nagar',
+    pincode: '302017',
+    status: 'pending',
+    joinedDate: '26 Oct 2026',
+    address: 'Sector 4, Malviya Nagar, Jaipur',
+    verification: {
+      phoneVerified: true,
+      idProofVerified: false,
+      idProofDocType: 'Driving Licence',
+      addressVerified: true,
+      backgroundCheckStatus: 'in_progress',
+    },
+  },
+  {
+    id: 'u-sen-meena',
+    name: 'Meena Patel',
+    phone: '+91 98290 55442',
+    role: 'senior',
+    roles: ['senior'],
+    activeRole: 'senior',
+    verificationStatus: 'in_review',
+    language: 'hi',
+    unitId: 'unit-jaipur-1',
+    locality: 'Bapu Nagar',
+    pincode: '302015',
+    status: 'pending',
+    joinedDate: '27 Oct 2026',
+    address: 'Bapu Nagar, Jaipur',
+    verification: {
+      phoneVerified: true,
+      idProofVerified: false,
+      idProofDocType: 'Voter ID',
+      addressVerified: true,
+      backgroundCheckStatus: 'in_progress',
+    },
+  },
+  {
+    id: 'u-vol-sen-dual',
+    name: 'Kailash Sharma',
+    phone: '+91 98290 33221',
+    role: 'volunteer',
+    roles: ['senior', 'volunteer'],
+    activeRole: 'volunteer',
+    verificationStatus: 'verified',
+    language: 'hi',
+    unitId: 'unit-jaipur-1',
+    locality: 'Vaishali Nagar',
+    pincode: '302021',
+    status: 'active',
+    joinedDate: '10 Aug 2026',
+    address: 'Block C, Vaishali Nagar, Jaipur',
     verification: {
       phoneVerified: true,
       idProofVerified: true,
@@ -269,6 +341,22 @@ export const MembersPage: React.FC<MembersPageProps> = ({
   isAdminTrustView = false,
 }) => {
   const [members, setMembers] = useState<User[]>(INITIAL_MEMBERS);
+
+  useEffect(() => {
+    adminApi.getMembers().then((liveMembers) => {
+      if (liveMembers && liveMembers.length > 0) {
+        setMembers((prev) => {
+          const map = new Map<string, User>();
+          prev.forEach((m) => map.set(m.id, m));
+          liveMembers.forEach((m) => {
+            const existing = map.get(m.id);
+            map.set(m.id, { ...existing, ...m });
+          });
+          return Array.from(map.values());
+        });
+      }
+    }).catch(() => {});
+  }, [isAdminTrustView]);
   const [selectedMember, setSelectedMember] = useState<User | null>(null);
   const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | UserStatus>('all');
@@ -451,6 +539,7 @@ export const MembersPage: React.FC<MembersPageProps> = ({
                   JOINED {sortField === 'joinedDate' ? (sortAsc ? '▲' : '▼') : ''}
                 </th>
                 <th>BG CHECK</th>
+                <th>VERIFICATION</th>
                 <th onClick={() => handleSort('status')}>
                   STATUS {sortField === 'status' ? (sortAsc ? '▲' : '▼') : ''}
                 </th>
@@ -460,7 +549,7 @@ export const MembersPage: React.FC<MembersPageProps> = ({
             <tbody>
               {paginatedMembers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--color-text-muted)' }}>
+                  <td colSpan={9} style={{ textAlign: 'center', padding: '32px', color: 'var(--color-text-muted)' }}>
                     No members match your filter criteria.
                   </td>
                 </tr>
@@ -522,6 +611,30 @@ export const MembersPage: React.FC<MembersPageProps> = ({
                           ? 'In Progress'
                           : m.verification?.backgroundCheckStatus === 'flagged'
                           ? 'Flagged'
+                          : 'Not Started'}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        className={`badge-status ${
+                          m.verificationStatus === 'verified'
+                            ? 'active'
+                            : m.verificationStatus === 'in_review'
+                            ? 'pending'
+                            : m.verificationStatus === 'needs_resubmission'
+                            ? 'flagged'
+                            : m.verificationStatus === 'rejected'
+                            ? 'rejected'
+                            : 'not_started'
+                        }`}>
+                        {m.verificationStatus === 'verified'
+                          ? 'Verified'
+                          : m.verificationStatus === 'in_review'
+                          ? 'In Review'
+                          : m.verificationStatus === 'needs_resubmission'
+                          ? 'Resubmit'
+                          : m.verificationStatus === 'rejected'
+                          ? 'Rejected'
                           : 'Not Started'}
                       </span>
                     </td>
@@ -647,7 +760,7 @@ export const MembersPage: React.FC<MembersPageProps> = ({
                   <div>
                     <span className="receipt-item-label">Service Rating</span>
                     <div style={{ fontWeight: '700', color: 'var(--color-accent-dark)' }}>
-                      {selectedMember.rating ? `${selectedMember.rating} ★ (${selectedMember.reviewsCount} reviews)` : '5.0 ★ (New)'}
+                      {selectedMember.rating ? `${selectedMember.rating} / 5.0 (${selectedMember.reviewsCount} reviews)` : '5.0 / 5.0 (New)'}
                     </div>
                   </div>
                   <div style={{ gridColumn: 'span 2' }}>
@@ -659,32 +772,46 @@ export const MembersPage: React.FC<MembersPageProps> = ({
                 </div>
               </div>
 
-              {/* Emergency Contacts & Family Ties */}
-              {selectedMember.emergencyContact && (
-                <div>
-                  <div className="drawer-section-title">Emergency Contact</div>
-                  <div
-                    style={{
-                      padding: '10px 12px',
-                      backgroundColor: 'var(--color-background)',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--color-border)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}>
+              {/* Trusted Circle (Privacy by design: Count only, never contact details) */}
+              <div>
+                <div className="drawer-section-title">Trusted Circle</div>
+                <div
+                  style={{
+                    padding: '10px 14px',
+                    backgroundColor: 'var(--color-background)',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--color-border)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--color-primary)' }}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                     <div>
-                      <div style={{ fontWeight: '700' }}>{selectedMember.emergencyContact.name}</div>
+                      <div style={{ fontWeight: '700', fontSize: '13px' }}>
+                        {selectedMember.trustedCircleCount ?? (selectedMember.emergencyContact ? 1 : 0)} Contacts Registered
+                      </div>
                       <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                        {selectedMember.emergencyContact.relation}
+                        Configured to receive emergency SOS alerts
                       </div>
                     </div>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
-                      {maskPhoneNumber(selectedMember.emergencyContact.phone)}
-                    </div>
                   </div>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      padding: '2px 8px',
+                      borderRadius: '12px',
+                      backgroundColor: '#eff6ff',
+                      color: '#1d4ed8',
+                      fontWeight: 600,
+                    }}>
+                    Active Circle
+                  </span>
                 </div>
-              )}
+                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '6px', lineHeight: 1.4 }}>
+                  Privacy by Design: Contact details are strictly private to the member and are never visible to admins.
+                </div>
+              </div>
 
               {/* Linked Members */}
               {selectedMember.linkedMembers && selectedMember.linkedMembers.length > 0 && (
@@ -727,7 +854,7 @@ export const MembersPage: React.FC<MembersPageProps> = ({
                       </div>
                     </div>
                     <span style={{ color: 'var(--color-success)', fontWeight: '700', fontSize: '12px' }}>
-                      ✓ Phone Verified
+                      Phone Verified
                     </span>
                   </div>
 
@@ -738,8 +865,8 @@ export const MembersPage: React.FC<MembersPageProps> = ({
                         {selectedMember.verification?.idProofDocType || 'Aadhaar Card (Placeholder)'}
                       </div>
                     </div>
-                    <span style={{ color: 'var(--color-success)', fontWeight: '700', fontSize: '12px' }}>
-                      {selectedMember.verification?.idProofVerified ? '✓ Verified on File' : '⚠️ Pending'}
+                    <span style={{ color: selectedMember.verification?.idProofVerified ? 'var(--color-success)' : 'var(--color-warning)', fontWeight: '700', fontSize: '12px' }}>
+                      {selectedMember.verification?.idProofVerified ? 'Verified on File' : 'Pending Review'}
                     </span>
                   </div>
 
@@ -751,7 +878,7 @@ export const MembersPage: React.FC<MembersPageProps> = ({
                       </div>
                     </div>
                     <span style={{ color: 'var(--color-success)', fontWeight: '700', fontSize: '12px' }}>
-                      ✓ Address Confirmed
+                      Address Confirmed
                     </span>
                   </div>
 
@@ -862,12 +989,12 @@ export const MembersPage: React.FC<MembersPageProps> = ({
                     <button
                       className="btn-primary btn-sm"
                       onClick={() => handlePerformAction('Approved Member', 'active')}>
-                      ✓ Approve
+                      Approve
                     </button>
                     <button
                       className="btn-secondary btn-sm"
                       onClick={() => handlePerformAction('Rejected Member', 'suspended')}>
-                      ✕ Reject
+                      Reject
                     </button>
                   </>
                 ) : selectedMember.status === 'active' ? (

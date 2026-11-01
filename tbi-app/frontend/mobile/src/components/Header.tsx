@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { colors, radii, spacing, typography, scaleFontSize } from '../theme';
+import { fontNames } from '../theme/fonts';
 import { useAppStore } from '../store';
 import { useTranslation } from '../i18n';
 
@@ -16,6 +17,7 @@ export interface HeaderProps {
   showLanguageToggle?: boolean;
   showRoleBadge?: boolean;
   onAvatarPress?: () => void;
+  onRoleSwitchPress?: () => void;
   onNotificationPress?: () => void;
   onSosPress?: () => void;
 }
@@ -28,6 +30,7 @@ export const Header: React.FC<HeaderProps> = ({
   showLanguageToggle = true,
   showRoleBadge = true,
   onAvatarPress,
+  onRoleSwitchPress,
   onNotificationPress,
   onSosPress,
 }) => {
@@ -40,6 +43,13 @@ export const Header: React.FC<HeaderProps> = ({
   const textScale = useAppStore((state) => state.textScale);
   const userName = name || currentUser?.name || 'Riya';
   const initial = userName.charAt(0).toUpperCase();
+
+  const roleLabel =
+    currentRole === 'senior'
+      ? (language === 'hi' ? 'वरिष्ठ नागरिक' : 'Senior')
+      : currentRole === 'family'
+      ? (language === 'hi' ? 'परिवार' : 'Family')
+      : (language === 'hi' ? 'स्वयंसेवक' : 'Volunteer');
 
   const toggleLanguage = () => {
     setLanguage(language === 'en' ? 'hi' : 'en');
@@ -58,11 +68,41 @@ export const Header: React.FC<HeaderProps> = ({
           <Text style={[styles.mainTitle, { fontSize: scaleFontSize(typography.sizes.titleLg, textScale) }]}>
             {title || userName}
           </Text>
-          {subtitle && (
-            <Text style={[styles.subtitle, { fontSize: scaleFontSize(typography.sizes.bodySm, textScale) }]}>
-              {subtitle}
-            </Text>
-          )}
+
+          {/* Active Role Chip with Switch Icon & Subtitle */}
+          <View style={styles.roleChipRow}>
+            <TouchableOpacity
+              onPress={onRoleSwitchPress || onAvatarPress}
+              style={styles.activeRoleChip}
+              accessible={true}
+              accessibilityRole="button"
+              accessibilityLabel={`Active role: ${roleLabel}. Tap to switch role.`}
+              activeOpacity={0.75}
+            >
+              <Ionicons name="swap-horizontal" size={13} color={colors.primary} style={{ marginRight: 4 }} />
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.activeRoleChipText,
+                  { fontSize: scaleFontSize(11, textScale) },
+                ]}
+              >
+                {roleLabel}
+              </Text>
+            </TouchableOpacity>
+
+            {subtitle && (
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.subtitle,
+                  { fontSize: scaleFontSize(typography.sizes.bodySm, textScale), flex: 1 },
+                ]}
+              >
+                {subtitle}
+              </Text>
+            )}
+          </View>
         </View>
 
         <View style={styles.actionsContainer}>
@@ -70,6 +110,7 @@ export const Header: React.FC<HeaderProps> = ({
           {onSosPress && (
             <TouchableOpacity
               onPress={onSosPress}
+              hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               style={styles.sosPill}
               accessible={true}
               accessibilityRole="button"
@@ -83,6 +124,7 @@ export const Header: React.FC<HeaderProps> = ({
           {onNotificationPress && (
             <TouchableOpacity
               onPress={onNotificationPress}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               style={styles.iconButton}
               accessible={true}
               accessibilityRole="button"
@@ -95,6 +137,7 @@ export const Header: React.FC<HeaderProps> = ({
           {showLanguageToggle && (
             <TouchableOpacity
               onPress={toggleLanguage}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               style={styles.langPill}
               accessible={true}
               accessibilityRole="button"
@@ -108,6 +151,7 @@ export const Header: React.FC<HeaderProps> = ({
           {showRoleBadge && (
             <TouchableOpacity
               onPress={onAvatarPress}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               style={styles.avatar}
               accessible={true}
               accessibilityRole="button"
@@ -149,6 +193,27 @@ const styles = StyleSheet.create({
   subtitle: {
     color: colors.textSecondary,
     marginTop: 2,
+  },
+  roleChipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+  },
+  activeRoleChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primaryLight + '30',
+    borderWidth: 1,
+    borderColor: colors.primary + '50',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radii.full,
+  },
+  activeRoleChipText: {
+    fontFamily: fontNames.sansBold,
+    fontWeight: '700',
+    color: colors.primary,
   },
   actionsContainer: {
     flexDirection: 'row',

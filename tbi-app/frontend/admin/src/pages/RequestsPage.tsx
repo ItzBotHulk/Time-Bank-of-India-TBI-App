@@ -284,7 +284,7 @@ export const RequestsPage: React.FC<RequestsPageProps> = ({
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '13px' }}>Riya Sharma</div>
                     <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                      1.2 km away • 12 Credits • Rating 5.0 ★
+                      1.2 km away · 12 Credits · Rating 5.0/5.0
                     </div>
                   </div>
                   <button className="btn-primary btn-sm">Assign →</button>
@@ -305,7 +305,7 @@ export const RequestsPage: React.FC<RequestsPageProps> = ({
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '13px' }}>Amit Patel</div>
                     <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                      2.5 km away • 8 Credits • Rating 4.9 ★
+                      2.5 km away · 8 Credits · Rating 4.9/5.0
                     </div>
                   </div>
                   <button className="btn-primary btn-sm">Assign →</button>

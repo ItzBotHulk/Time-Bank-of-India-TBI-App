@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
 import { colors, radii } from '../theme';
 import { fontNames } from '../theme/fonts';
 
@@ -7,6 +7,7 @@ export interface AvatarProps {
   name: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   variant?: 'teal' | 'amber' | 'neutral';
+  onPress?: () => void;
   style?: ViewStyle;
 }
 
@@ -21,6 +22,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   name,
   size = 'md',
   variant = 'teal',
+  onPress,
   style,
 }) => {
   const { size: dim, fontSize } = sizeConfig[size];
@@ -33,7 +35,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       ? { backgroundColor: colors.accentLight, textColor: colors.accentDark }
       : { backgroundColor: colors.surfaceWarm, textColor: colors.textSecondary };
 
-  return (
+  const circleContent = (
     <View
       style={[
         styles.circle,
@@ -45,7 +47,7 @@ export const Avatar: React.FC<AvatarProps> = ({
         },
         style,
       ]}
-      accessible={true}
+      accessible={!onPress}
       accessibilityRole="image"
       accessibilityLabel={`Avatar for ${name}`}
     >
@@ -62,6 +64,22 @@ export const Avatar: React.FC<AvatarProps> = ({
       </Text>
     </View>
   );
+
+  if (onPress) {
+    return (
+      <TouchableOpacity
+        onPress={onPress}
+        activeOpacity={0.8}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        accessible={true}
+        accessibilityRole="button"
+        accessibilityLabel={`Avatar for ${name}`}>
+        {circleContent}
+      </TouchableOpacity>
+    );
+  }
+
+  return circleContent;
 };
 
 const styles = StyleSheet.create({

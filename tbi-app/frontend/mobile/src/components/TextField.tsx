@@ -42,6 +42,7 @@ export const TextField: React.FC<TextFieldProps> = ({
   const [showPassword, setShowPassword] = useState(!isPassword);
 
   const hasError = Boolean(error);
+  const isDisabled = rest.editable === false;
 
   const borderColor = hasError
     ? colors.danger
@@ -49,7 +50,7 @@ export const TextField: React.FC<TextFieldProps> = ({
     ? colors.primary
     : colors.border;
 
-  const backgroundColor = colors.surface;
+  const backgroundColor = isDisabled ? colors.surfaceWarm : colors.surface;
 
   return (
     <View style={[styles.container, containerStyle]}>
@@ -75,6 +76,7 @@ export const TextField: React.FC<TextFieldProps> = ({
             borderColor,
             backgroundColor,
           },
+          isDisabled && styles.disabledWrap,
           style,
         ]}
       >
@@ -163,6 +165,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     position: 'relative',
+  },
+  disabledWrap: {
+    opacity: 0.7,
+    borderColor: colors.borderLight,
   },
   leadingIconWrap: {
     width: 44,

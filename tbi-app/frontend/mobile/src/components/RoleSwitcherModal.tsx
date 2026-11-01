@@ -1,15 +1,35 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radii, spacing, typography, scaleFontSize } from '../theme';
+import { fontNames } from '../theme/fonts';
 import { useTranslation } from '../i18n';
 import { useAppStore } from '../store';
-import { UserRole } from '../types';
+import { UserRole, User } from '../types';
 import { BottomSheet } from './BottomSheet';
+import { Badge } from './Badge';
+import { tbiApi } from '../services/tbiApi';
 
 export interface RoleSwitcherModalProps {
   visible: boolean;
   onClose: () => void;
   onRoleChanged?: (role: UserRole) => void;
+}
+
+interface PersonaOption {
+  id: string;
+  name: string;
+  role: UserRole;
+  roles: UserRole[];
+  phone: string;
+  unitId: string;
+  pincode: string;
+  locality: string;
+  language: 'en' | 'hi';
+  verificationBadge: string;
+  badgeVariant: 'success' | 'warning' | 'info' | 'danger';
+  initials: string;
+  badgeColor: string;
 }
 
 export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
@@ -18,110 +38,291 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
   onRoleChanged,
 }) => {
   const { t, language } = useTranslation();
+  const isHindi = language === 'hi';
+
   const currentRole = useAppStore((state) => state.currentRole);
+  const currentUser = useAppStore((state) => state.currentUser);
   const setCurrentRole = useAppStore((state) => state.setCurrentRole);
   const setCurrentUser = useAppStore((state) => state.setCurrentUser);
   const textScale = useAppStore((state) => state.textScale);
 
-  const selectRole = (role: UserRole) => {
-    setCurrentRole(role);
-    if (role === 'senior') {
+  const [showPersonas, setShowPersonas] = useState(false);
+
+  // User's own multi-roles
+  const userRoles: UserRole[] =
+    currentUser?.roles && currentUser.roles.length > 0
+      ? currentUser.roles
+      : [currentUser?.role || currentRole];
+
+  const roleDetails: Record<
+    UserRole,
+    { title: string; desc: string; icon: keyof typeof Ionicons.glyphMap; color: string }
+  > = {
+    volunteer: {
+      title: isHindi ? 'स्वयंसेवक' : 'Volunteer',
+      desc: isHindi
+        ? 'पड़ोस के वरिष्ठ नागरिकों की सहायता करें और समय क्रेडिट अर्जित करें।'
+        : 'Accept nearby requests, accompany seniors, and earn time credits.',
+      icon: 'heart-outline',
+      color: colors.primary,
+    },
+    senior: {
+      title: isHindi ? 'वरिष्ठ नागरिक' : 'Senior Citizen',
+      desc: isHindi
+        ? 'दैनिक कार्यों, अस्पताल या बातचीत के लिए सत्यापित सहायता प्राप्त करें।'
+        : 'Request verified assistance with hospital visits and daily errands.',
+      icon: 'people-outline',
+      color: colors.accentDark,
+    },
+    family: {
+      title: isHindi ? 'परिवार के सदस्य' : 'Family Member',
+      desc: isHindi
+        ? 'दूर रहकर भी माता-पिता की देखभाल और यात्राओं पर नज़र रखें।'
+        : 'Coordinate care, schedule visits, and review doorstep verification.',
+      icon: 'shield-checkmark-outline',
+      color: colors.info,
+    },
+    unit_admin: {
+      title: 'Unit Admin',
+      desc: 'Unit Administration',
+      icon: 'briefcase-outline',
+      color: colors.textPrimary,
+    },
+    trust_admin: {
+      title: 'Trust Admin',
+      desc: 'Central Trust Administration',
+      icon: 'shield-outline',
+      color: colors.textPrimary,
+    },
+  };
+
+  const handleSwitchUserRole = async (newRole: UserRole) => {
+    if (newRole === currentRole) {
+      onClose();
+      return;
+    }
+
+    try {
+      if (currentUser?.id) {
+        await tbiApi.switchActiveRole(currentUser.id, newRole);
+      }
+    } catch {
+      // Handled via local mock fallback
+    }
+
+    setCurrentRole(newRole);
+    if (currentUser) {
       setCurrentUser({
-        id: 'u-sen-1',
-        name: 'Asha Devi',
-        phone: '+91 98111 22334',
-        role: 'senior',
-        language: 'hi',
-        unitId: 'unit-jaipur-1',
-        status: 'active',
-        consentShareVisitsWithFamily: true,
-        emergencyContacts: [{ name: 'Vikram Devi', phone: '+91 98222 33445', relation: 'Son' }],
-      });
-    } else if (role === 'family') {
-      setCurrentUser({
-        id: 'u-fam-1',
-        name: 'Vikram Devi',
-        phone: '+91 98222 33445',
-        role: 'family',
-        language: 'en',
-        unitId: 'unit-jaipur-1',
-        status: 'active',
-        emergencyContacts: [],
-      });
-    } else {
-      setCurrentUser({
-        id: 'u-vol-1',
-        name: 'Riya Sharma',
-        phone: '+91 98765 43210',
-        role: 'volunteer',
-        language: 'en',
-        unitId: 'unit-jaipur-1',
-        status: 'active',
-        emergencyContacts: [{ name: 'Sanjay Sharma', phone: '+91 98765 00001', relation: 'Father' }],
+        ...currentUser,
+        activeRole: newRole,
+        role: newRole,
       });
     }
 
-    if (onRoleChanged) onRoleChanged(role);
+    if (onRoleChanged) onRoleChanged(newRole);
+    onClose();
+  };
+
+  const personas: PersonaOption[] = [
+    {
+      id: 'u-dual-1',
+      name: 'Kailash Chand',
+      role: 'senior',
+      roles: ['senior', 'volunteer'],
+      phone: '+91 98333 44556',
+      unitId: 'unit-jaipur-1',
+      pincode: '302015',
+      locality: 'Bapu Nagar',
+      language: 'hi',
+      verificationBadge: isHindi ? 'दोहरी भूमिका • सत्यापित' : 'Dual Role • Verified',
+      badgeVariant: 'success',
+      initials: 'K',
+      badgeColor: '#059669',
+    },
+    {
+      id: 'u-vol-1',
+      name: 'Riya Sharma',
+      role: 'volunteer',
+      roles: ['volunteer'],
+      phone: '+91 98765 43210',
+      unitId: 'unit-jaipur-1',
+      pincode: '302017',
+      locality: 'Malviya Nagar',
+      language: 'en',
+      verificationBadge: isHindi ? 'सत्यापित' : 'Verified',
+      badgeVariant: 'success',
+      initials: 'R',
+      badgeColor: colors.accent,
+    },
+    {
+      id: 'u-vol-ravi',
+      name: 'Ravi Kumar',
+      role: 'volunteer',
+      roles: ['volunteer'],
+      phone: '+91 98333 44556',
+      unitId: 'unit-jaipur-1',
+      pincode: '302017',
+      locality: 'Malviya Nagar',
+      language: 'hi',
+      verificationBadge: isHindi ? 'पुनः जमा आवश्यक' : 'Needs Resubmission',
+      badgeVariant: 'warning',
+      initials: 'R',
+      badgeColor: '#D97706',
+    },
+    {
+      id: 'u-sen-1',
+      name: 'Asha Devi',
+      role: 'senior',
+      roles: ['senior'],
+      phone: '+91 98111 22334',
+      unitId: 'unit-jaipur-1',
+      pincode: '302017',
+      locality: 'Malviya Nagar',
+      language: 'hi',
+      verificationBadge: isHindi ? 'सत्यापित' : 'Verified',
+      badgeVariant: 'success',
+      initials: 'A',
+      badgeColor: colors.primary,
+    },
+    {
+      id: 'u-fam-1',
+      name: 'Vikram Devi',
+      role: 'family',
+      roles: ['family'],
+      phone: '+91 98222 33445',
+      unitId: 'unit-jaipur-1',
+      pincode: '302017',
+      locality: 'Malviya Nagar',
+      language: 'en',
+      verificationBadge: isHindi ? 'पारिवारिक सदस्य' : 'Family Member',
+      badgeVariant: 'info',
+      initials: 'V',
+      badgeColor: '#3B82F6',
+    },
+  ];
+
+  const handleSelectPersona = (p: PersonaOption) => {
+    setCurrentRole(p.role);
+    setCurrentUser({
+      id: p.id,
+      name: p.name,
+      phone: p.phone,
+      role: p.role,
+      roles: p.roles,
+      activeRole: p.role,
+      language: p.language,
+      unitId: p.unitId,
+      pincode: p.pincode,
+      locality: p.locality,
+      status: 'active',
+      consentShareVisitsWithFamily: p.role === 'senior',
+      emergencyContacts: [],
+    });
+
+    if (onRoleChanged) onRoleChanged(p.role);
     onClose();
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={t('common.switchRole')}>
-      <View style={styles.container}>
-        <Text style={[styles.hint, { fontSize: scaleFontSize(typography.sizes.bodySm, textScale) }]}>
-          {language === 'hi'
-            ? 'डेमो के लिए नीचे दी गई भूमिकाओं में से एक चुनें:'
-            : 'For Thursday competition demo: switch roles instantaneously to demonstrate all perspectives.'}
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      title={t('roleSwitcher.switchRoleTitle') || (isHindi ? 'सक्रिय भूमिका बदलें' : 'Switch Active Role')}
+    >
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        {/* Section 1: User's Account Roles */}
+        <Text style={[styles.sectionTitle, { fontSize: scaleFontSize(typography.sizes.bodySm, textScale) }]}>
+          {t('roleSwitcher.yourRoles') || (isHindi ? 'आपके खाते की भूमिकाएं:' : 'Your Account Roles:')}
         </Text>
 
+        {userRoles.map((role) => {
+          const isActive = currentRole === role;
+          const info = roleDetails[role] || roleDetails.volunteer;
+
+          return (
+            <TouchableOpacity
+              key={role}
+              onPress={() => handleSwitchUserRole(role)}
+              style={[styles.userRoleCard, isActive && styles.userRoleCardActive]}
+              accessibilityRole="button"
+              accessibilityLabel={`${info.title}. ${isActive ? 'Active role' : 'Tap to switch'}`}
+              activeOpacity={0.8}
+            >
+              <View style={[styles.roleIconWrap, { backgroundColor: info.color + '20' }]}>
+                <Ionicons name={info.icon} size={22} color={info.color} />
+              </View>
+
+              <View style={styles.roleTextWrap}>
+                <View style={styles.titleRow}>
+                  <Text style={[styles.roleTitle, isHindi && styles.hindiHeading]}>
+                    {info.title}
+                  </Text>
+                  {isActive && (
+                    <View style={styles.activePill}>
+                      <Ionicons name="checkmark-circle" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
+                      <Text style={styles.activePillText}>
+                        {isHindi ? 'सक्रिय' : 'Active'}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+                <Text style={[styles.roleDesc, isHindi && styles.hindiText]} numberOfLines={2}>
+                  {info.desc}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+        })}
+
+        {/* Collapsible Section: Demo Personas for testing */}
         <TouchableOpacity
-          onPress={() => selectRole('volunteer')}
-          style={[styles.roleCard, currentRole === 'volunteer' && styles.roleCardActive]}>
-          <View style={styles.badgeAmber}>
-            <Text style={styles.badgeText}>R</Text>
-          </View>
-          <View style={styles.roleInfo}>
-            <Text style={styles.roleTitle}>{t('auth.roleVolunteer')}</Text>
-            <Text style={styles.roleSubtitle}>
-              {language === 'hi'
-                ? 'रिया शर्मा • 12 घंटे सहेजे गए • जयपुर'
-                : 'Riya Sharma • 12 Hrs Saved • Jaipur'}
-            </Text>
-          </View>
+          onPress={() => setShowPersonas(!showPersonas)}
+          style={styles.personaToggleBtn}
+          accessibilityRole="button"
+        >
+          <Text style={styles.personaToggleText}>
+            {isHindi ? 'डेमो खाता बदलें' : 'Switch Demo Account'}
+          </Text>
+          <Ionicons
+            name={showPersonas ? 'chevron-up-outline' : 'chevron-down-outline'}
+            size={16}
+            color={colors.primary}
+          />
         </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={() => selectRole('senior')}
-          style={[styles.roleCard, currentRole === 'senior' && styles.roleCardActive]}>
-          <View style={styles.badgeTeal}>
-            <Text style={styles.badgeText}>A</Text>
+        {showPersonas && (
+          <View style={styles.personasList}>
+            {personas.map((persona) => {
+              const isActive = currentUser?.id === persona.id;
+              return (
+                <TouchableOpacity
+                  key={persona.id}
+                  onPress={() => handleSelectPersona(persona)}
+                  style={[styles.personaCard, isActive && styles.personaCardActive]}
+                  activeOpacity={0.8}
+                >
+                  <View style={[styles.avatarBadge, { backgroundColor: persona.badgeColor }]}>
+                    <Text style={styles.badgeText}>{persona.initials}</Text>
+                  </View>
+                  <View style={styles.personaInfo}>
+                    <View style={styles.titleRow}>
+                      <Text style={styles.personaName}>{persona.name}</Text>
+                      <Badge
+                        label={persona.verificationBadge}
+                        variant={persona.badgeVariant}
+                        isHindi={isHindi}
+                      />
+                    </View>
+                    <Text style={styles.personaSubtitle}>
+                      {persona.roles.join(' + ')} • {persona.locality}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
           </View>
-          <View style={styles.roleInfo}>
-            <Text style={styles.roleTitle}>{t('auth.roleSenior')}</Text>
-            <Text style={styles.roleSubtitle}>
-              {language === 'hi'
-                ? 'आशा देवी • उच्च कंट्रास्ट 56dp इंटरफेस'
-                : 'Asha Devi • High-Contrast Large 56dp UI'}
-            </Text>
-          </View>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => selectRole('family')}
-          style={[styles.roleCard, currentRole === 'family' && styles.roleCardActive]}>
-          <View style={styles.badgeBlue}>
-            <Text style={styles.badgeText}>V</Text>
-          </View>
-          <View style={styles.roleInfo}>
-            <Text style={styles.roleTitle}>{t('auth.roleFamily')}</Text>
-            <Text style={styles.roleSubtitle}>
-              {language === 'hi'
-                ? 'विक्रम देवी (आशा देवी के पुत्र) • दूरस्थ ट्रैकिंग'
-                : "Vikram Devi (Asha Devi's Son) • Remote Tracking"}
-            </Text>
-          </View>
-        </TouchableOpacity>
-      </View>
+        )}
+      </ScrollView>
     </BottomSheet>
   );
 };
@@ -129,66 +330,133 @@ export const RoleSwitcherModal: React.FC<RoleSwitcherModalProps> = ({
 const styles = StyleSheet.create({
   container: {
     paddingVertical: spacing.sm,
-    gap: spacing.md,
+    gap: spacing.sm,
+    paddingBottom: spacing.lg,
   },
-  hint: {
+  sectionTitle: {
+    fontFamily: fontNames.sansSemiBold,
     color: colors.textSecondary,
     marginBottom: spacing.xs,
+    fontSize: 13,
   },
-  roleCard: {
+  userRoleCard: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: spacing.md,
     borderRadius: radii.lg,
     borderWidth: 1.5,
-    borderColor: colors.cardBorder,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
     gap: spacing.md,
+    marginBottom: 4,
   },
-  roleCardActive: {
+  userRoleCardActive: {
     borderColor: colors.primary,
     backgroundColor: colors.primarySubtle,
   },
-  badgeAmber: {
-    width: 40,
-    height: 40,
+  roleIconWrap: {
+    width: 44,
+    height: 44,
     borderRadius: radii.round,
-    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeTeal: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.round,
+  roleTextWrap: {
+    flex: 1,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  roleTitle: {
+    fontFamily: fontNames.sansBold,
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  roleDesc: {
+    fontFamily: fontNames.sansRegular,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 17,
+  },
+  activePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeBlue: {
-    width: 40,
-    height: 40,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderRadius: radii.round,
-    backgroundColor: '#3B82F6',
+  },
+  activePillText: {
+    fontFamily: fontNames.sansBold,
+    fontSize: 11,
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  personaToggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: spacing.sm,
+    marginTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderLight,
+  },
+  personaToggleText: {
+    fontFamily: fontNames.sansSemiBold,
+    fontSize: 12,
+    color: colors.primary,
+  },
+  personasList: {
+    gap: 8,
+    marginTop: 4,
+  },
+  personaCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 10,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    gap: 10,
+  },
+  personaCardActive: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySubtle,
+  },
+  avatarBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.round,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeText: {
-    color: colors.textInverse,
-    fontWeight: '800',
-    fontSize: 16,
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 14,
   },
-  roleInfo: {
+  personaInfo: {
     flex: 1,
   },
-  roleTitle: {
-    fontSize: 16,
-    fontWeight: '700',
+  personaName: {
+    fontFamily: fontNames.sansBold,
+    fontSize: 13,
     color: colors.textPrimary,
   },
-  roleSubtitle: {
-    fontSize: 12,
+  personaSubtitle: {
+    fontFamily: fontNames.sansRegular,
+    fontSize: 11,
     color: colors.textSecondary,
-    marginTop: 2,
+  },
+  hindiHeading: {
+    fontFamily: fontNames.devanagariBold,
+  },
+  hindiText: {
+    fontFamily: fontNames.devanagariRegular,
   },
 });

@@ -20,7 +20,10 @@ import { Card } from '../Card';
 import { Timer } from '../Timer';
 import { BottomSheet } from '../BottomSheet';
 import { Toast } from '../Toast';
+import { Badge } from '../Badge';
 import { ScreenHeader } from '../ScreenHeader';
+import { ReadAloudButton } from '../ReadAloudButton';
+import { ThankYouBottomSheet } from '../ThankYouBottomSheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tbiApi } from '../../services/tbiApi';
 import { localMockStore } from '../../services/localMockStore';
@@ -66,6 +69,7 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
   const [showConcernModal, setShowConcernModal] = useState(false);
   const [showSosModal, setShowSosModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showThankYouModal, setShowThankYouModal] = useState(false);
   const [concernNotes, setConcernNotes] = useState('');
   const [cancelReason, setCancelReason] = useState('');
   const [loading, setLoading] = useState(false);
@@ -208,6 +212,25 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
     }
   };
 
+  // -------------------------------------------------------------
+  // Safe Read-Aloud Text Generators (i18n keys only, no codes/phones)
+  // -------------------------------------------------------------
+  const getVisitDetailsSpeechText = (): string => {
+    const isHi = language === 'hi';
+    const volunteerName = activeVisit?.volunteerId === 'u-vol-ravi' ? 'Ravi' : 'Riya';
+    return isHi
+      ? `मुलाकात विवरण: स्वयंसेवक ${volunteerName} के साथ सक्रिय मुलाकात प्रगति पर है। स्थिति: सेवा जारी है। यदि आपको किसी सहायता की आवश्यकता है, तो समन्वयकों से संपर्क करें।`
+      : `Visit details: Active visit in progress with volunteer ${volunteerName}. Status: In progress. If you need any assistance, reach out to your community coordinator.`;
+  };
+
+  const getVolunteerDetailsSpeechText = (): string => {
+    const isHi = language === 'hi';
+    const volunteerName = activeVisit?.volunteerId === 'u-vol-ravi' ? 'Ravi Kumar' : 'Riya Sharma';
+    return isHi
+      ? `स्वयंसेवक विवरण: ${volunteerName}, समय बैंक सत्यापित स्वयंसेवक। सामुदायिक सहयोगी।`
+      : `Volunteer details: ${volunteerName}, verified Time Bank community volunteer.`;
+  };
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -227,16 +250,48 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
         ]}
         showsVerticalScrollIndicator={false}>
         {/* Visit Status Header */}
-        <View style={styles.topInfo}>
-          <Text style={[styles.statusSubtitle, { fontSize: scaleFontSize(12, textScale) }]}>
-            {t('visit.inProgress')}
-          </Text>
-          <Text style={[styles.mainTitle, { fontSize: scaleFontSize(typography.sizes.titleLg, textScale) }]}>
-            {language === 'hi'
-              ? 'आशा देवी के साथ साथ बिताएँ'
-              : 'Company visit with Asha Devi'}
-          </Text>
+        <View style={styles.topInfoRow}>
+          <View style={{ flex: 1, marginRight: spacing.sm }}>
+            <Text style={[styles.statusSubtitle, { fontSize: scaleFontSize(12, textScale) }]}>
+              {t('visit.inProgress')}
+            </Text>
+            <Text style={[styles.mainTitle, { fontSize: scaleFontSize(typography.sizes.titleLg, textScale) }]}>
+              {language === 'hi'
+                ? 'आशा देवी के साथ साथ बिताएँ'
+                : 'Company visit with Asha Devi'}
+            </Text>
+          </View>
+          {!isVolunteer && (
+            <ReadAloudButton getText={getVisitDetailsSpeechText} />
+          )}
         </View>
+
+        {/* Counterpart Volunteer Card (Visible to Senior / Family) */}
+        {!isVolunteer && (
+          <Card style={styles.volunteerCard}>
+            <View style={styles.volunteerCardRow}>
+              <View style={styles.volunteerAvatarWrap}>
+                <Ionicons name="person" size={20} color={colors.primary} />
+              </View>
+              <View style={{ flex: 1, marginLeft: spacing.sm }}>
+                <Text style={[styles.volunteerName, { fontSize: scaleFontSize(typography.sizes.body, textScale) }]}>
+                  {activeVisit?.volunteerId === 'u-vol-ravi' ? 'Ravi Kumar' : 'Riya Sharma'}
+                </Text>
+                <Text style={[styles.volunteerRoleSubtitle, { fontSize: scaleFontSize(12, textScale) }]}>
+                  {language === 'hi' ? 'समय बैंक स्वयंसेवक' : 'Time Bank Volunteer'}
+                </Text>
+              </View>
+              <ReadAloudButton getText={getVolunteerDetailsSpeechText} variant="icon" style={{ marginRight: spacing.xs }} />
+              {localMockStore.getVerification(activeVisit?.volunteerId || 'u-vol-1')?.status === 'verified' && (
+                <Badge
+                  label={t('verification.verifiedByTbi') || (language === 'hi' ? 'टीबीआई द्वारा सत्यापित' : 'Verified by TBI')}
+                  variant="success"
+                  isHindi={language === 'hi'}
+                />
+              )}
+            </View>
+          </Card>
+        )}
 
         {/* 1. Digital Running Timer Card: Driven by checkInAt start timestamp */}
         <Timer
@@ -331,7 +386,7 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
               accessibilityLabel="Emergency SOS button">
               <Ionicons name="alert-circle" size={20} color={colors.danger} style={{ marginRight: 6 }} />
               <Text style={styles.sosBtnText}>
-                {language === 'hi' ? 'आपातकालीन सहायता (SOS)' : 'Emergency Support (SOS)'}
+                {language === 'hi' ? 'आपातकालीन सहायता' : 'Emergency Support'}
               </Text>
             </TouchableOpacity>
 
@@ -462,6 +517,14 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
             </Text>
           </View>
 
+          {/* Say Thank You Button (For senior / family to appreciate volunteer) */}
+          <Button
+            title={language === 'hi' ? 'धन्यवाद कहें' : 'Say Thank You'}
+            variant="outline"
+            onPress={() => setShowThankYouModal(true)}
+            style={{ width: '100%', marginBottom: spacing.sm }}
+          />
+
           <Button
             title={language === 'hi' ? 'वॉलेट देखें' : 'View wallet'}
             variant="primary"
@@ -472,6 +535,15 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
           />
         </View>
       </BottomSheet>
+
+      {/* Thank You Note Bottom Sheet */}
+      <ThankYouBottomSheet
+        visible={showThankYouModal}
+        onClose={() => setShowThankYouModal(false)}
+        visitId={activeVisit?.id || 'vis-1'}
+        volunteerName={activeVisit?.volunteerId === 'u-vol-ravi' ? 'Ravi Kumar' : 'Riya Sharma'}
+        onSuccess={(msg) => showToast(msg, 'success')}
+      />
 
       {/* Non-Urgent Concern Modal (goes to unit admin) */}
       <BottomSheet
@@ -520,7 +592,7 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
               style={styles.call112Btn}>
               <Ionicons name="call" size={16} color={colors.textInverse} style={{ marginRight: 6 }} />
               <Text style={styles.call112BtnText}>
-                {language === 'hi' ? '112 पर कॉल करें' : 'Call 112 (National Emergency)'}
+                {language === 'hi' ? '112 पर कॉल करें' : 'Call 112'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -616,6 +688,12 @@ const styles = StyleSheet.create({
   topInfo: {
     marginBottom: spacing.xs,
   },
+  topInfoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xs,
+  },
   statusSubtitle: {
     fontWeight: '800',
     color: colors.primary,
@@ -625,6 +703,32 @@ const styles = StyleSheet.create({
   mainTitle: {
     fontWeight: '800',
     color: colors.textPrimary,
+  },
+  volunteerCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    marginBottom: spacing.xs,
+  },
+  volunteerCardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  volunteerAvatarWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.full,
+    backgroundColor: colors.primaryLight + '30',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  volunteerName: {
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  volunteerRoleSubtitle: {
+    color: colors.textSecondary,
+    marginTop: 1,
   },
   detailsCard: {
     backgroundColor: colors.surface,

@@ -13,7 +13,7 @@ import { colors, radii, spacing, accessibility, scaleFontSize } from '../theme';
 import { fontNames } from '../theme/fonts';
 import { useAppStore } from '../store';
 
-export type ButtonVariant = 'primary' | 'accent' | 'outline' | 'danger' | 'ghost';
+export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'outline' | 'danger' | 'ghost';
 
 export interface ButtonProps {
   title: string;
@@ -26,6 +26,7 @@ export interface ButtonProps {
   accessibilityLabel?: string;
   accessibilityHint?: string;
   isSimpleMode?: boolean; // When true, enforces >= 56dp and >= 18pt font
+  leadingIcon?: React.ReactNode;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -39,6 +40,7 @@ export const Button: React.FC<ButtonProps> = ({
   accessibilityLabel,
   accessibilityHint,
   isSimpleMode = false,
+  leadingIcon,
 }) => {
   const textScale = useAppStore((state) => state.textScale);
 
@@ -54,20 +56,20 @@ export const Button: React.FC<ButtonProps> = ({
     onPress();
   };
 
-  const minHeight = accessibility.minTapTargetSize; // 56dp tap target
+  const minHeight = isSimpleMode ? 56 : Math.max(accessibility.minTapTargetSize, 48);
   const baseFontSize = isSimpleMode ? 18 : 16;
   const fontSize = scaleFontSize(baseFontSize, textScale);
 
   return (
     <TouchableOpacity
-      activeOpacity={0.8}
+      activeOpacity={0.82}
       onPress={handlePress}
       disabled={disabled || loading}
       accessible={true}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || title}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: disabled || loading }}
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
       style={[
         styles.base,
         { minHeight },
@@ -78,19 +80,27 @@ export const Button: React.FC<ButtonProps> = ({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'outline' || variant === 'ghost' ? colors.primary : colors.textInverse}
+          color={
+            variant === 'outline' || variant === 'ghost' || variant === 'secondary'
+              ? colors.primary
+              : colors.textInverse
+          }
         />
       ) : (
-        <Text
-          style={[
-            styles.text,
-            { fontSize, lineHeight: Math.max(22, Math.round(fontSize * 1.3)) },
-            textVariantStyles[variant],
-            disabled && styles.disabledText,
-            textStyle,
-          ]}>
-          {title}
-        </Text>
+        <>
+          {leadingIcon && <>{leadingIcon}</>}
+          <Text
+            style={[
+              styles.text,
+              { fontSize, lineHeight: Math.max(22, Math.round(fontSize * 1.4)) },
+              textVariantStyles[variant],
+              disabled && styles.disabledText,
+              leadingIcon ? { marginLeft: spacing.xs } : null,
+              textStyle,
+            ]}>
+            {title}
+          </Text>
+        </>
       )}
     </TouchableOpacity>
   );
@@ -98,7 +108,7 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radii.lg,
+    borderRadius: radii.control,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     alignItems: 'center',
@@ -111,7 +121,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   disabled: {
-    opacity: 0.5,
+    opacity: 0.45,
   },
   disabledText: {
     color: colors.textLight,
@@ -121,6 +131,11 @@ const styles = StyleSheet.create({
 const variantStyles: Record<ButtonVariant, ViewStyle> = {
   primary: {
     backgroundColor: colors.primary,
+  },
+  secondary: {
+    backgroundColor: colors.surfaceWarm,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   accent: {
     backgroundColor: colors.accent,
@@ -143,6 +158,9 @@ const variantStyles: Record<ButtonVariant, ViewStyle> = {
 const textVariantStyles: Record<ButtonVariant, TextStyle> = {
   primary: {
     color: colors.textInverse,
+  },
+  secondary: {
+    color: colors.textPrimary,
   },
   accent: {
     color: colors.textInverse,

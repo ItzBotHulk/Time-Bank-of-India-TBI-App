@@ -11,11 +11,12 @@
 - **Package Manager**: `npm` (bundled with Node.js)
 - **Terminal**: Windows PowerShell or Command Prompt
 - **Mobile Device Testing**: **Expo Go** app installed from Google Play Store or Apple App Store on your physical device, connected to the same Wi-Fi network as your laptop.
+  > **Demo Setup Note (Expo Go Overlay)**: By default, Expo Go places a floating developer menu button in the top-right corner of the screen, which can overlap the top-right profile avatar. Before running a live demonstration on a physical device, drag the floating Expo button down to the lower edge, or shake the device and tap *Hide Developer Menu* in Expo Go settings so it does not obstruct the avatar.
 
 ---
 
 ### 1.2 Finding Your Laptop's IP & Configuring Mobile API URL
-When testing on a physical phone via Expo Go, the phone cannot reach `http://localhost:3000`. It must connect to your laptop's local LAN IP address.
+When testing on a physical phone via Expo Go, the phone cannot reach `http://localhost:4000`. It must connect to your laptop's local LAN IP address.
 
 1. Open PowerShell and find your IPv4 address:
    ```powershell
@@ -23,13 +24,13 @@ When testing on a physical phone via Expo Go, the phone cannot reach `http://loc
    ```
    Look for the active adapter (e.g., `Wireless LAN adapter Wi-Fi`):
    ```text
-   IPv4 Address. . . . . . . . . . . : 192.168.1.15
+   IPv4 Address. . . . . . . . . . . : 192.168.1.3
    ```
 2. Set the environment variable in `frontend/mobile/.env` (or copy from `.env.example`):
    ```env
-   EXPO_PUBLIC_API_URL=http://192.168.1.15:3000
+   EXPO_PUBLIC_API_URL=http://192.168.1.3:4000
    ```
-   *(Replace `192.168.1.15` with your actual laptop IP address. If testing purely inside an Android/iOS emulator on the same PC, `http://10.0.2.2:3000` or `http://localhost:3000` can be used).*
+   *(Replace `192.168.1.3` with your actual laptop IP address. If testing purely inside an Android/iOS emulator on the same PC, `http://10.0.2.2:4000` or `http://localhost:4000` can be used).*
 
 ---
 
@@ -37,13 +38,13 @@ When testing on a physical phone via Expo Go, the phone cannot reach `http://loc
 
 Open 3 separate PowerShell terminals in `d:\TBI\tbi-app`:
 
-#### Terminal 1: Backend API (Port 3000)
+#### Terminal 1: Backend API (Port 4000)
 ```powershell
 cd d:\TBI\tbi-app\backend
 npm install
 npm run dev
 ```
-*Health check URL: `http://localhost:3000/health`*
+*Health check URL: `http://localhost:4000/health`*
 
 #### Terminal 2: Mobile App (Expo Metro Bundler - Port 8081)
 ```powershell

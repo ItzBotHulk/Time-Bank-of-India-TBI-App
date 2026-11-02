@@ -13,6 +13,8 @@ import type {
   CertificateRequest,
   CertificateRequestStatus,
   CertificateVerificationResult,
+  LiveVisitAdminSummary,
+  LiveMapAccessLog,
 } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
@@ -1017,7 +1019,203 @@ export const adminApi = {
       sample: true,
     };
   },
+
+  async getLiveVisits(isTrustAdmin?: boolean): Promise<{ visits: LiveVisitAdminSummary[]; simulated: boolean; timestamp: string }> {
+    try {
+      const res = await fetch(`${API_BASE}/admin/live-visits`, {
+        headers: {
+          'x-mock-user-id': isTrustAdmin ? 'u-adm-trust' : 'u-adm-1',
+          'x-mock-role': isTrustAdmin ? 'trust_admin' : 'unit_admin',
+          'x-mock-unit-id': isTrustAdmin ? '' : 'unit-jaipur-1',
+        },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        return {
+          visits: json.visits || [],
+          simulated: json.simulated ?? true,
+          timestamp: json.timestamp || new Date().toISOString(),
+        };
+      }
+    } catch {
+      // Offline fallback
+    }
+
+    const visits = isTrustAdmin
+      ? FALLBACK_LIVE_VISITS
+      : FALLBACK_LIVE_VISITS.filter((v) => v.unitId === 'unit-jaipur-1');
+
+    return {
+      visits,
+      simulated: true,
+      timestamp: new Date().toISOString(),
+    };
+  },
+
+  async sendCheckinNudge(visitId: string, isTrustAdmin?: boolean): Promise<{ success: boolean; message: string }> {
+    try {
+      const res = await fetch(`${API_BASE}/admin/live-visits/${visitId}/nudge`, {
+        method: 'POST',
+        headers: {
+          'x-mock-user-id': isTrustAdmin ? 'u-adm-trust' : 'u-adm-1',
+          'x-mock-role': isTrustAdmin ? 'trust_admin' : 'unit_admin',
+          'x-mock-unit-id': isTrustAdmin ? '' : 'unit-jaipur-1',
+        },
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch {
+      // Offline fallback
+    }
+    return { success: true, message: 'Check-in nudge sent successfully.' };
+  },
+
+  async getLiveVisitsAccessLog(isTrustAdmin?: boolean): Promise<{ logs: LiveMapAccessLog[] }> {
+    try {
+      const res = await fetch(`${API_BASE}/admin/live-visits/log`, {
+        headers: {
+          'x-mock-user-id': isTrustAdmin ? 'u-adm-trust' : 'u-adm-1',
+          'x-mock-role': isTrustAdmin ? 'trust_admin' : 'unit_admin',
+          'x-mock-unit-id': isTrustAdmin ? '' : 'unit-jaipur-1',
+        },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        return { logs: json.logs || [] };
+      }
+    } catch {
+      // Offline fallback
+    }
+    return {
+      logs: [
+        {
+          id: 'log-seed-1',
+          adminId: isTrustAdmin ? 'u-adm-trust' : 'u-adm-1',
+          adminName: isTrustAdmin ? 'Trust Admin' : 'Jaipur Admin',
+          adminUnitId: isTrustAdmin ? undefined : 'unit-jaipur-1',
+          action: 'view_live_map',
+          timestamp: new Date().toISOString(),
+        },
+      ],
+    };
+  },
 };
+
+const FALLBACK_LIVE_VISITS: LiveVisitAdminSummary[] = [
+  {
+    visitId: 'vis-live-1',
+    requestId: 'req-live-1',
+    unitId: 'unit-jaipur-1',
+    volunteerId: 'u-vol-1',
+    volunteerName: 'Riya S.',
+    volunteerPhone: '+91 98765 43210',
+    isVolunteerVerified: true,
+    seniorId: 'u-sen-1',
+    seniorDisplayName: 'Asha D.',
+    seniorPhone: '+91 98290 12345',
+    service: 'Company visit',
+    status: 'in_progress',
+    checkInAt: new Date(Date.now() - 20 * 60 * 1000).toISOString(),
+    approximateArea: 'Bapu Nagar, Jaipur',
+    destinationLat: 26.892,
+    destinationLng: 75.815,
+    currentLocation: {
+      lat: 26.8922,
+      lng: 75.8148,
+      updatedAt: new Date(Date.now() - 10 * 1000).toISOString(),
+      source: 'simulated',
+    },
+    signalLost: false,
+    overdue: false,
+    sos: false,
+    notes: 'Enjoying afternoon reading and conversation',
+  },
+  {
+    visitId: 'vis-live-sos',
+    requestId: 'req-live-2',
+    unitId: 'unit-jaipur-1',
+    volunteerId: 'u-vol-2',
+    volunteerName: 'Amit P.',
+    volunteerPhone: '+91 98765 43211',
+    isVolunteerVerified: true,
+    seniorId: 'u-sen-2',
+    seniorDisplayName: 'R. K.',
+    seniorPhone: '+91 98290 23456',
+    service: 'Hospital visit',
+    status: 'on_the_way',
+    startedRouteAt: new Date(Date.now() - 12 * 60 * 1000).toISOString(),
+    approximateArea: 'Malviya Nagar, Jaipur',
+    destinationLat: 26.853,
+    destinationLng: 75.819,
+    currentLocation: {
+      lat: 26.858,
+      lng: 75.814,
+      updatedAt: new Date(Date.now() - 30 * 1000).toISOString(),
+      source: 'simulated',
+    },
+    signalLost: false,
+    overdue: false,
+    sos: true,
+    notes: 'Hospital escort assistance',
+  },
+  {
+    visitId: 'vis-live-lost',
+    requestId: 'req-live-3',
+    unitId: 'unit-jaipur-1',
+    volunteerId: 'u-vol-nisha',
+    volunteerName: 'Nisha P.',
+    volunteerPhone: '+91 98765 43299',
+    isVolunteerVerified: true,
+    seniorId: 'u-sen-3',
+    seniorDisplayName: 'M. S.',
+    seniorPhone: '+91 98290 34567',
+    service: 'Tech & Phone help',
+    status: 'in_progress',
+    checkInAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(),
+    approximateArea: 'Tonk Road, Jaipur',
+    destinationLat: 26.87,
+    destinationLng: 75.8,
+    currentLocation: {
+      lat: 26.868,
+      lng: 75.795,
+      updatedAt: new Date(Date.now() - 195 * 1000).toISOString(),
+      source: 'simulated',
+    },
+    signalLost: true,
+    overdue: false,
+    sos: false,
+    notes: 'Helping with digital banking app setup',
+  },
+  {
+    visitId: 'vis-live-delhi',
+    requestId: 'req-live-4',
+    unitId: 'unit-delhi-1',
+    volunteerId: 'u-vol-delhi-1',
+    volunteerName: 'Pooja M.',
+    volunteerPhone: '+91 98100 11223',
+    isVolunteerVerified: true,
+    seniorId: 'u-sen-4',
+    seniorDisplayName: 'S. G.',
+    seniorPhone: '+91 98111 45678',
+    service: 'Errands',
+    status: 'on_the_way',
+    startedRouteAt: new Date(Date.now() - 8 * 60 * 1000).toISOString(),
+    approximateArea: 'Hauz Khas, New Delhi',
+    destinationLat: 28.5494,
+    destinationLng: 77.2001,
+    currentLocation: {
+      lat: 28.54,
+      lng: 77.195,
+      updatedAt: new Date(Date.now() - 25 * 1000).toISOString(),
+      source: 'simulated',
+    },
+    signalLost: false,
+    overdue: false,
+    sos: false,
+    notes: 'Pharmacy pickup',
+  },
+];
 
 const FALLBACK_CERTIFICATE_REQUESTS: CertificateRequest[] = [
   {

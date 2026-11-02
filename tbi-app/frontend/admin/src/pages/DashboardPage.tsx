@@ -8,6 +8,7 @@ export interface DashboardPageProps {
   onNavigateToMembers: () => void;
   onNavigateToVerification?: () => void;
   onNavigateToCertificates?: () => void;
+  onNavigateToLiveVisits?: () => void;
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({
@@ -16,6 +17,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onNavigateToMembers,
   onNavigateToVerification,
   onNavigateToCertificates,
+  onNavigateToLiveVisits,
 }) => {
   const [summary, setSummary] = useState<AdminSummary>({
     unitId: 'unit-jaipur-1',
@@ -27,11 +29,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   });
 
   const [requests, setRequests] = useState<HelpRequest[]>([]);
+  const [liveVisitsCount, setLiveVisitsCount] = useState<number>(3);
   const [hoveredDataPoint, setHoveredDataPoint] = useState<{ date: string; count: number; x: number; y: number } | null>(null);
 
   useEffect(() => {
     adminApi.getSummary(isAdminTrustView).then(setSummary);
     adminApi.getRequests().then(setRequests);
+    adminApi.getLiveVisits(isAdminTrustView).then((data) => setLiveVisitsCount(data.visits.length)).catch(() => {});
   }, [isAdminTrustView]);
 
   // Realistic uneven time series data for 7-day request trend
@@ -115,6 +119,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <span className="kpi-delta negative">↓ 4 unassigned</span>
           </div>
           <span className="kpi-caption">Avg response time: 24m</span>
+        </div>
+
+        <div
+          className="kpi-card"
+          onClick={onNavigateToLiveVisits}
+          style={{ cursor: onNavigateToLiveVisits ? 'pointer' : undefined, borderLeft: '3px solid #1D7373' }}>
+          <span className="kpi-label">Active Live Visits</span>
+          <div className="kpi-number-row">
+            <span className="kpi-number">{liveVisitsCount}</span>
+            <span className="kpi-delta positive" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#1D7373' }} /> Live Map
+            </span>
+          </div>
+          <span className="kpi-caption">Volunteer radar & safety</span>
         </div>
 
         <div

@@ -1,7 +1,7 @@
 export type UserRole = 'senior' | 'family' | 'volunteer' | 'unit_admin' | 'trust_admin';
 export type UserStatus = 'pending' | 'active' | 'suspended';
 export type BackgroundCheckStatus = 'not_started' | 'in_progress' | 'cleared' | 'flagged';
-export type AdminTab = 'dashboard' | 'members' | 'verification' | 'requests' | 'visits' | 'reports' | 'donations' | 'impact' | 'certificates';
+export type AdminTab = 'dashboard' | 'members' | 'verification' | 'requests' | 'visits' | 'reports' | 'donations' | 'impact' | 'certificates' | 'live-visits';
 
 export interface AdminImpactReport {
   unitId?: string;
@@ -315,4 +315,50 @@ export interface CertificateVerificationResult {
   sample?: boolean;
   disclaimer?: string;
   message?: string;
+}
+
+// ==========================================
+// LIVE VISITS & MAP TYPES
+// ==========================================
+
+export interface LiveVisitAdminSummary {
+  visitId: string;
+  requestId: string;
+  unitId: string;
+  volunteerId: string;
+  volunteerName: string; // First L. format
+  volunteerPhone: string;
+  isVolunteerVerified: boolean;
+  seniorId: string;
+  seniorDisplayName: string; // First L. format
+  seniorPhone: string;
+  service: string;
+  status: 'accepted' | 'on_the_way' | 'arrived' | 'in_progress' | 'completed' | 'cancelled';
+  startedRouteAt?: string;
+  arrivedAt?: string;
+  checkInAt?: string;
+  approximateArea: string; // approximate area only e.g. "Bapu Nagar, Jaipur" - NEVER exact address
+  destinationLat?: number;
+  destinationLng?: number;
+  currentLocation?: {
+    lat: number;
+    lng: number;
+    updatedAt: string;
+    source: 'simulated' | 'device';
+  };
+  signalLost: boolean;
+  overdue: boolean;
+  sos: boolean;
+  notes?: string;
+}
+
+export interface LiveMapAccessLog {
+  id: string;
+  adminId: string;
+  adminName: string;
+  adminUnitId?: string;
+  volunteerId?: string;
+  visitId?: string;
+  action: 'view_live_map' | 'view_volunteer_location' | 'send_checkin_nudge';
+  timestamp: string;
 }

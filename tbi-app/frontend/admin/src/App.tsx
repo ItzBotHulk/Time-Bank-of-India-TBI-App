@@ -10,6 +10,7 @@ import { ReportsPage } from './pages/ReportsPage';
 import { DonationsPage } from './pages/DonationsPage';
 import { ImpactPage } from './pages/ImpactPage';
 import { CertificatesPage } from './pages/CertificatesPage';
+import { LiveVisitsPage } from './pages/LiveVisitsPage';
 import { adminApi } from './services/api';
 
 export default function App() {
@@ -17,7 +18,7 @@ export default function App() {
     const tabParam = new URLSearchParams(window.location.search).get('tab');
     if (tabParam === 'impact' || tabParam === 'members' || tabParam === 'verification' ||
         tabParam === 'requests' || tabParam === 'visits' || tabParam === 'reports' ||
-        tabParam === 'donations' || tabParam === 'certificates') {
+        tabParam === 'donations' || tabParam === 'certificates' || tabParam === 'live-visits') {
       return tabParam as AdminTab;
     }
     return 'dashboard';
@@ -30,6 +31,7 @@ export default function App() {
   const [showSystemModal, setShowSystemModal] = useState(false);
   const [pendingVerifCount, setPendingVerifCount] = useState(0);
   const [pendingCertCount, setPendingCertCount] = useState(0);
+  const [liveVisitsCount, setLiveVisitsCount] = useState(0);
 
   useEffect(() => {
     fetch('http://localhost:4000/health')
@@ -55,6 +57,12 @@ export default function App() {
         setPendingCertCount(items.length);
       })
       .catch(() => setPendingCertCount(0));
+
+    adminApi.getLiveVisits(isAdminTrustView)
+      .then((data) => {
+        setLiveVisitsCount(data.visits.length);
+      })
+      .catch(() => setLiveVisitsCount(0));
   }, [isAdminTrustView, refreshCounter]);
 
   const handleGlobalRefresh = () => {
@@ -81,6 +89,8 @@ export default function App() {
         return 'Community Impact Report';
       case 'certificates':
         return 'Certificates of Service';
+      case 'live-visits':
+        return 'Live Visits & Volunteer Safety';
       case 'donations':
         return 'Donations & 80G Receipts';
       case 'dashboard':
@@ -143,6 +153,14 @@ export default function App() {
             isAdminTrustView={isAdminTrustView}
           />
         );
+      case 'live-visits':
+        return (
+          <LiveVisitsPage
+            key={refreshCounter}
+            isAdminTrustView={isAdminTrustView}
+            onNavigateToVisits={() => setActiveTab('visits')}
+          />
+        );
       case 'donations':
         return (
           <DonationsPage
@@ -160,6 +178,7 @@ export default function App() {
             onNavigateToMembers={() => setActiveTab('members')}
             onNavigateToVerification={() => setActiveTab('verification')}
             onNavigateToCertificates={() => setActiveTab('certificates')}
+            onNavigateToLiveVisits={() => setActiveTab('live-visits')}
           />
         );
     }
@@ -180,6 +199,7 @@ export default function App() {
         onToggleTrustView={() => setIsAdminTrustView((prev) => !prev)}
         pendingVerificationCount={pendingVerifCount}
         pendingCertificatesCount={pendingCertCount}
+        liveVisitsCount={liveVisitsCount}
       />
 
       <div className="main-wrapper">

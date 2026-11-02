@@ -87,7 +87,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <h1 className="page-title">
             {isAdminTrustView
               ? 'TBI National Trust: Operational Overview'
-              : 'Jaipur Operations Unit: Live Console'}
+              : 'Jaipur Unit: Live Console'}
           </h1>
           <p className="page-description">
             {isAdminTrustView

@@ -10,6 +10,8 @@ import type {
   VerificationDocument,
 } from '../types';
 import { adminApi } from '../services/api';
+import { Drawer } from '../components/Drawer';
+import { Modal } from '../components/Modal';
 
 export interface VerificationPageProps {
   isAdminTrustView?: boolean;
@@ -521,7 +523,7 @@ export const VerificationPage: React.FC<VerificationPageProps> = ({
           <p className="page-description">
             {isAdminTrustView
               ? 'National Trust: Verification records across all 116 units with privacy-safe document inspection.'
-              : 'Jaipur Operations Unit: Verify elder care volunteers and community members per DPDP Act 2023.'}
+              : 'Jaipur Unit: Verify elder care volunteers and community members per DPDP Act 2023.'}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -876,50 +878,87 @@ export const VerificationPage: React.FC<VerificationPageProps> = ({
       </div>
 
       {/* DETAIL DRAWER */}
-      {selectedItem && (
-        <div className="drawer-backdrop" onClick={() => setSelectedItem(null)}>
-          <div className="profile-drawer" onClick={(e) => e.stopPropagation()} style={{ width: '580px', maxWidth: '95vw' }}>
-            {/* Drawer Header */}
-            <div className="drawer-header">
-              <div className="drawer-header-left">
-                <div
-                  style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '50%',
-                    backgroundColor: 'var(--color-primary-light)',
-                    color: 'var(--color-primary)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: 700,
-                    fontSize: '16px',
-                  }}>
-                  {(selectedItem.user?.name || 'A').charAt(0)}
+      <Drawer
+        isOpen={!!selectedItem}
+        onClose={() => setSelectedItem(null)}
+        avatar={
+          selectedItem && (
+            <div
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '50%',
+                backgroundColor: 'var(--color-primary-light)',
+                color: 'var(--color-primary)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 700,
+                fontSize: '16px',
+                flexShrink: 0,
+              }}>
+              {(selectedItem.user?.name || 'A').charAt(0)}
+            </div>
+          )
+        }
+        title={selectedItem?.user?.name || 'Applicant'}
+        subtitle={selectedItem ? `ID: ${selectedItem.id} · User: ${selectedItem.userId}` : undefined}
+        headerRight={selectedItem ? getStatusBadge(selectedItem.status) : undefined}
+        width="580px"
+        maxWidth="95vw"
+        footer={
+          selectedItem && (
+            decisionMode === 'idle' ? (
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', width: '100%', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  {/* Approve Button */}
+                  <button
+                    className="btn-primary"
+                    disabled={!canApprove || selectedItem.status === 'verified' || isSubmittingDecision}
+                    title={
+                      !canApprove
+                        ? 'Check all 4 checklist items or provide an override note to approve'
+                        : undefined
+                    }
+                    onClick={() => handleDecision('approve')}>
+                    {isSubmittingDecision ? 'Saving...' : 'Approve Verification'}
+                  </button>
+
+                  {/* Resubmit Button */}
+                  <button
+                    className="btn-secondary"
+                    onClick={() => setDecisionMode('resubmit')}
+                    disabled={isSubmittingDecision}>
+                    Request Resubmission
+                  </button>
+
+                  {/* Assisted Button */}
+                  <button
+                    className="btn-secondary"
+                    onClick={() => setDecisionMode('assisted')}
+                    disabled={isSubmittingDecision}>
+                    Record Assisted
+                  </button>
                 </div>
-                <div>
-                  <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
-                    {selectedItem.user?.name || 'Applicant'}
-                  </h3>
-                  <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                    ID: {selectedItem.id} · User: {selectedItem.userId}
-                  </div>
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {getStatusBadge(selectedItem.status)}
+
+                {/* Reject Button */}
                 <button
-                  className="drawer-close-btn"
-                  onClick={() => setSelectedItem(null)}
-                  aria-label="Close drawer">
-                  ✕
+                  className="btn-danger btn-sm"
+                  onClick={() => setDecisionMode('reject')}
+                  disabled={isSubmittingDecision || selectedItem.status === 'rejected'}>
+                  Reject
                 </button>
               </div>
-            </div>
-
-            {/* Drawer Scrollable Content */}
-            <div className="drawer-content">
-              {decisionFeedback && (
+            ) : (
+              <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+                Action sub-form active above. Complete or cancel the form to proceed.
+              </div>
+            )
+          )
+        }>
+        {selectedItem && (
+          <>
+            {decisionFeedback && (
                 <div
                   style={{
                     backgroundColor: '#ECFDF5',
@@ -1719,152 +1758,92 @@ export const VerificationPage: React.FC<VerificationPageProps> = ({
                   )}
                 </div>
               </div>
-            </div>
-
-            {/* Drawer Actions Panel */}
-            <div className="drawer-actions-panel">
-              {decisionMode === 'idle' ? (
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', width: '100%', justifyContent: 'space-between' }}>
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                    {/* Approve Button */}
-                    <button
-                      className="btn-primary"
-                      disabled={!canApprove || selectedItem.status === 'verified' || isSubmittingDecision}
-                      title={
-                        !canApprove
-                          ? 'Check all 4 checklist items or provide an override note to approve'
-                          : undefined
-                      }
-                      onClick={() => handleDecision('approve')}>
-                      {isSubmittingDecision ? 'Saving...' : 'Approve Verification'}
-                    </button>
-
-                    {/* Resubmit Button */}
-                    <button
-                      className="btn-secondary"
-                      onClick={() => setDecisionMode('resubmit')}
-                      disabled={isSubmittingDecision}>
-                      Request Resubmission
-                    </button>
-
-                    {/* Assisted Button */}
-                    <button
-                      className="btn-secondary"
-                      onClick={() => setDecisionMode('assisted')}
-                      disabled={isSubmittingDecision}>
-                      Record Assisted
-                    </button>
-                  </div>
-
-                  {/* Reject Button */}
-                  <button
-                    className="btn-danger btn-sm"
-                    onClick={() => setDecisionMode('reject')}
-                    disabled={isSubmittingDecision || selectedItem.status === 'rejected'}>
-                    Reject
-                  </button>
-                </div>
-              ) : (
-                <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                  Action sub-form active above. Complete or cancel the form to proceed.
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Drawer>
 
       {/* REVEAL CONFIRMATION MODAL */}
-      {revealModalDocId && selectedItem && (
-        <div className="modal-overlay" onClick={() => setRevealModalDocId(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '460px' }}>
-            <div className="modal-header">
-              <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
-                Audit Required: Reveal Document
-              </h3>
-              <button
-                className="drawer-close-btn"
-                onClick={() => setRevealModalDocId(null)}
-                aria-label="Close modal">
-                ✕
-              </button>
-            </div>
-            <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', margin: 0, lineHeight: '1.4' }}>
-                Per DPDP Act 2023 compliance, all document reveals are immutably logged with your administrative identity, timestamp, and purpose.
-              </p>
+      <Modal
+        isOpen={!!revealModalDocId && !!selectedItem}
+        onClose={() => setRevealModalDocId(null)}
+        title="Audit Required: Reveal Document"
+        maxWidth="460px"
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', width: '100%' }}>
+            <button className="btn-secondary" onClick={() => setRevealModalDocId(null)}>
+              Cancel
+            </button>
+            <button className="btn-primary" onClick={handleConfirmReveal}>
+              Confirm & Log Reveal
+            </button>
+          </div>
+        }>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', margin: 0, lineHeight: '1.4' }}>
+            Per DPDP Act 2023 compliance, all document reveals are immutably logged with your administrative identity, timestamp, and purpose.
+          </p>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
-                  Select Audit Reason:
-                </label>
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                  {(['Identity check', 'Re-check', 'Dispute', 'Other'] as const).map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: '12px',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        border: '1px solid',
-                        borderColor: revealReasonChip === chip ? 'var(--color-primary)' : 'var(--color-border)',
-                        backgroundColor:
-                          revealReasonChip === chip ? 'var(--color-primary-light)' : '#FFFFFF',
-                        color:
-                          revealReasonChip === chip ? 'var(--color-primary)' : 'var(--color-text-primary)',
-                        cursor: 'pointer',
-                      }}
-                      onClick={() => setRevealReasonChip(chip)}>
-                      {chip}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                  Additional Audit Note (Optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Cross-checking driving licence number with name record"
-                  value={revealCustomNote}
-                  onChange={(e) => setRevealCustomNote(e.target.value)}
+          <div>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
+              Select Audit Reason:
+            </label>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              {(['Identity check', 'Re-check', 'Dispute', 'Other'] as const).map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
                   style={{
-                    width: '100%',
-                    padding: '6px 10px',
-                    fontSize: '12px',
-                    border: '1px solid var(--color-border)',
-                    borderRadius: '4px',
+                    padding: '4px 10px',
+                    borderRadius: '12px',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    border: '1px solid',
+                    borderColor: revealReasonChip === chip ? 'var(--color-primary)' : 'var(--color-border)',
+                    backgroundColor:
+                      revealReasonChip === chip ? 'var(--color-primary-light)' : '#FFFFFF',
+                    color:
+                      revealReasonChip === chip ? 'var(--color-primary)' : 'var(--color-text-primary)',
+                    cursor: 'pointer',
                   }}
-                />
-              </div>
-
-              <div
-                style={{
-                  fontSize: '11px',
-                  color: '#92400E',
-                  backgroundColor: '#FEF3C7',
-                  border: '1px solid #FCD34D',
-                  padding: '8px',
-                  borderRadius: '4px',
-                }}>
-                <strong>Notice:</strong> Document viewer will automatically re-hide after 60 seconds of idle time. Direct file download is disabled.
-              </div>
-            </div>
-            <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <button className="btn-secondary" onClick={() => setRevealModalDocId(null)}>
-                Cancel
-              </button>
-              <button className="btn-primary" onClick={handleConfirmReveal}>
-                Confirm & Log Reveal
-              </button>
+                  onClick={() => setRevealReasonChip(chip)}>
+                  {chip}
+                </button>
+              ))}
             </div>
           </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
+              Additional Audit Note (Optional)
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Cross-checking driving licence number with name record"
+              value={revealCustomNote}
+              onChange={(e) => setRevealCustomNote(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '6px 10px',
+                fontSize: '12px',
+                border: '1px solid var(--color-border)',
+                borderRadius: '4px',
+              }}
+            />
+          </div>
+
+          <div
+            style={{
+              fontSize: '11px',
+              color: '#92400E',
+              backgroundColor: '#FEF3C7',
+              border: '1px solid #FCD34D',
+              padding: '8px',
+              borderRadius: '4px',
+            }}>
+            <strong>Notice:</strong> Document viewer will automatically re-hide after 60 seconds of idle time. Direct file download is disabled.
+          </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 };

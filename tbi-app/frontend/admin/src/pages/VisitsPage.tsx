@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import type { Visit } from '../types';
+import { Modal } from '../components/Modal';
 
 export interface VisitsPageProps {
   searchQuery?: string;
@@ -279,74 +280,59 @@ export const VisitsPage: React.FC<VisitsPageProps> = ({
       </div>
 
       {/* Visit Details Modal Dialog */}
-      {selectedVisit && (
-        <div className="modal-overlay" onClick={() => setSelectedVisit(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '480px' }}>
-            <div className="modal-header">
+      <Modal
+        isOpen={!!selectedVisit}
+        onClose={() => setSelectedVisit(null)}
+        title={selectedVisit ? `Visit Record: ${selectedVisit.id}` : undefined}
+        subtitle={selectedVisit ? `${selectedVisit.service} · ${selectedVisit.time}` : undefined}
+        maxWidth="480px"
+        footer={
+          <button className="btn-secondary" onClick={() => setSelectedVisit(null)}>
+            Close
+          </button>
+        }>
+        {selectedVisit && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '12px',
+                padding: '12px',
+                backgroundColor: 'var(--color-background)',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--color-border)',
+              }}>
               <div>
-                <h3 style={{ fontSize: '15px', fontWeight: '800' }}>
-                  Visit Record: {selectedVisit.id}
-                </h3>
-                <p style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                  {selectedVisit.service} · {selectedVisit.time}
-                </p>
+                <span className="receipt-item-label">Senior Citizen</span>
+                <div style={{ fontWeight: '700' }}>{selectedVisit.seniorName}</div>
               </div>
-              <button
-                className="drawer-close-btn"
-                onClick={() => setSelectedVisit(null)}
-                aria-label="Close modal">
-                ✕
-              </button>
-            </div>
-
-            <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 1fr',
-                  gap: '12px',
-                  padding: '12px',
-                  backgroundColor: 'var(--color-background)',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--color-border)',
-                }}>
-                <div>
-                  <span className="receipt-item-label">Senior Citizen</span>
-                  <div style={{ fontWeight: '700' }}>{selectedVisit.seniorName}</div>
-                </div>
-                <div>
-                  <span className="receipt-item-label">Assigned Volunteer</span>
-                  <div style={{ fontWeight: '700' }}>{selectedVisit.volunteerName}</div>
-                </div>
-                <div>
-                  <span className="receipt-item-label">Single Visit Code</span>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontWeight: '800', color: 'var(--color-primary)' }}>
-                    {selectedVisit.code || '4817'}
-                  </div>
-                </div>
-                <div>
-                  <span className="receipt-item-label">Visit Duration</span>
-                  <div style={{ fontWeight: '700', fontVariantNumeric: 'tabular-nums' }}>
-                    {selectedVisit.duration || `${selectedVisit.durationMinutes}m`}
-                  </div>
-                </div>
-                <div style={{ gridColumn: 'span 2' }}>
-                  <span className="receipt-item-label">Coordinator Notes</span>
-                  <div style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-                    {selectedVisit.notes || 'Normal visit check-in without concerns.'}
-                  </div>
+              <div>
+                <span className="receipt-item-label">Assigned Volunteer</span>
+                <div style={{ fontWeight: '700' }}>{selectedVisit.volunteerName}</div>
+              </div>
+              <div>
+                <span className="receipt-item-label">Single Visit Code</span>
+                <div style={{ fontFamily: 'var(--font-mono)', fontWeight: '800', color: 'var(--color-primary)' }}>
+                  {selectedVisit.code || '4817'}
                 </div>
               </div>
-            </div>
-
-            <div className="modal-footer">
-              <button className="btn-secondary" onClick={() => setSelectedVisit(null)}>
-                Close
-              </button>
+              <div>
+                <span className="receipt-item-label">Visit Duration</span>
+                <div style={{ fontWeight: '700', fontVariantNumeric: 'tabular-nums' }}>
+                  {selectedVisit.duration || `${selectedVisit.durationMinutes}m`}
+                </div>
+              </div>
+              <div style={{ gridColumn: 'span 2' }}>
+                <span className="receipt-item-label">Coordinator Notes</span>
+                <div style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
+                  {selectedVisit.notes || 'Normal visit check-in without concerns.'}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

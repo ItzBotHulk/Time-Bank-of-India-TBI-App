@@ -141,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="sidebar-title-group">
           <h2 className="sidebar-brand-name">Time Bank of India</h2>
           <p className="sidebar-brand-unit">
-            {isAdminTrustView ? 'National Trust Admin' : 'Jaipur Operations Unit'}
+            {isAdminTrustView ? 'National Trust Admin' : 'Jaipur Unit'}
           </p>
         </div>
       </div>

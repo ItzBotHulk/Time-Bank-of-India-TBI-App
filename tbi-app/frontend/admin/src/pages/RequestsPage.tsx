@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import type { HelpRequest } from '../types';
 import { adminApi } from '../services/api';
+import { Modal } from '../components/Modal';
 
 export interface RequestsPageProps {
   searchQuery?: string;
@@ -243,84 +244,73 @@ export const RequestsPage: React.FC<RequestsPageProps> = ({
       </div>
 
       {/* Volunteer Assignment Modal Dialog */}
-      {selectedReq && (
-        <div className="modal-overlay" onClick={() => setSelectedReq(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '480px' }}>
-            <div className="modal-header">
-              <div>
-                <h3 style={{ fontSize: '15px', fontWeight: '800' }}>
-                  Assign Volunteer to {selectedReq.seniorName}
-                </h3>
-                <p style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                  {selectedReq.service} • {selectedReq.location} ({selectedReq.date}, {selectedReq.time})
-                </p>
-              </div>
-              <button
-                className="drawer-close-btn"
-                onClick={() => setSelectedReq(null)}
-                aria-label="Close modal">
-                ✕
-              </button>
+      <Modal
+        isOpen={!!selectedReq}
+        onClose={() => setSelectedReq(null)}
+        title={selectedReq ? `Assign Volunteer to ${selectedReq.seniorName}` : undefined}
+        subtitle={
+          selectedReq
+            ? `${selectedReq.service} • ${selectedReq.location} (${selectedReq.date}, ${selectedReq.time})`
+            : undefined
+        }
+        maxWidth="480px"
+        footer={
+          <button className="btn-secondary" onClick={() => setSelectedReq(null)}>
+            Cancel
+          </button>
+        }>
+        {selectedReq && (
+          <div>
+            <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--color-text-muted)', marginBottom: '8px', textTransform: 'uppercase' }}>
+              Verified Volunteers Nearby:
             </div>
 
-            <div className="modal-body">
-              <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--color-text-muted)', marginBottom: '8px', textTransform: 'uppercase' }}>
-                Verified Volunteers Nearby:
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div
+                onClick={() => handleAssignVolunteer('u-vol-1', 'Riya Sharma')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '10px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--color-border)',
+                  backgroundColor: 'var(--color-background)',
+                  cursor: 'pointer',
+                }}>
+                <div>
+                  <div style={{ fontWeight: '700', fontSize: '13px' }}>Riya Sharma</div>
+                  <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                    1.2 km away · 12 Credits · Rating 5.0/5.0
+                  </div>
+                </div>
+                <button className="btn-primary btn-sm">Assign →</button>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div
-                  onClick={() => handleAssignVolunteer('u-vol-1', 'Riya Sharma')}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 12px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--color-border)',
-                    backgroundColor: 'var(--color-background)',
-                    cursor: 'pointer',
-                  }}>
-                  <div>
-                    <div style={{ fontWeight: '700', fontSize: '13px' }}>Riya Sharma</div>
-                    <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                      1.2 km away · 12 Credits · Rating 5.0/5.0
-                    </div>
+              <div
+                onClick={() => handleAssignVolunteer('u-vol-2', 'Amit Patel')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '10px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--color-border)',
+                  backgroundColor: 'var(--color-background)',
+                  cursor: 'pointer',
+                }}>
+                <div>
+                  <div style={{ fontWeight: '700', fontSize: '13px' }}>Amit Patel</div>
+                  <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                    2.5 km away · 8 Credits · Rating 4.9/5.0
                   </div>
-                  <button className="btn-primary btn-sm">Assign →</button>
                 </div>
-
-                <div
-                  onClick={() => handleAssignVolunteer('u-vol-2', 'Amit Patel')}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 12px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--color-border)',
-                    backgroundColor: 'var(--color-background)',
-                    cursor: 'pointer',
-                  }}>
-                  <div>
-                    <div style={{ fontWeight: '700', fontSize: '13px' }}>Amit Patel</div>
-                    <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                      2.5 km away · 8 Credits · Rating 4.9/5.0
-                    </div>
-                  </div>
-                  <button className="btn-primary btn-sm">Assign →</button>
-                </div>
+                <button className="btn-primary btn-sm">Assign →</button>
               </div>
-            </div>
-
-            <div className="modal-footer">
-              <button className="btn-secondary" onClick={() => setSelectedReq(null)}>
-                Cancel
-              </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

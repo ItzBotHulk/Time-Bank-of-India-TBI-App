@@ -70,10 +70,10 @@ export const ImpactPage: React.FC<ImpactPageProps> = ({ isAdminTrustView = false
     if (!report) return '';
     const unitName =
       selectedUnit === 'unit-delhi-1'
-        ? 'Delhi South Unit'
+        ? 'Delhi Unit'
         : selectedUnit === 'all'
         ? 'Time Bank of India Trust-wide'
-        : 'Jaipur Central Unit';
+        : 'Jaipur Unit';
 
     const rangeLabel =
       dateRange === 'this_month'
@@ -165,9 +165,9 @@ export const ImpactPage: React.FC<ImpactPageProps> = ({ isAdminTrustView = false
             </div>
           </div>
           <div style={{ textAlign: 'right', fontSize: '11px', color: '#6B7280' }}>
-            <div><strong>Scope:</strong> {selectedUnit === 'all' ? 'Trust-Wide' : selectedUnit === 'unit-delhi-1' ? 'Delhi South' : 'Jaipur Central'}</div>
+            <div><strong>Scope:</strong> {selectedUnit === 'all' ? 'Trust-Wide' : selectedUnit === 'unit-delhi-1' ? 'Delhi Unit' : 'Jaipur Unit'}</div>
             <div><strong>Generated:</strong> {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-            <div><strong>Prepared by:</strong> {isAdminTrustView ? 'Trust Administrator' : 'Unit Administrator (Jaipur)'}</div>
+            <div><strong>Prepared by:</strong> {isAdminTrustView ? 'Trust Administrator' : 'Unit Administrator (Jaipur Unit)'}</div>
           </div>
         </div>
       </div>
@@ -270,13 +270,13 @@ export const ImpactPage: React.FC<ImpactPageProps> = ({ isAdminTrustView = false
                 style={{ minWidth: '180px' }}
                 aria-label="Select Unit Scope">
                 <option value="all">All Units (Trust-Wide)</option>
-                <option value="unit-jaipur-1">Jaipur Central Unit</option>
-                <option value="unit-delhi-1">Delhi South Unit</option>
+                <option value="unit-jaipur-1">Jaipur Unit</option>
+                <option value="unit-delhi-1">Delhi Unit</option>
               </select>
             ) : (
               <span className="badge badge-neutral" style={{ fontSize: '12px' }}>
                 <span className="badge-dot" />
-                Jaipur Central Unit (Assigned)
+                Jaipur Unit (Assigned)
               </span>
             )}
           </div>

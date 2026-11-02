@@ -1013,7 +1013,7 @@ export const adminApi = {
       issueDate: found.decidedAt
         ? new Date(found.decidedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
         : '21 Oct 2026',
-      unit: 'Jaipur Central Unit',
+      unit: 'Jaipur Unit',
       sample: true,
     };
   },

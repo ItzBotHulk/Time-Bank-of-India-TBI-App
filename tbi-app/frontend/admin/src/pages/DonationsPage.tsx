@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import type { Donation } from '../types';
+import { Modal } from '../components/Modal';
 
 export interface DonationsPageProps {
   searchQuery?: string;
@@ -228,114 +229,103 @@ export const DonationsPage: React.FC<DonationsPageProps> = ({
       </div>
 
       {/* 80G Tax Receipt Preview Modal with Print / Save as PDF action */}
-      {selectedReceipt && (
-        <div className="modal-overlay" onClick={() => setSelectedReceipt(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '620px' }}>
-            <div className="modal-header no-print">
-              <div>
-                <h3 style={{ fontSize: '15px', fontWeight: '800' }}>Tax Receipt Preview</h3>
-                <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                  Receipt No: {selectedReceipt.receiptNo}
-                </span>
+      <Modal
+        isOpen={!!selectedReceipt}
+        onClose={() => setSelectedReceipt(null)}
+        title="Tax Receipt Preview"
+        subtitle={selectedReceipt ? `Receipt No: ${selectedReceipt.receiptNo}` : undefined}
+        maxWidth="620px"
+        footer={
+          <>
+            <button className="btn-secondary no-print" onClick={() => setSelectedReceipt(null)}>
+              Close
+            </button>
+            <button className="btn-primary no-print" onClick={handlePrint}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="6 9 6 2 18 2 18 9" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect x="6" y="14" width="12" height="8" />
+              </svg>
+              <span>Print / Save as PDF</span>
+            </button>
+          </>
+        }>
+        {selectedReceipt && (
+          <div style={{ padding: '4px' }}>
+            {/* Formal Receipt Sheet */}
+            <div className="receipt-sheet" id="receipt-print-area">
+              <div className="receipt-header-row">
+                <div>
+                  <h2 className="receipt-org-title">Time Bank of India Trust</h2>
+                  <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
+                    Registered Public Charitable Trust · Jaipur Unit
+                  </p>
+                </div>
+                <span className="receipt-badge-sample">Sample Preview</span>
               </div>
-              <button
-                className="drawer-close-btn"
-                onClick={() => setSelectedReceipt(null)}
-                aria-label="Close receipt modal">
-                ✕
-              </button>
-            </div>
 
-            <div className="modal-body" style={{ padding: '24px' }}>
-              {/* Formal Receipt Sheet */}
-              <div className="receipt-sheet" id="receipt-print-area">
-                <div className="receipt-header-row">
-                  <div>
-                    <h2 className="receipt-org-title">Time Bank of India Trust</h2>
-                    <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-                      Registered Public Charitable Trust · Jaipur Operations Unit
-                    </p>
-                  </div>
-                  <span className="receipt-badge-sample">Sample Preview</span>
+              <div className="receipt-amount-box">
+                <div className="receipt-amount-digits">
+                  ₹{selectedReceipt.amount.toLocaleString('en-IN')}
                 </div>
-
-                <div className="receipt-amount-box">
-                  <div className="receipt-amount-digits">
-                    ₹{selectedReceipt.amount.toLocaleString('en-IN')}
-                  </div>
-                  <div className="receipt-amount-words">
-                    {selectedReceipt.amountWords}
-                  </div>
-                </div>
-
-                <div className="receipt-grid">
-                  <div>
-                    <div className="receipt-item-label">Receipt Number</div>
-                    <div className="receipt-item-value" style={{ fontFamily: 'var(--font-mono)' }}>
-                      {selectedReceipt.receiptNo}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="receipt-item-label">Contribution Date</div>
-                    <div className="receipt-item-value">
-                      {selectedReceipt.date}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="receipt-item-label">Donor Name</div>
-                    <div className="receipt-item-value">
-                      {selectedReceipt.donorName}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="receipt-item-label">Payment Mode</div>
-                    <div className="receipt-item-value">
-                      {selectedReceipt.method}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="receipt-item-label">Donor PAN (Masked)</div>
-                    <div className="receipt-item-value" style={{ fontFamily: 'var(--font-mono)' }}>
-                      {selectedReceipt.panMasked}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="receipt-item-label">80G Registration Number</div>
-                    <div className="receipt-item-value" style={{ color: 'var(--color-accent-dark)' }}>
-                      {selectedReceipt.taxRegistration80G}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Strict Legal / Honesty Disclaimer per WP3 requirement 6 */}
-                <div className="receipt-disclaimer">
-                  <strong>Notice:</strong> Sample receipt: not valid for tax claims until TBI's 80G details are added.
-                  Formal certificates for income tax deduction under Section 80G of the Income Tax Act, 1961 will be generated upon official registry completion.
+                <div className="receipt-amount-words">
+                  {selectedReceipt.amountWords}
                 </div>
               </div>
-            </div>
 
-            <div className="modal-footer no-print">
-              <button className="btn-secondary" onClick={() => setSelectedReceipt(null)}>
-                Close
-              </button>
-              <button className="btn-primary" onClick={handlePrint}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="6 9 6 2 18 2 18 9" />
-                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                  <rect x="6" y="14" width="12" height="8" />
-                </svg>
-                <span>Print / Save as PDF</span>
-              </button>
+              <div className="receipt-grid">
+                <div>
+                  <div className="receipt-item-label">Receipt Number</div>
+                  <div className="receipt-item-value" style={{ fontFamily: 'var(--font-mono)' }}>
+                    {selectedReceipt.receiptNo}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="receipt-item-label">Contribution Date</div>
+                  <div className="receipt-item-value">
+                    {selectedReceipt.date}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="receipt-item-label">Donor Name</div>
+                  <div className="receipt-item-value">
+                    {selectedReceipt.donorName}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="receipt-item-label">Payment Mode</div>
+                  <div className="receipt-item-value">
+                    {selectedReceipt.method}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="receipt-item-label">Donor PAN (Masked)</div>
+                  <div className="receipt-item-value" style={{ fontFamily: 'var(--font-mono)' }}>
+                    {selectedReceipt.panMasked}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="receipt-item-label">80G Registration Number</div>
+                  <div className="receipt-item-value" style={{ color: 'var(--color-accent-dark)' }}>
+                    {selectedReceipt.taxRegistration80G}
+                  </div>
+                </div>
+              </div>
+
+              {/* Strict Legal / Honesty Disclaimer per WP3 requirement 6 */}
+              <div className="receipt-disclaimer">
+                <strong>Notice:</strong> Sample receipt: not valid for tax claims until TBI's 80G details are added.
+                Formal certificates for income tax deduction under Section 80G of the Income Tax Act, 1961 will be generated upon official registry completion.
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

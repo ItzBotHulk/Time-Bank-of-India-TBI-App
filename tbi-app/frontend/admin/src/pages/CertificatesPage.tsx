@@ -4,6 +4,8 @@ import type {
   CertificateVerificationResult,
 } from '../types';
 import { adminApi } from '../services/api';
+import { Drawer } from '../components/Drawer';
+import { Modal } from '../components/Modal';
 
 export interface CertificatesPageProps {
   isAdminTrustView?: boolean;
@@ -299,7 +301,7 @@ export const CertificatesPage: React.FC<CertificatesPageProps> = ({
       'Certificate Number',
       'Volunteer Name',
       'Unit',
-      'Hours Transacted',
+      'Hours Served',
       'Visits Completed',
       'Issue Date',
       'Issued By',
@@ -309,7 +311,7 @@ export const CertificatesPage: React.FC<CertificatesPageProps> = ({
     const rows = issuedCerts.map((c) => [
       `"${c.certificateNumber || 'TBI-CERT-PENDING'}"`,
       `"${c.volunteerName || 'Volunteer'}"`,
-      `"${c.unitId === 'unit-jaipur-1' ? 'Jaipur Central Unit' : 'Delhi South Unit'}"`,
+      `"${c.unitId === 'unit-jaipur-1' ? 'Jaipur Unit' : 'Delhi Unit'}"`,
       `"${formatHours(c.issuedMinutesSnapshot || c.hoursAtRequest)}"`,
       c.visitsAtRequest,
       `"${c.decidedAt ? new Date(c.decidedAt).toLocaleDateString('en-IN') : '21 Oct 2026'}"`,
@@ -372,7 +374,7 @@ export const CertificatesPage: React.FC<CertificatesPageProps> = ({
           </div>
           <table class="details-table">
             <tr><td class="label">Certificate Number:</td><td><strong>${cert.certificateNumber || 'TBI-CERT-2026-0001'}</strong></td></tr>
-            <tr><td class="label">Operational Unit:</td><td>${cert.unitId === 'unit-jaipur-1' ? 'Jaipur Central Operations Unit' : 'Delhi Operations Unit'}</td></tr>
+            <tr><td class="label">Operational Unit:</td><td>${cert.unitId === 'unit-jaipur-1' ? 'Jaipur Unit' : 'Delhi Unit'}</td></tr>
             <tr><td class="label">Service Period:</td><td>${period}</td></tr>
             <tr><td class="label">Date of Issuance:</td><td>${issueDate}</td></tr>
           </table>
@@ -401,7 +403,7 @@ export const CertificatesPage: React.FC<CertificatesPageProps> = ({
           <p className="page-description">
             {isAdminTrustView
               ? 'National Trust: Verification & issuance of volunteer certificates across all operational units'
-              : 'Jaipur Operations Unit: Review volunteer service claims, verify ledger hours, and issue accredited certificates'}
+              : 'Jaipur Unit: Review volunteer service claims, verify ledger hours, and issue accredited certificates'}
           </p>
         </div>
       </div>
@@ -707,7 +709,7 @@ export const CertificatesPage: React.FC<CertificatesPageProps> = ({
                   <tr>
                     <th>Volunteer</th>
                     <th>Unit</th>
-                    <th>Hours Transacted</th>
+                    <th>Hours Served</th>
                     <th>Visits</th>
                     <th>Verification</th>
                     <th>Requested Date</th>
@@ -719,7 +721,7 @@ export const CertificatesPage: React.FC<CertificatesPageProps> = ({
                   <tr>
                     <th>Certificate Number</th>
                     <th>Volunteer</th>
-                    <th>Hours Transacted</th>
+                    <th>Hours Served</th>
                     <th>Issue Date</th>
                     <th>Issued By</th>
                     <th style={{ textAlign: 'right' }}>Actions</th>
@@ -942,362 +944,30 @@ export const CertificatesPage: React.FC<CertificatesPageProps> = ({
       </div>
 
       {/* Slide-over Detail Drawer */}
-      {selectedCert && (
-        <>
-          <div className="drawer-backdrop" onClick={() => setSelectedCert(null)} />
-          <div className="profile-drawer" style={{ width: '560px' }}>
-            {/* Drawer Header */}
-            <div className="drawer-header">
-              <div className="drawer-header-left">
-                <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
-                  {selectedCert.volunteerName || 'Volunteer Claim'}
-                </h2>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                  <span
-                    className={`badge-status ${
-                      selectedCert.status === 'approved'
-                        ? 'active'
-                        : selectedCert.status === 'requested'
-                        ? 'pending'
-                        : selectedCert.status === 'rejected'
-                        ? 'rejected'
-                        : 'neutral'
-                    }`}>
-                    {selectedCert.status.toUpperCase()}
-                  </span>
-                  <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                    Unit: {selectedCert.unitId === 'unit-jaipur-1' ? 'Jaipur Central Unit' : 'Delhi Unit'}
-                  </span>
-                </div>
-              </div>
-              <button
-                className="drawer-close-btn"
-                onClick={() => setSelectedCert(null)}
-                aria-label="Close drawer">
-                ✕
-              </button>
-            </div>
-
-            {/* Drawer Content */}
-            <div className="drawer-content">
-              {/* Summary Section */}
-              <div style={{ marginBottom: '20px' }}>
-                <div className="drawer-section-title">Claim Summary</div>
-                <div
-                  style={{
-                    backgroundColor: '#F9FAFB',
-                    border: '1px solid #E5E7EB',
-                    borderRadius: 'var(--radius-panel)',
-                    padding: '12px 16px',
-                  }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                    <div>
-                      <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
-                        Hours Transacted
-                      </div>
-                      <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-primary)' }}>
-                        {formatHours(selectedCert.issuedMinutesSnapshot || selectedCert.hoursAtRequest)}
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
-                        Visits Completed
-                      </div>
-                      <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-text-primary)' }}>
-                        {selectedCert.visitsAtRequest} visits
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
-                        Service Period
-                      </div>
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
-                        {new Date(selectedCert.periodFrom).toLocaleDateString('en-IN', {
-                          month: 'short',
-                          year: 'numeric',
-                        })}{' '}
-                        –{' '}
-                        {new Date(selectedCert.periodTo).toLocaleDateString('en-IN', {
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
-                        Certificate Number
-                      </div>
-                      <div style={{ fontSize: '12px', fontWeight: 700, fontFamily: 'monospace' }}>
-                        {selectedCert.certificateNumber || '[Assigned upon approval]'}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Privacy Guard: Recent visit dates without senior names */}
-                  <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid #E5E7EB' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginBottom: '4px' }}>
-                      Recent Completed Visits (Privacy by design: dates & credits only)
-                    </div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                      <span className="badge-status neutral">12 Oct 2026 (+2h 00m)</span>
-                      <span className="badge-status neutral">08 Oct 2026 (+3h 00m)</span>
-                      <span className="badge-status neutral">02 Oct 2026 (+1h 15m)</span>
-                      <span className="badge-status neutral">28 Sep 2026 (+1h 30m)</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* The Checklist Section */}
-              <div style={{ marginBottom: '20px' }}>
-                <div className="drawer-section-title">Automated Verification Checklist</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {/* Item 1 */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: selectedCert.adminChecklist.hoursMatchLedger ? '#F0FDF4' : '#FEF2F2',
-                      border: `1px solid ${
-                        selectedCert.adminChecklist.hoursMatchLedger ? '#BBF7D0' : '#FECACA'
-                      }`,
-                    }}>
-                    <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                      1. Hours match immutable ledger balance (≥ 10 hrs)
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        color: selectedCert.adminChecklist.hoursMatchLedger ? '#15803D' : '#DC2626',
-                      }}>
-                      {selectedCert.adminChecklist.hoursMatchLedger ? 'PASS' : 'FAIL'}
-                    </span>
-                  </div>
-
-                  {/* Item 2 */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: selectedCert.adminChecklist.identityVerified ? '#F0FDF4' : '#FEF2F2',
-                      border: `1px solid ${
-                        selectedCert.adminChecklist.identityVerified ? '#BBF7D0' : '#FECACA'
-                      }`,
-                    }}>
-                    <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                      2. Volunteer identity document verified
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        color: selectedCert.adminChecklist.identityVerified ? '#15803D' : '#DC2626',
-                      }}>
-                      {selectedCert.adminChecklist.identityVerified ? 'PASS' : 'FAIL'}
-                    </span>
-                  </div>
-
-                  {/* Item 3 */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: selectedCert.adminChecklist.noOpenConcern ? '#F0FDF4' : '#FEF2F2',
-                      border: `1px solid ${
-                        selectedCert.adminChecklist.noOpenConcern ? '#BBF7D0' : '#FECACA'
-                      }`,
-                    }}>
-                    <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                      3. No open safety or harassment concerns
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        color: selectedCert.adminChecklist.noOpenConcern ? '#15803D' : '#DC2626',
-                      }}>
-                      {selectedCert.adminChecklist.noOpenConcern ? 'PASS' : 'FAIL'}
-                    </span>
-                  </div>
-
-                  {/* Item 4 */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: selectedCert.adminChecklist.notSuspended ? '#F0FDF4' : '#FEF2F2',
-                      border: `1px solid ${
-                        selectedCert.adminChecklist.notSuspended ? '#BBF7D0' : '#FECACA'
-                      }`,
-                    }}>
-                    <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                      4. Volunteer account active & not suspended
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        color: selectedCert.adminChecklist.notSuspended ? '#15803D' : '#DC2626',
-                      }}>
-                      {selectedCert.adminChecklist.notSuspended ? 'PASS' : 'FAIL'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Override Note Input (Required if any check failed, optional otherwise) */}
-                {selectedCert.status === 'requested' && (
-                  <div style={{ marginTop: '12px' }}>
-                    <label
-                      style={{
-                        display: 'block',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        color: 'var(--color-text-secondary)',
-                        marginBottom: '4px',
-                      }}>
-                      Admin Override Note{' '}
-                      {(!selectedCert.adminChecklist.hoursMatchLedger ||
-                        !selectedCert.adminChecklist.identityVerified ||
-                        !selectedCert.adminChecklist.noOpenConcern ||
-                        !selectedCert.adminChecklist.notSuspended) && (
-                        <span style={{ color: 'var(--color-danger)' }}>(Required to override failed checks)</span>
-                      )}
-                    </label>
-                    <textarea
-                      value={overrideNote}
-                      onChange={(e) => {
-                        setOverrideNote(e.target.value);
-                        setOverrideError(null);
-                      }}
-                      placeholder="Add justification if approving with flagged items..."
-                      rows={2}
-                      style={{
-                        width: '100%',
-                        padding: '8px',
-                        borderRadius: 'var(--radius-sm)',
-                        border: `1px solid ${overrideError ? 'var(--color-danger)' : 'var(--color-border)'}`,
-                        fontSize: '12px',
-                        fontFamily: 'inherit',
-                      }}
-                    />
-                    {overrideError && (
-                      <div style={{ fontSize: '11px', color: 'var(--color-danger)', marginTop: '2px' }}>
-                        {overrideError}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Certificate Template Preview */}
-              <div style={{ marginBottom: '20px' }}>
-                <div className="drawer-section-title">Certificate Layout Preview</div>
-                <div
-                  style={{
-                    border: '2px double #0D5C3A',
-                    backgroundColor: '#FFFFFF',
-                    padding: '16px',
-                    borderRadius: 'var(--radius-panel)',
-                    textAlign: 'center',
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                  }}>
-                  <div
-                    style={{
-                      backgroundColor: '#FEF3C7',
-                      color: '#92400E',
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      padding: '2px 8px',
-                      display: 'inline-block',
-                      borderRadius: '4px',
-                      marginBottom: '10px',
-                      border: '1px dashed #F59E0B',
-                    }}>
-                    Sample certificate: not official until approved by TBI
-                  </div>
-
-                  <h4 style={{ color: '#0D5C3A', margin: '0 0 2px 0', fontSize: '14px', letterSpacing: '0.5px' }}>
-                    TIME BANK OF INDIA
-                  </h4>
-                  <div style={{ fontSize: '11px', color: '#6B7280', fontStyle: 'italic', marginBottom: '8px' }}>
-                    Certificate of Community Service
-                  </div>
-
-                  <div style={{ fontSize: '14px', fontWeight: 700, color: '#111827', margin: '6px 0' }}>
-                    {selectedCert.volunteerName || 'Volunteer'}
-                  </div>
-
-                  <div style={{ fontSize: '11px', color: '#4B5563', lineHeight: 1.5, margin: '6px 0' }}>
-                    Recognized for <strong>{Math.round((selectedCert.issuedMinutesSnapshot || selectedCert.hoursAtRequest) / 60)} verified hours</strong> of voluntary assistance to senior citizens.
-                  </div>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginTop: '12px',
-                      paddingTop: '8px',
-                      borderTop: '1px solid #E5E7EB',
-                      fontSize: '10px',
-                      color: '#6B7280',
-                    }}>
-                    <span>No: {selectedCert.certificateNumber || '[Assigned upon approval]'}</span>
-                    <span>[Authorised signatory: to be added by TBI]</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Activity Log */}
-              <div style={{ marginBottom: '20px' }}>
-                <div className="drawer-section-title">Audit & Activity Log</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {selectedCert.history && selectedCert.history.length > 0 ? (
-                    selectedCert.history.map((h) => (
-                      <div
-                        key={h.id}
-                        style={{
-                          fontSize: '12px',
-                          padding: '6px 10px',
-                          backgroundColor: '#F9FAFB',
-                          borderRadius: 'var(--radius-sm)',
-                          border: '1px solid #E5E7EB',
-                        }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <strong style={{ textTransform: 'capitalize' }}>{h.action}</strong>
-                          <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                            {new Date(h.timestamp).toLocaleString('en-IN')}
-                          </span>
-                        </div>
-                        <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-                          By: {h.performedBy} {h.reason ? `· Reason: "${h.reason}"` : ''} {h.note ? `· Note: "${h.note}"` : ''}
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                      No activity logged yet.
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Drawer Actions Panel */}
-            <div className="drawer-actions-panel">
+      <Drawer
+        isOpen={!!selectedCert}
+        onClose={() => setSelectedCert(null)}
+        title={selectedCert?.volunteerName || 'Volunteer Claim'}
+        badge={
+          selectedCert && (
+            <span
+              className={`badge-status ${
+                selectedCert.status === 'approved'
+                  ? 'active'
+                  : selectedCert.status === 'requested'
+                  ? 'pending'
+                  : selectedCert.status === 'rejected'
+                  ? 'rejected'
+                  : 'neutral'
+              }`}>
+              {selectedCert.status.toUpperCase()}
+            </span>
+          )
+        }
+        unitName={selectedCert ? (selectedCert.unitId === 'unit-jaipur-1' ? 'Jaipur Unit' : 'Delhi Unit') : undefined}
+        footer={
+          selectedCert && (
+            <>
               {selectedCert.status === 'requested' && (
                 <div style={{ display: 'flex', gap: '8px', width: '100%' }}>
                   <button
@@ -1342,233 +1012,539 @@ export const CertificatesPage: React.FC<CertificatesPageProps> = ({
                   </button>
                 </div>
               )}
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* Confirmation Modal: Approve */}
-      {showApproveModal && selectedCert && (
-        <div className="modal-overlay" onClick={() => setShowApproveModal(false)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '440px' }}>
-            <div className="modal-header">
-              <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Confirm Certificate Issuance</h3>
-              <button
-                className="drawer-close-btn"
-                onClick={() => setShowApproveModal(false)}>
-                ✕
-              </button>
-            </div>
-            <div className="modal-body">
-              <p style={{ fontSize: '13px', lineHeight: 1.5, margin: 0 }}>
-                Are you sure you want to approve the certificate of service for{' '}
-                <strong>{selectedCert.volunteerName}</strong>?
-              </p>
+            </>
+          )
+        }>
+        {selectedCert && (
+          <>
+            {/* Summary Section */}
+            <div style={{ marginBottom: '20px' }}>
+              <div className="drawer-section-title">Claim Summary</div>
               <div
                 style={{
-                  marginTop: '12px',
-                  padding: '10px 12px',
-                  backgroundColor: '#F0FDF4',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid #BBF7D0',
-                  fontSize: '12px',
+                  backgroundColor: '#F9FAFB',
+                  border: '1px solid #E5E7EB',
+                  borderRadius: 'var(--radius-panel)',
+                  padding: '12px 16px',
                 }}>
-                An accredited sequential certificate number (e.g. <code>TBI-CERT-2026-0002</code>) will be issued,
-                locking <strong>{formatHours(selectedCert.hoursAtRequest)}</strong> into the registry.
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
+                      Hours Served
+                    </div>
+                    <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-primary)' }}>
+                      {formatHours(selectedCert.issuedMinutesSnapshot || selectedCert.hoursAtRequest)}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
+                      Visits Completed
+                    </div>
+                    <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                      {selectedCert.visitsAtRequest} visits
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
+                      Service Period
+                    </div>
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
+                      {new Date(selectedCert.periodFrom).toLocaleDateString('en-IN', {
+                        month: 'short',
+                        year: 'numeric',
+                      })}{' '}
+                      –{' '}
+                      {new Date(selectedCert.periodTo).toLocaleDateString('en-IN', {
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
+                      Certificate Number
+                    </div>
+                    <div style={{ fontSize: '12px', fontWeight: 700, fontFamily: 'monospace' }}>
+                      {selectedCert.certificateNumber || '[Assigned upon approval]'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Privacy Guard: Recent visit dates without senior names */}
+                <div style={{ marginTop: '14px', paddingTop: '10px', borderTop: '1px solid #E5E7EB' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginBottom: '4px' }}>
+                    Recent Completed Visits (Privacy by design: dates & credits only)
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    <span className="badge-status neutral">12 Oct 2026 (+2h 00m)</span>
+                    <span className="badge-status neutral">08 Oct 2026 (+3h 00m)</span>
+                    <span className="badge-status neutral">02 Oct 2026 (+1h 15m)</span>
+                    <span className="badge-status neutral">28 Sep 2026 (+1h 30m)</span>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="modal-footer">
-              <button
-                className="btn-secondary btn-sm"
-                onClick={() => setShowApproveModal(false)}
-                disabled={isSubmitting}>
-                Cancel
-              </button>
-              <button
-                className="btn-primary btn-sm"
-                onClick={handleApproveSubmit}
-                disabled={isSubmitting}>
-                {isSubmitting ? 'Issuing...' : 'Confirm Approval'}
-              </button>
+
+            {/* The Checklist Section */}
+            <div style={{ marginBottom: '20px' }}>
+              <div className="drawer-section-title">Automated Verification Checklist</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {/* Item 1 */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '8px 12px',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: selectedCert.adminChecklist.hoursMatchLedger ? '#F0FDF4' : '#FEF2F2',
+                    border: `1px solid ${
+                      selectedCert.adminChecklist.hoursMatchLedger ? '#BBF7D0' : '#FECACA'
+                    }`,
+                  }}>
+                  <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                    1. Hours match immutable ledger balance (≥ 10 hrs)
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      color: selectedCert.adminChecklist.hoursMatchLedger ? '#15803D' : '#DC2626',
+                    }}>
+                    {selectedCert.adminChecklist.hoursMatchLedger ? 'PASS' : 'FAIL'}
+                  </span>
+                </div>
+
+                {/* Item 2 */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '8px 12px',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: selectedCert.adminChecklist.identityVerified ? '#F0FDF4' : '#FEF2F2',
+                    border: `1px solid ${
+                      selectedCert.adminChecklist.identityVerified ? '#BBF7D0' : '#FECACA'
+                    }`,
+                  }}>
+                  <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                    2. Volunteer identity document verified
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      color: selectedCert.adminChecklist.identityVerified ? '#15803D' : '#DC2626',
+                    }}>
+                    {selectedCert.adminChecklist.identityVerified ? 'PASS' : 'FAIL'}
+                  </span>
+                </div>
+
+                {/* Item 3 */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '8px 12px',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: selectedCert.adminChecklist.noOpenConcern ? '#F0FDF4' : '#FEF2F2',
+                    border: `1px solid ${
+                      selectedCert.adminChecklist.noOpenConcern ? '#BBF7D0' : '#FECACA'
+                    }`,
+                  }}>
+                  <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                    3. No open safety or harassment concerns
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      color: selectedCert.adminChecklist.noOpenConcern ? '#15803D' : '#DC2626',
+                    }}>
+                    {selectedCert.adminChecklist.noOpenConcern ? 'PASS' : 'FAIL'}
+                  </span>
+                </div>
+
+                {/* Item 4 */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '8px 12px',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: selectedCert.adminChecklist.notSuspended ? '#F0FDF4' : '#FEF2F2',
+                    border: `1px solid ${
+                      selectedCert.adminChecklist.notSuspended ? '#BBF7D0' : '#FECACA'
+                    }`,
+                  }}>
+                  <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                    4. Volunteer account active & not suspended
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      color: selectedCert.adminChecklist.notSuspended ? '#15803D' : '#DC2626',
+                    }}>
+                    {selectedCert.adminChecklist.notSuspended ? 'PASS' : 'FAIL'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Override Note Input (Required if any check failed, optional otherwise) */}
+              {selectedCert.status === 'requested' && (
+                <div style={{ marginTop: '12px' }}>
+                  <label
+                    style={{
+                      display: 'block',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      color: 'var(--color-text-secondary)',
+                      marginBottom: '4px',
+                    }}>
+                    Admin Override Note{' '}
+                    {(!selectedCert.adminChecklist.hoursMatchLedger ||
+                      !selectedCert.adminChecklist.identityVerified ||
+                      !selectedCert.adminChecklist.noOpenConcern ||
+                      !selectedCert.adminChecklist.notSuspended) && (
+                      <span style={{ color: 'var(--color-danger)' }}>(Required to override failed checks)</span>
+                    )}
+                  </label>
+                  <textarea
+                    value={overrideNote}
+                    onChange={(e) => {
+                      setOverrideNote(e.target.value);
+                      setOverrideError(null);
+                    }}
+                    placeholder="Add justification if approving with flagged items..."
+                    rows={2}
+                    style={{
+                      width: '100%',
+                      padding: '8px',
+                      borderRadius: 'var(--radius-sm)',
+                      border: `1px solid ${overrideError ? 'var(--color-danger)' : 'var(--color-border)'}`,
+                      fontSize: '12px',
+                      fontFamily: 'inherit',
+                    }}
+                  />
+                  {overrideError && (
+                    <div style={{ fontSize: '11px', color: 'var(--color-danger)', marginTop: '2px' }}>
+                      {overrideError}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-          </div>
-        </div>
-      )}
+
+            {/* Certificate Template Preview */}
+            <div style={{ marginBottom: '20px' }}>
+              <div className="drawer-section-title">Certificate Layout Preview</div>
+              <div
+                style={{
+                  border: '2px double #0D5C3A',
+                  backgroundColor: '#FFFFFF',
+                  padding: '16px',
+                  borderRadius: 'var(--radius-panel)',
+                  textAlign: 'center',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                }}>
+                <div
+                  style={{
+                    backgroundColor: '#FEF3C7',
+                    color: '#92400E',
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    padding: '2px 8px',
+                    display: 'inline-block',
+                    borderRadius: '4px',
+                    marginBottom: '10px',
+                    border: '1px dashed #F59E0B',
+                  }}>
+                  Sample certificate: not official until approved by TBI
+                </div>
+
+                <h4 style={{ color: '#0D5C3A', margin: '0 0 2px 0', fontSize: '14px', letterSpacing: '0.5px' }}>
+                  TIME BANK OF INDIA
+                </h4>
+                <div style={{ fontSize: '11px', color: '#6B7280', fontStyle: 'italic', marginBottom: '8px' }}>
+                  Certificate of Community Service
+                </div>
+
+                <div style={{ fontSize: '14px', fontWeight: 700, color: '#111827', margin: '6px 0' }}>
+                  {selectedCert.volunteerName || 'Volunteer'}
+                </div>
+
+                <div style={{ fontSize: '11px', color: '#4B5563', lineHeight: 1.5, margin: '6px 0' }}>
+                  Recognized for <strong>{Math.round((selectedCert.issuedMinutesSnapshot || selectedCert.hoursAtRequest) / 60)} verified hours</strong> of voluntary assistance to senior citizens.
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginTop: '12px',
+                    paddingTop: '8px',
+                    borderTop: '1px solid #E5E7EB',
+                    fontSize: '10px',
+                    color: '#6B7280',
+                  }}>
+                  <span>No: {selectedCert.certificateNumber || '[Assigned upon approval]'}</span>
+                  <span>[Authorised signatory: to be added by TBI]</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Activity Log */}
+            <div style={{ marginBottom: '20px' }}>
+              <div className="drawer-section-title">Audit & Activity Log</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {selectedCert.history && selectedCert.history.length > 0 ? (
+                  selectedCert.history.map((h) => (
+                    <div
+                      key={h.id}
+                      style={{
+                        fontSize: '12px',
+                        padding: '6px 10px',
+                        backgroundColor: '#F9FAFB',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid #E5E7EB',
+                      }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <strong style={{ textTransform: 'capitalize' }}>{h.action}</strong>
+                        <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                          {new Date(h.timestamp).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
+                        By: {h.performedBy} {h.reason ? `· Reason: "${h.reason}"` : ''} {h.note ? `· Note: "${h.note}"` : ''}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+                    No activity logged yet.
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </Drawer>
+
+      {/* Confirmation Modal: Approve */}
+      <Modal
+        isOpen={showApproveModal && !!selectedCert}
+        onClose={() => setShowApproveModal(false)}
+        title="Confirm Certificate Issuance"
+        maxWidth="440px"
+        footer={
+          <>
+            <button
+              className="btn-secondary btn-sm"
+              onClick={() => setShowApproveModal(false)}
+              disabled={isSubmitting}>
+              Cancel
+            </button>
+            <button
+              className="btn-primary btn-sm"
+              onClick={handleApproveSubmit}
+              disabled={isSubmitting}>
+              {isSubmitting ? 'Issuing...' : 'Confirm Approval'}
+            </button>
+          </>
+        }>
+        {selectedCert && (
+          <>
+            <p style={{ fontSize: '13px', lineHeight: 1.5, margin: 0 }}>
+              Are you sure you want to approve the certificate of service for{' '}
+              <strong>{selectedCert.volunteerName}</strong>?
+            </p>
+            <div
+              style={{
+                marginTop: '12px',
+                padding: '10px 12px',
+                backgroundColor: '#F0FDF4',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid #BBF7D0',
+                fontSize: '12px',
+              }}>
+              An accredited sequential certificate number (e.g. <code>TBI-CERT-2026-0002</code>) will be issued,
+              locking <strong>{formatHours(selectedCert.hoursAtRequest)}</strong> into the registry.
+            </div>
+          </>
+        )}
+      </Modal>
 
       {/* Confirmation Modal: Reject */}
-      {showRejectModal && selectedCert && (
-        <div className="modal-overlay" onClick={() => setShowRejectModal(false)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '480px' }}>
-            <div className="modal-header">
-              <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: 'var(--color-danger)' }}>
-                Reject Certificate Claim
-              </h3>
-              <button
-                className="drawer-close-btn"
-                onClick={() => setShowRejectModal(false)}>
-                ✕
-              </button>
-            </div>
-            <div className="modal-body">
-              <p style={{ fontSize: '13px', lineHeight: 1.5, margin: 0 }}>
-                Reject certificate claim for <strong>{selectedCert.volunteerName}</strong>. The volunteer will receive
-                a notification with this reason and can re-apply once requirements are met.
-              </p>
+      <Modal
+        isOpen={showRejectModal && !!selectedCert}
+        onClose={() => setShowRejectModal(false)}
+        title={<span style={{ color: 'var(--color-danger)' }}>Reject Certificate Claim</span>}
+        maxWidth="480px"
+        footer={
+          <>
+            <button
+              className="btn-secondary btn-sm"
+              onClick={() => setShowRejectModal(false)}
+              disabled={isSubmitting}>
+              Cancel
+            </button>
+            <button
+              className="btn-primary btn-sm"
+              style={{ backgroundColor: 'var(--color-danger)', borderColor: 'var(--color-danger)' }}
+              onClick={handleRejectSubmit}
+              disabled={isSubmitting}>
+              {isSubmitting ? 'Rejecting...' : 'Confirm Rejection'}
+            </button>
+          </>
+        }>
+        {selectedCert && (
+          <>
+            <p style={{ fontSize: '13px', lineHeight: 1.5, margin: 0 }}>
+              Reject certificate claim for <strong>{selectedCert.volunteerName}</strong>. The volunteer will receive
+              a notification with this reason and can re-apply once requirements are met.
+            </p>
 
-              <div style={{ marginTop: '12px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
-                  Standard Reason:
-                </label>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                  {[
-                    'Insufficient verified hours',
-                    'Please complete 10 hours first',
-                    'Identity verification pending',
-                    'Open safety concern',
-                    'Other',
-                  ].map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      className={`btn-secondary btn-sm ${rejectReasonChip === chip ? 'btn-primary' : ''}`}
-                      onClick={() => setRejectReasonChip(chip)}>
-                      {chip}
-                    </button>
-                  ))}
+            <div style={{ marginTop: '12px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
+                Standard Reason:
+              </label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {[
+                  'Insufficient verified hours',
+                  'Please complete 10 hours first',
+                  'Identity verification pending',
+                  'Open safety concern',
+                  'Other',
+                ].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    className={`btn-secondary btn-sm ${rejectReasonChip === chip ? 'btn-primary' : ''}`}
+                    onClick={() => setRejectReasonChip(chip)}>
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ marginTop: '12px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
+                Custom note to volunteer (optional):
+              </label>
+              <textarea
+                value={rejectCustomReason}
+                onChange={(e) => {
+                  setRejectCustomReason(e.target.value);
+                  setRejectError(null);
+                }}
+                placeholder="Additional explanation sent to the volunteer..."
+                rows={2}
+                style={{
+                  width: '100%',
+                  padding: '8px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--color-border)',
+                  fontSize: '12px',
+                  fontFamily: 'inherit',
+                }}
+              />
+              {rejectError && (
+                <div style={{ fontSize: '11px', color: 'var(--color-danger)', marginTop: '2px' }}>
+                  {rejectError}
                 </div>
-              </div>
-
-              <div style={{ marginTop: '12px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                  Custom note to volunteer (optional):
-                </label>
-                <textarea
-                  value={rejectCustomReason}
-                  onChange={(e) => {
-                    setRejectCustomReason(e.target.value);
-                    setRejectError(null);
-                  }}
-                  placeholder="Additional explanation sent to the volunteer..."
-                  rows={2}
-                  style={{
-                    width: '100%',
-                    padding: '8px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--color-border)',
-                    fontSize: '12px',
-                    fontFamily: 'inherit',
-                  }}
-                />
-                {rejectError && (
-                  <div style={{ fontSize: '11px', color: 'var(--color-danger)', marginTop: '2px' }}>
-                    {rejectError}
-                  </div>
-                )}
-              </div>
+              )}
             </div>
-            <div className="modal-footer">
-              <button
-                className="btn-secondary btn-sm"
-                onClick={() => setShowRejectModal(false)}
-                disabled={isSubmitting}>
-                Cancel
-              </button>
-              <button
-                className="btn-primary btn-sm"
-                style={{ backgroundColor: 'var(--color-danger)', borderColor: 'var(--color-danger)' }}
-                onClick={handleRejectSubmit}
-                disabled={isSubmitting}>
-                {isSubmitting ? 'Rejecting...' : 'Confirm Rejection'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
 
       {/* Confirmation Modal: Revoke */}
-      {showRevokeModal && selectedCert && (
-        <div className="modal-overlay" onClick={() => setShowRevokeModal(false)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '480px' }}>
-            <div className="modal-header">
-              <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: 'var(--color-danger)' }}>
-                Revoke Certificate {selectedCert.certificateNumber}
-              </h3>
-              <button
-                className="drawer-close-btn"
-                onClick={() => setShowRevokeModal(false)}>
-                ✕
-              </button>
-            </div>
-            <div className="modal-body">
-              <p style={{ fontSize: '13px', lineHeight: 1.5, margin: 0 }}>
-                Revoking certificate <strong>{selectedCert.certificateNumber}</strong> issued to{' '}
-                <strong>{selectedCert.volunteerName}</strong> will immediately flag it as{' '}
-                <strong style={{ color: 'var(--color-danger)' }}>REVOKED</strong> in the public registry.
-              </p>
+      <Modal
+        isOpen={showRevokeModal && !!selectedCert}
+        onClose={() => setShowRevokeModal(false)}
+        title={
+          <span style={{ color: 'var(--color-danger)' }}>
+            Revoke Certificate {selectedCert?.certificateNumber}
+          </span>
+        }
+        maxWidth="480px"
+        footer={
+          <>
+            <button
+              className="btn-secondary btn-sm"
+              onClick={() => setShowRevokeModal(false)}
+              disabled={isSubmitting}>
+              Cancel
+            </button>
+            <button
+              className="btn-primary btn-sm"
+              style={{ backgroundColor: 'var(--color-danger)', borderColor: 'var(--color-danger)' }}
+              onClick={handleRevokeSubmit}
+              disabled={isSubmitting}>
+              {isSubmitting ? 'Revoking...' : 'Confirm Revocation'}
+            </button>
+          </>
+        }>
+        {selectedCert && (
+          <>
+            <p style={{ fontSize: '13px', lineHeight: 1.5, margin: 0 }}>
+              Revoking certificate <strong>{selectedCert.certificateNumber}</strong> issued to{' '}
+              <strong>{selectedCert.volunteerName}</strong> will immediately flag it as{' '}
+              <strong style={{ color: 'var(--color-danger)' }}>REVOKED</strong> in the public registry.
+            </p>
 
-              <div style={{ marginTop: '12px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
-                  Grounds for Revocation:
-                </label>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                  {['Policy violation', 'Disputed ledger hours', 'Issued in error', 'Other'].map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      className={`btn-secondary btn-sm ${revokeReasonChip === chip ? 'btn-primary' : ''}`}
-                      onClick={() => setRevokeReasonChip(chip)}>
-                      {chip}
-                    </button>
-                  ))}
+            <div style={{ marginTop: '12px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
+                Grounds for Revocation:
+              </label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {['Policy violation', 'Disputed ledger hours', 'Issued in error', 'Other'].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    className={`btn-secondary btn-sm ${revokeReasonChip === chip ? 'btn-primary' : ''}`}
+                    onClick={() => setRevokeReasonChip(chip)}>
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ marginTop: '12px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
+                Mandatory Revocation Reason:
+              </label>
+              <textarea
+                value={revokeCustomReason}
+                onChange={(e) => {
+                  setRevokeCustomReason(e.target.value);
+                  setRevokeError(null);
+                }}
+                placeholder="Explain why this certificate is being revoked..."
+                rows={2}
+                style={{
+                  width: '100%',
+                  padding: '8px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: `1px solid ${revokeError ? 'var(--color-danger)' : 'var(--color-border)'}`,
+                  fontSize: '12px',
+                  fontFamily: 'inherit',
+                }}
+              />
+              {revokeError && (
+                <div style={{ fontSize: '11px', color: 'var(--color-danger)', marginTop: '2px' }}>
+                  {revokeError}
                 </div>
-              </div>
-
-              <div style={{ marginTop: '12px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                  Mandatory Revocation Reason:
-                </label>
-                <textarea
-                  value={revokeCustomReason}
-                  onChange={(e) => {
-                    setRevokeCustomReason(e.target.value);
-                    setRevokeError(null);
-                  }}
-                  placeholder="Explain why this certificate is being revoked..."
-                  rows={2}
-                  style={{
-                    width: '100%',
-                    padding: '8px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: `1px solid ${revokeError ? 'var(--color-danger)' : 'var(--color-border)'}`,
-                    fontSize: '12px',
-                    fontFamily: 'inherit',
-                  }}
-                />
-                {revokeError && (
-                  <div style={{ fontSize: '11px', color: 'var(--color-danger)', marginTop: '2px' }}>
-                    {revokeError}
-                  </div>
-                )}
-              </div>
+              )}
             </div>
-            <div className="modal-footer">
-              <button
-                className="btn-secondary btn-sm"
-                onClick={() => setShowRevokeModal(false)}
-                disabled={isSubmitting}>
-                Cancel
-              </button>
-              <button
-                className="btn-primary btn-sm"
-                style={{ backgroundColor: 'var(--color-danger)', borderColor: 'var(--color-danger)' }}
-                onClick={handleRevokeSubmit}
-                disabled={isSubmitting}>
-                {isSubmitting ? 'Revoking...' : 'Confirm Revocation'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 };

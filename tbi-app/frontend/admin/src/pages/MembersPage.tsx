@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import type { User, UserRole, UserStatus, BackgroundCheckStatus, ActivityLogItem } from '../types';
 import { adminApi } from '../services/api';
+import { Drawer } from '../components/Drawer';
 
 export interface MembersPageProps {
   searchQuery?: string;
@@ -683,52 +684,119 @@ export const MembersPage: React.FC<MembersPageProps> = ({
       </div>
 
       {/* Slide-over Profile Drawer (Figma / WP3 Spec) */}
-      {selectedMember && (
-        <div className="drawer-backdrop" onClick={() => setSelectedMember(null)}>
-          <div className="profile-drawer" onClick={(e) => e.stopPropagation()}>
-            {/* Drawer Header */}
-            <div className="drawer-header">
-              <div className="drawer-header-left">
-                <div
-                  style={{
-                    width: '40px',
-                    height: '40px',
-                    borderRadius: '50%',
-                    backgroundColor: 'var(--color-primary-light)',
-                    color: 'var(--color-primary)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: '800',
-                    fontSize: '16px',
-                  }}>
-                  {selectedMember.name.charAt(0)}
-                </div>
-                <div>
-                  <h3 style={{ fontSize: '15px', fontWeight: '800' }}>
-                    {selectedMember.name}
-                  </h3>
-                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                    <span className={`badge-status ${selectedMember.status}`}>
-                      {selectedMember.status.toUpperCase()}
-                    </span>
-                    <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                      • {selectedMember.role.toUpperCase()}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <button
-                className="drawer-close-btn"
-                onClick={() => setSelectedMember(null)}
-                aria-label="Close drawer">
-                ✕
-              </button>
+      <Drawer
+        isOpen={!!selectedMember}
+        onClose={() => setSelectedMember(null)}
+        avatar={
+          selectedMember && (
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                backgroundColor: 'var(--color-primary-light)',
+                color: 'var(--color-primary)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: '800',
+                fontSize: '16px',
+                flexShrink: 0,
+              }}>
+              {selectedMember.name.charAt(0)}
             </div>
+          )
+        }
+        title={selectedMember?.name}
+        badge={
+          selectedMember && (
+            <span className={`badge-status ${selectedMember.status}`}>
+              {selectedMember.status.toUpperCase()}
+            </span>
+          )
+        }
+        subtitle={selectedMember ? `• ${selectedMember.role.toUpperCase()}` : undefined}
+        footer={
+          selectedMember && (
+            <>
+              <input
+                type="text"
+                placeholder="Admin reasoning / notes..."
+                value={actionNotes}
+                onChange={(e) => setActionNotes(e.target.value)}
+                style={{
+                  width: '100%',
+                  height: '32px',
+                  padding: '0 10px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--color-border)',
+                  fontSize: '12px',
+                  outline: 'none',
+                }}
+              />
+              <div className="action-buttons-wrap">
+                {selectedMember.status === 'pending' ? (
+                  <>
+                    <button
+                      className="btn-primary btn-sm"
+                      onClick={() => handlePerformAction('Approved Member', 'active')}>
+                      Approve
+                    </button>
+                    <button
+                      className="btn-secondary btn-sm"
+                      onClick={() => handlePerformAction('Rejected Member', 'suspended')}>
+                      Reject
+                    </button>
+                  </>
+                ) : selectedMember.status === 'active' ? (
+                  <button
+                    className="btn-secondary btn-sm"
+                    style={{ color: 'var(--color-danger)' }}
+                    onClick={() => handlePerformAction('Suspended Member', 'suspended')}>
+                    Suspend Member
+                  </button>
+                ) : (
+                  <button
+                    className="btn-primary btn-sm"
+                    onClick={() => handlePerformAction('Re-activated Member', 'active')}>
+                    Re-activate
+                  </button>
+                )}
 
-            {/* Drawer Scrollable Content */}
-            <div className="drawer-content">
-              {/* Member Basic Profile & Masked Contact */}
+                <button
+                  className="btn-secondary btn-sm"
+                  onClick={() => handlePerformAction('Requested More Information')}>
+                  Request Info
+                </button>
+                <button
+                  className="btn-secondary btn-sm"
+                  onClick={() =>
+                    handlePerformAction('Background Check Initiated', undefined, 'in_progress')
+                  }>
+                  Start BG Check
+                </button>
+                <button
+                  className="btn-secondary btn-sm"
+                  onClick={() =>
+                    handlePerformAction('Background Check Cleared', undefined, 'cleared')
+                  }>
+                  Mark Cleared
+                </button>
+                <button
+                  className="btn-secondary btn-sm"
+                  style={{ color: 'var(--color-danger)' }}
+                  onClick={() =>
+                    handlePerformAction('Background Check Flagged', undefined, 'flagged')
+                  }>
+                  Flag
+                </button>
+              </div>
+            </>
+          )
+        }>
+        {selectedMember && (
+          <>
+            {/* Member Basic Profile & Masked Contact */}
               <div>
                 <div className="drawer-section-title">Identity & Membership</div>
                 <div
@@ -748,7 +816,7 @@ export const MembersPage: React.FC<MembersPageProps> = ({
                   <div>
                     <span className="receipt-item-label">Operational Unit</span>
                     <div style={{ fontWeight: '600' }}>
-                      {selectedMember.unitId === 'unit-jaipur-1' ? 'Jaipur Operations Unit' : selectedMember.unitId}
+                      {selectedMember.unitId === 'unit-jaipur-1' ? 'Jaipur Unit' : selectedMember.unitId}
                     </div>
                   </div>
                   <div>
@@ -964,86 +1032,9 @@ export const MembersPage: React.FC<MembersPageProps> = ({
                   ))}
                 </div>
               </div>
-            </div>
-
-            {/* Actions Panel with Notes Field */}
-            <div className="drawer-actions-panel">
-              <input
-                type="text"
-                placeholder="Admin reasoning / notes..."
-                value={actionNotes}
-                onChange={(e) => setActionNotes(e.target.value)}
-                style={{
-                  width: '100%',
-                  height: '32px',
-                  padding: '0 10px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--color-border)',
-                  fontSize: '12px',
-                  outline: 'none',
-                }}
-              />
-              <div className="action-buttons-wrap">
-                {selectedMember.status === 'pending' ? (
-                  <>
-                    <button
-                      className="btn-primary btn-sm"
-                      onClick={() => handlePerformAction('Approved Member', 'active')}>
-                      Approve
-                    </button>
-                    <button
-                      className="btn-secondary btn-sm"
-                      onClick={() => handlePerformAction('Rejected Member', 'suspended')}>
-                      Reject
-                    </button>
-                  </>
-                ) : selectedMember.status === 'active' ? (
-                  <button
-                    className="btn-secondary btn-sm"
-                    style={{ color: 'var(--color-danger)' }}
-                    onClick={() => handlePerformAction('Suspended Member', 'suspended')}>
-                    Suspend Member
-                  </button>
-                ) : (
-                  <button
-                    className="btn-primary btn-sm"
-                    onClick={() => handlePerformAction('Re-activated Member', 'active')}>
-                    Re-activate
-                  </button>
-                )}
-
-                <button
-                  className="btn-secondary btn-sm"
-                  onClick={() => handlePerformAction('Requested More Information')}>
-                  Request Info
-                </button>
-                <button
-                  className="btn-secondary btn-sm"
-                  onClick={() =>
-                    handlePerformAction('Background Check Initiated', undefined, 'in_progress')
-                  }>
-                  Start BG Check
-                </button>
-                <button
-                  className="btn-secondary btn-sm"
-                  onClick={() =>
-                    handlePerformAction('Background Check Cleared', undefined, 'cleared')
-                  }>
-                  Mark Cleared
-                </button>
-                <button
-                  className="btn-secondary btn-sm"
-                  style={{ color: 'var(--color-danger)' }}
-                  onClick={() =>
-                    handlePerformAction('Background Check Flagged', undefined, 'flagged')
-                  }>
-                  Flag
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Drawer>
     </div>
   );
 };

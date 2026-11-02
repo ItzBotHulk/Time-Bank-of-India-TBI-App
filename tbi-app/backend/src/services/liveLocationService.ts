@@ -118,6 +118,33 @@ export class LiveLocationService {
   }
 
   /**
+   * Sets or seeds an initial location without rate limiting (e.g. at transition or test seed).
+   */
+  public static setInitialLocation(
+    visitId: string,
+    volunteerId: string,
+    lat: number,
+    lng: number,
+    source: 'simulated' | 'device' = 'simulated'
+  ): LiveLocation {
+    const roundedLat = roundCoordinate(lat);
+    const roundedLng = roundCoordinate(lng);
+
+    const liveLoc: LiveLocation = {
+      visitId,
+      volunteerId,
+      lat: roundedLat,
+      lng: roundedLng,
+      updatedAt: new Date().toISOString(),
+      source,
+    };
+
+    this.locations.set(visitId, liveLoc);
+    this.lastUpdateTimestamps.set(visitId, Date.now());
+    return liveLoc;
+  }
+
+  /**
    * Deletes live location when visit finishes or cancels.
    */
   public static deleteLocation(visitId: string): void {
@@ -199,7 +226,7 @@ export class LiveLocationService {
 
       // Approximate area only - NEVER exact address
       const approxArea =
-        v.approximateArea || req?.approximateArea || req?.location || 'Jaipur Central';
+        v.approximateArea || req?.approximateArea || req?.location || 'Jaipur Unit';
 
       summaries.push({
         visitId: v.id,

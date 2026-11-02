@@ -15,6 +15,7 @@ import { useTranslation } from '../../i18n';
 import { useAppStore } from '../../store';
 import { Visit, HelpRequest } from '../../types';
 import { visitFlowService, VISIT_FLOW_CONFIG } from '../../services/visitFlowService';
+import { tbiApi } from '../../services/tbiApi';
 import { localMockStore } from '../../services/localMockStore';
 import { isMockModeActive } from '../../services/apiClient';
 import { formatNameDisplay, formatLocationDisplay } from '../../utils';
@@ -243,6 +244,7 @@ export const ArrivalScreen: React.FC<ArrivalScreenProps> = ({
     try {
       // Call service solely (no OTP logic in component)
       const result = await visitFlowService.verifyOtp(visitId, fullCode, visit || undefined);
+      tbiApi.verifyVisitOtp(visitId, fullCode, (visit?.volunteerId || 'u-vol-1')).catch(() => {});
 
       if (Platform.OS !== 'web') {
         try {

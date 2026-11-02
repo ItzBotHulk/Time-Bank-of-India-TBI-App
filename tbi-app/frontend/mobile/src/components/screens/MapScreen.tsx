@@ -107,6 +107,39 @@ export const MapScreen: React.FC<MapScreenProps> = ({
     }
   }, [visitId, requestId]);
 
+  // Simulated movement mock tracker along route during 'on_the_way'
+  useEffect(() => {
+    if (visit?.status !== 'on_the_way' || realLocationActive) return;
+
+    let step = 0;
+    const totalSteps = 8;
+    const startLat = JAIPUR_COORDINATES.volunteer.lat;
+    const startLng = JAIPUR_COORDINATES.volunteer.lng;
+    const endLat = JAIPUR_COORDINATES.senior.lat;
+    const endLng = JAIPUR_COORDINATES.senior.lng;
+
+    const interval = setInterval(() => {
+      step = (step + 1) % (totalSteps + 1);
+      const factor = step / totalSteps;
+      const curLat = Number((startLat + (endLat - startLat) * factor).toFixed(4));
+      const curLng = Number((startLng + (endLng - startLng) * factor).toFixed(4));
+
+      if (visit?.id) {
+        tbiApi
+          .updateLiveLocation(
+            visit.id,
+            curLat,
+            curLng,
+            'simulated',
+            visit.volunteerId || 'u-vol-1'
+          )
+          .catch(() => {});
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [visit?.id, visit?.status, realLocationActive]);
+
   // Handle "Use my real location" toggle
   const handleToggleRealLocation = async (enabled: boolean) => {
     if (!enabled) {
@@ -191,6 +224,7 @@ export const MapScreen: React.FC<MapScreenProps> = ({
     try {
       const updatedVisit = await visitFlowService.startRoute(visitId, visit || undefined);
       setVisit({ ...updatedVisit });
+      tbiApi.startRoute(visitId, (visit?.volunteerId || 'u-vol-1')).catch(() => {});
       setToastMsg(
         language === 'hi'
           ? 'यात्रा शुरू हो गई • रास्ते में हैं'
@@ -220,6 +254,7 @@ export const MapScreen: React.FC<MapScreenProps> = ({
 
     try {
       const updatedVisit = await visitFlowService.arrive(visitId, visit || undefined);
+      tbiApi.arriveVisit(visitId, (visit?.volunteerId || 'u-vol-1')).catch(() => {});
       setToastMsg(t('map.arrivedSuccessToast'));
 
       setTimeout(() => {
@@ -240,6 +275,7 @@ export const MapScreen: React.FC<MapScreenProps> = ({
 
     try {
       await visitFlowService.cancel(visitId, 'Volunteer unable to attend', visit || undefined);
+      tbiApi.cancelVisit(visitId, 'Volunteer unable to attend', (visit?.volunteerId || 'u-vol-1'), 'volunteer').catch(() => {});
       setShowCancelModal(false);
       setToastMsg(t('map.cancelSuccessToast'));
 

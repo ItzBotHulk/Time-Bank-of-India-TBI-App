@@ -292,4 +292,189 @@ describe('Stage 14: Live Visits, Volunteer Location & Privacy Protection', () =>
       expect(nudgeLog.volunteerId).toBe('u-vol-1');
     });
   });
+
+  describe('5. Live Demo Full Lifecycle (Accept -> On The Way -> Move Pin -> Arrive -> In Progress -> Checkout / Cancel -> Pin Disappears)', () => {
+    it('executes full end-to-end lifecycle with live map pin appearances and departures', async () => {
+      // Step 1: Accept a pending request (req-2)
+      const acceptRes = await request(app)
+        .post('/requests/req-2/accept')
+        .set('x-mock-user-id', 'u-vol-1')
+        .set('x-mock-role', 'volunteer');
+
+      expect(acceptRes.status).toBe(200);
+      const visitId = acceptRes.body.visit.id;
+      expect(visitId).toBeDefined();
+
+      // At 'accepted' stage, visit is NOT yet active on live radar map
+      let adminMapRes = await request(app)
+        .get('/admin/live-visits')
+        .set('x-mock-user-id', 'u-adm-1')
+        .set('x-mock-role', 'unit_admin')
+        .set('x-mock-unit-id', 'unit-jaipur-1');
+
+      expect(adminMapRes.status).toBe(200);
+      expect(adminMapRes.body.visits.some((v: any) => v.visitId === visitId)).toBe(false);
+
+      // Step 2: Volunteer starts route (transitions to on_the_way)
+      const startRes = await request(app)
+        .post(`/visits/${visitId}/start-route`)
+        .set('x-mock-user-id', 'u-vol-1')
+        .set('x-mock-role', 'volunteer');
+
+      expect(startRes.status).toBe(200);
+      const startData = startRes.body.data || startRes.body;
+      expect(startData.status).toBe('on_the_way');
+
+      // Now pin appears on live map with initial volunteer coordinates
+      adminMapRes = await request(app)
+        .get('/admin/live-visits')
+        .set('x-mock-user-id', 'u-adm-1')
+        .set('x-mock-role', 'unit_admin')
+        .set('x-mock-unit-id', 'unit-jaipur-1');
+
+      const livePin1 = adminMapRes.body.visits.find((v: any) => v.visitId === visitId);
+      expect(livePin1).toBeDefined();
+      expect(livePin1.status).toBe('on_the_way');
+      expect(livePin1.currentLocation).toBeDefined();
+      expect(livePin1.currentLocation.lat).toBe(26.9124);
+      expect(livePin1.currentLocation.lng).toBe(75.7873);
+
+      // Step 3: Volunteer moves along route (POST /visits/:id/location)
+      // Wait to respect rate limiting window (> 2000ms) or update directly
+      await new Promise((resolve) => setTimeout(resolve, 2100));
+
+      const moveRes = await request(app)
+        .post(`/visits/${visitId}/location`)
+        .set('x-mock-user-id', 'u-vol-1')
+        .set('x-mock-role', 'volunteer')
+        .send({
+          lat: 26.9021,
+          lng: 75.8015,
+          source: 'simulated',
+        });
+
+      expect(moveRes.status).toBe(200);
+      expect(moveRes.body.location.lat).toBe(26.9021);
+      expect(moveRes.body.location.lng).toBe(75.8015);
+
+      // Verify pin updated position on admin map
+      adminMapRes = await request(app)
+        .get('/admin/live-visits')
+        .set('x-mock-user-id', 'u-adm-1')
+        .set('x-mock-role', 'unit_admin')
+        .set('x-mock-unit-id', 'unit-jaipur-1');
+
+      const livePinMoved = adminMapRes.body.visits.find((v: any) => v.visitId === visitId);
+      expect(livePinMoved.currentLocation.lat).toBe(26.9021);
+      expect(livePinMoved.currentLocation.lng).toBe(75.8015);
+
+      // Step 4: Volunteer arrives at senior premises
+      const arriveRes = await request(app)
+        .post(`/visits/${visitId}/arrive`)
+        .set('x-mock-user-id', 'u-vol-1')
+        .set('x-mock-role', 'volunteer');
+
+      expect(arriveRes.status).toBe(200);
+      const arriveData = arriveRes.body.data || arriveRes.body;
+      expect(arriveData.status).toBe('arrived');
+      expect(arriveData.checkInCode).toBeDefined();
+
+      // Check pin updated on live map to arrived
+      adminMapRes = await request(app)
+        .get('/admin/live-visits')
+        .set('x-mock-user-id', 'u-adm-1')
+        .set('x-mock-role', 'unit_admin')
+        .set('x-mock-unit-id', 'unit-jaipur-1');
+
+      const livePinArrived = adminMapRes.body.visits.find((v: any) => v.visitId === visitId);
+      expect(livePinArrived.status).toBe('arrived');
+
+      // Step 5: Verify Check-in OTP (transition to in_progress)
+      const otp = arriveData.checkInCode;
+      const verifyRes = await request(app)
+        .post(`/visits/${visitId}/verify-otp`)
+        .set('x-mock-user-id', 'u-vol-1')
+        .set('x-mock-role', 'volunteer')
+        .send({ otp });
+
+      expect(verifyRes.status).toBe(200);
+      const verifyData = verifyRes.body.data || verifyRes.body;
+      expect(verifyData.status).toBe('in_progress');
+
+      // Admin map shows in_progress
+      adminMapRes = await request(app)
+        .get('/admin/live-visits')
+        .set('x-mock-user-id', 'u-adm-1')
+        .set('x-mock-role', 'unit_admin')
+        .set('x-mock-unit-id', 'unit-jaipur-1');
+
+      const livePinProgress = adminMapRes.body.visits.find((v: any) => v.visitId === visitId);
+      expect(livePinProgress.status).toBe('in_progress');
+
+      // Step 6: Checkout ends visit -> pin disappears completely
+      const checkoutRes = await request(app)
+        .post(`/visits/${visitId}/checkout`)
+        .set('x-mock-user-id', 'u-vol-1')
+        .set('x-mock-role', 'volunteer')
+        .send({
+          durationMinutes: 45,
+          notes: 'Accompanied senior for clinic checkup',
+        });
+
+      expect(checkoutRes.status).toBe(200);
+
+      // Verify pin disappeared from admin map
+      adminMapRes = await request(app)
+        .get('/admin/live-visits')
+        .set('x-mock-user-id', 'u-adm-1')
+        .set('x-mock-role', 'unit_admin')
+        .set('x-mock-unit-id', 'unit-jaipur-1');
+
+      expect(adminMapRes.body.visits.some((v: any) => v.visitId === visitId)).toBe(false);
+    });
+
+    it('removes pin immediately if on_the_way visit is cancelled', async () => {
+      // Accept req-4 (pending request)
+      const acceptRes = await request(app)
+        .post('/requests/req-4/accept')
+        .set('x-mock-user-id', 'u-vol-1')
+        .set('x-mock-role', 'volunteer');
+
+      expect(acceptRes.status).toBe(200);
+      const visitId = acceptRes.body.visit.id;
+
+      // Start route
+      await request(app)
+        .post(`/visits/${visitId}/start-route`)
+        .set('x-mock-user-id', 'u-vol-1')
+        .set('x-mock-role', 'volunteer');
+
+      // Confirm visible on map
+      let adminMapRes = await request(app)
+        .get('/admin/live-visits')
+        .set('x-mock-user-id', 'u-adm-1')
+        .set('x-mock-role', 'unit_admin')
+        .set('x-mock-unit-id', 'unit-jaipur-1');
+
+      expect(adminMapRes.body.visits.some((v: any) => v.visitId === visitId)).toBe(true);
+
+      // Volunteer cancels before in_progress
+      const cancelRes = await request(app)
+        .post(`/visits/${visitId}/cancel`)
+        .set('x-mock-user-id', 'u-vol-1')
+        .set('x-mock-role', 'volunteer')
+        .send({ reason: 'Flat tyre on vehicle' });
+
+      expect(cancelRes.status).toBe(200);
+
+      // Live visits should immediately remove cancelled visit pin
+      adminMapRes = await request(app)
+        .get('/admin/live-visits')
+        .set('x-mock-user-id', 'u-adm-1')
+        .set('x-mock-role', 'unit_admin')
+        .set('x-mock-unit-id', 'unit-jaipur-1');
+
+      expect(adminMapRes.body.visits.some((v: any) => v.visitId === visitId)).toBe(false);
+    });
+  });
 });

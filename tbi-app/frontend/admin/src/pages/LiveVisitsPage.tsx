@@ -27,6 +27,18 @@ function projectJaipurCoordsToSvg(lat: number, lng: number, width = 600, height 
   };
 }
 
+// Masks phone numbers for beneficiary & volunteer privacy (e.g. +91 98••• ••210)
+function formatMaskedPhone(phone?: string): string {
+  if (!phone) return '+91 ••••• •••••';
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length >= 10) {
+    const last10 = digits.slice(-10);
+    const country = digits.length > 10 ? `+${digits.slice(0, digits.length - 10)} ` : '+91 ';
+    return `${country}${last10.slice(0, 2)}••• ••${last10.slice(-3)}`;
+  }
+  return '+91 98••• ••210';
+}
+
 export const LiveVisitsPage: React.FC<LiveVisitsPageProps> = ({
   isAdminTrustView = false,
   onNavigateToVisits,
@@ -957,7 +969,7 @@ export const LiveVisitsPage: React.FC<LiveVisitsPageProps> = ({
                     href={`tel:${selectedVisit.volunteerPhone.replace(/\s+/g, '')}`}
                     style={{ color: '#1D7373', fontWeight: 600 }}
                   >
-                    {selectedVisit.volunteerPhone}
+                    {formatMaskedPhone(selectedVisit.volunteerPhone)}
                   </a>
                 </div>
                 <div>
@@ -981,7 +993,7 @@ export const LiveVisitsPage: React.FC<LiveVisitsPageProps> = ({
                     href={`tel:${selectedVisit.seniorPhone.replace(/\s+/g, '')}`}
                     style={{ color: '#1D7373', fontWeight: 600 }}
                   >
-                    {selectedVisit.seniorPhone}
+                    {formatMaskedPhone(selectedVisit.seniorPhone)}
                   </a>
                 </div>
                 <div style={{ gridColumn: 'span 2' }}>
@@ -1018,9 +1030,9 @@ export const LiveVisitsPage: React.FC<LiveVisitsPageProps> = ({
                 )}
                 {selectedVisit.currentLocation && (
                   <div>
-                    <span style={{ color: '#6B7280', display: 'block' }}>Latest Position</span>
-                    <span style={{ fontFamily: 'monospace' }}>
-                      {selectedVisit.currentLocation.lat.toFixed(4)}, {selectedVisit.currentLocation.lng.toFixed(4)}
+                    <span style={{ color: '#6B7280', display: 'block' }}>Location Status</span>
+                    <span style={{ color: selectedVisit.signalLost ? '#E65100' : '#1D7373', fontWeight: 600 }}>
+                      {selectedVisit.signalLost ? 'Signal Lost (> 120s)' : 'Active (Signal OK)'}
                     </span>
                   </div>
                 )}

@@ -503,10 +503,10 @@ class LocalMockStore {
 
   public lookupPincode(pincode: string): PincodeDirectoryResult {
     const mockDir: Record<string, { localities: string[]; unitId: string; unitName: string }> = {
-      '302004': { localities: ['Adarsh Nagar', 'Tilak Nagar', 'Raja Park'], unitId: 'unit-jaipur-1', unitName: 'Jaipur Central Unit' },
-      '302015': { localities: ['Bapu Nagar', 'Tonk Phatak', 'Gandhi Nagar'], unitId: 'unit-jaipur-1', unitName: 'Jaipur Central Unit' },
-      '302017': { localities: ['Malviya Nagar', 'Jagatpura'], unitId: 'unit-jaipur-1', unitName: 'Jaipur Central Unit' },
-      '302021': { localities: ['Vaishali Nagar', 'Chitrakoot', 'Hanuman Nagar'], unitId: 'unit-jaipur-1', unitName: 'Jaipur Central Unit' },
+      '302004': { localities: ['Adarsh Nagar', 'Tilak Nagar', 'Raja Park'], unitId: 'unit-jaipur-1', unitName: 'Jaipur Unit' },
+      '302015': { localities: ['Bapu Nagar', 'Tonk Phatak', 'Gandhi Nagar'], unitId: 'unit-jaipur-1', unitName: 'Jaipur Unit' },
+      '302017': { localities: ['Malviya Nagar', 'Jagatpura'], unitId: 'unit-jaipur-1', unitName: 'Jaipur Unit' },
+      '302021': { localities: ['Vaishali Nagar', 'Chitrakoot', 'Hanuman Nagar'], unitId: 'unit-jaipur-1', unitName: 'Jaipur Unit' },
       '110017': { localities: ['Malviya Nagar', 'Saket', 'Hauz Khas'], unitId: 'unit-delhi-1', unitName: 'Delhi South Unit' },
     };
 
@@ -531,7 +531,7 @@ class LocalMockStore {
       localities: ['Central Sector', 'East Colony', 'West Extension'],
       unit: {
         id: isDelhi ? 'unit-delhi-1' : 'unit-jaipur-1',
-        name: isDelhi ? 'Delhi South Unit' : 'Jaipur Central Unit',
+        name: isDelhi ? 'Delhi South Unit' : 'Jaipur Unit',
         city: isDelhi ? 'New Delhi' : 'Jaipur',
         state: isDelhi ? 'Delhi' : 'Rajasthan',
       },
@@ -925,7 +925,7 @@ class LocalMockStore {
           totalMinutes: 900,
           issuedMinutesSnapshot: 900,
           period: 'Jul 2026 – Oct 2026',
-          unit: 'Jaipur Central Unit',
+          unit: 'Jaipur Unit',
           issueDate: '21 Oct 2026',
           certificateNumber: 'TBI-CERT-2026-0001',
           isEligible: true,
@@ -1076,7 +1076,7 @@ class LocalMockStore {
       hours: stats.totalHours,
       totalMinutes: stats.totalMinutes,
       period: isEligible ? 'Aug 2026 – Oct 2026' : 'No service yet',
-      unit: 'Jaipur Central Unit',
+      unit: 'Jaipur Unit',
       issueDate: '01 Nov 2026',
       certificateNumber: isEligible ? 'TBI-CERT-2026-PREVIEW' : 'TBI-CERT-PENDING',
       isEligible,

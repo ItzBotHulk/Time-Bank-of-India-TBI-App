@@ -154,6 +154,16 @@ export class VisitFlowService {
       status: 'on_the_way',
       startedRouteAt: new Date().toISOString(),
     });
+
+    // Initialise live location for active live tracking
+    LiveLocationService.setInitialLocation(
+      visitId,
+      visit.volunteerId,
+      26.9124,
+      75.7873,
+      'simulated'
+    );
+
     return updated!;
   }
 
@@ -180,6 +190,16 @@ export class VisitFlowService {
       otpAttempts: 0,
       otpLocked: false,
     });
+
+    // Update location to senior destination coordinates upon arrival
+    LiveLocationService.setInitialLocation(
+      visitId,
+      visit.volunteerId,
+      visit.destinationLat || 26.8918,
+      visit.destinationLng || 75.8156,
+      'simulated'
+    );
+
     return updated!;
   }
 
@@ -279,6 +299,15 @@ export class VisitFlowService {
       checkInAt: new Date(currentTime).toISOString(),
       status: 'in_progress',
     });
+
+    // Ensure location is preserved at senior premises during visit in progress
+    LiveLocationService.setInitialLocation(
+      visitId,
+      visit.volunteerId,
+      visit.destinationLat || 26.8918,
+      visit.destinationLng || 75.8156,
+      'simulated'
+    );
 
     dataStore.updateRequest(visit.requestId, { status: 'in_progress' });
 

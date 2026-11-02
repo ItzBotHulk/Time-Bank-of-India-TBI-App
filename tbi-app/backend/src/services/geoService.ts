@@ -62,7 +62,7 @@ export class GeoService {
     const unitId = isDelhi ? 'unit-delhi-1' : 'unit-jaipur-1';
     const unit = dataStore.getUnitById(unitId) || {
       id: unitId,
-      name: isDelhi ? 'Delhi South Unit' : 'Jaipur Central Unit',
+      name: isDelhi ? 'Delhi South Unit' : 'Jaipur Unit',
       city: isDelhi ? 'New Delhi' : 'Jaipur',
       state: isDelhi ? 'Delhi' : 'Rajasthan',
     };

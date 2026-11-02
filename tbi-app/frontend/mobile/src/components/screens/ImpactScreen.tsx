@@ -915,7 +915,7 @@ export const ImpactScreen: React.FC<ImpactScreenProps> = ({ onBack, overrideUser
               </Text>
               <View style={styles.certSnapshotRow}>
                 <Text style={styles.certSnapshotText}>
-                  {certificate?.hours || stats.totalHours} {t('impact.hoursLabel')} • {certificate?.period || '2026'} • {certificate?.unit || 'Jaipur Central Unit'}
+                  {certificate?.hours || stats.totalHours} {t('impact.hoursLabel')} • {certificate?.period || '2026'} • {certificate?.unit || 'Jaipur Unit'}
                 </Text>
               </View>
               <Button
@@ -1251,7 +1251,7 @@ export const ImpactScreen: React.FC<ImpactScreenProps> = ({ onBack, overrideUser
                     </View>
                     <View style={styles.certMetaCol}>
                       <Text style={styles.certMetaLabel}>{t('impact.certUnit')}</Text>
-                      <Text style={styles.certMetaVal}>{certificate?.unit || 'Jaipur Central Unit'}</Text>
+                      <Text style={styles.certMetaVal}>{certificate?.unit || 'Jaipur Unit'}</Text>
                     </View>
                     <View style={styles.certMetaCol}>
                       <Text style={styles.certMetaLabel}>{t('impact.certNumber')}</Text>
@@ -1325,7 +1325,7 @@ export const ImpactScreen: React.FC<ImpactScreenProps> = ({ onBack, overrideUser
             </View>
             <View style={styles.requestSummaryRow}>
               <Text style={styles.requestSummaryLabel}>{t('impact.certUnit')}:</Text>
-              <Text style={styles.requestSummaryVal}>Jaipur Central Unit</Text>
+              <Text style={styles.requestSummaryVal}>Jaipur Unit</Text>
             </View>
           </View>
 

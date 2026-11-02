@@ -15,7 +15,7 @@
   <text x="40" y="90" font-family="Arial, sans-serif" font-size="14" fill="#64748B">Address / पता (Synthetic):</text>
   <text x="40" y="120" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1E293B">Plot 12, Doctors Colony, Bapu Nagar</text>
   <text x="40" y="145" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1E293B">Jaipur, Rajasthan - 302015</text>
-  <text x="40" y="170" font-family="Arial, sans-serif" font-size="14" fill="#64748B">PIN: 302015 (Jaipur Central Unit)</text>
+  <text x="40" y="170" font-family="Arial, sans-serif" font-size="14" fill="#64748B">PIN: 302015 (Jaipur Unit)</text>
 
   <!-- Mock QR Barcode Box -->
   <rect x="420" y="80" width="140" height="140" rx="8" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2"/>

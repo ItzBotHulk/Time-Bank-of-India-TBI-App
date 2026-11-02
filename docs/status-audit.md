@@ -84,7 +84,20 @@
 | **E1** | `.env` files ignored by git, no secrets in repo, no logging of PINs, codes, PAN, IDs, phone numbers or coordinates, npm audit run, demo auth labelled as not secure | **Verified** | `.gitignore` contains `.env`, zero sensitive logs in source code, `npm audit` ran and documented. | Tested & clean. |
 | **E2** | README: Windows setup, laptop IP, `EXPO_PUBLIC_API_URL`, run commands, reset demo, run tests, "Real vs mocked" table, 3-minute demo script, known limitations & production TODOs, policy decisions to confirm | **Verified** | `README.md` and `tbi-app/README.md` contain all required sections. | Tested & clean. |
 | **E3** | `docs/` files: requirements, architecture, api, user-guide-hi, tutorial-videos, privacy-policy, store-checklist, safety-policy, test-cases for v1.2 and v1.3; all marked "to be confirmed with TBI" | **Verified** | All 14 markdown files exist in `docs/` and `tbi-app/docs/` with required confirmation notices. | Tested & clean. |
-| **E4** | Full regression on running app: v1.0 demo flow, verification loop, PIN login, role switching, certificate loop, thank-you, read aloud allowlist, admin reports in EN/HI after reset-demo | **Verified** / **Needs manual check** | Backend tests `tests/fullRegressionStage12.ts` and `tests/fullRegressionStage13.ts` and 141 Jest tests run and pass. | End-to-end tap-through on physical Expo Go client marked for manual testing. |
+| **E4** | Full regression on running app: v1.0 demo flow, verification loop, PIN login, role switching, certificate loop, thank-you, read aloud allowlist, admin reports in EN/HI after reset-demo | **Verified** / **Needs manual check** | Backend tests `tests/fullRegressionStage12.ts` and `tests/fullRegressionStage13.ts` and 155 Jest tests run and pass. | End-to-end tap-through on physical Expo Go client marked for manual testing. |
+
+---
+
+### GROUP F: Live Visits & Ephemeral Volunteer Tracking (Stage 14)
+
+| Item | Title | Status | Evidence & Verification Details | Notes / Fix |
+| :--- | :--- | :---: | :--- | :--- |
+| **F1** | Backend Live Location Service, Ephemeral Storage, Rate Limiting & Unit Scoping | **Verified** | `liveLocationService.ts`, `dataStore.ts`, `tests/liveVisits.test.ts` (14 passing tests). Coords rounded to 4 decimals, stored strictly in-memory per active visit, rate limit 2000ms, zero coord logging. Unit admins see their unit; trust admins see all. | Tested & clean. |
+| **F2** | Ephemeral Purge on Checkout, Cancel & Reset-Demo | **Verified** | `visitService.checkout`, `visitFlowService.cancel`, and `LiveLocationService.resetDemo` call `deleteLocation(visitId)`. Live location map removes pin immediately upon visit completion or cancellation. | Tested & clean. |
+| **F3** | Volunteer Consent Bottom Sheet & Active Location Sharing Chip | **Verified** | `VolunteerConsentBottomSheet.tsx` shown on request acceptance. Visible chip rendered on `MapScreen.tsx` during visit. Mock tracker posts simulated movement every 3s along route. | Tested & clean. |
+| **F4** | Admin Live Visits Radar Map (Leaflet OpenStreetMap + Offline SVG Fallback) | **Verified** | `LiveVisitsPage.tsx` mounts interactive Leaflet map with tile load error fallback to vector SVG radar. Pins display volunteer first name + last initial, SOS alert badges, signal-lost warnings (>120s), and overdue badges. | Tested & clean. |
+| **F5** | Admin Drawer Phone Masking, Signal Status & Access Audit Logs | **Verified** | `LiveVisitsPage.tsx` masks beneficiary and volunteer phone numbers as `+91 98••• ••210` while preserving active `tel:` link. Zero numerical coordinates displayed or logged. View actions and nudges logged to `GET /admin/live-visits/log`. | Tested & clean. |
+| **F6** | Shared Portal Drawer & Unit Name Standardization | **Verified** | Shared `Drawer.tsx` renders via `createPortal(..., document.body)` with right-side overlay (`top: 0; right: 0; height: 100vh; width: min(560px, 100vw)`), sticky footer, Escape and backdrop dismiss. Unit name standardized to `"Jaipur Unit"` across backend, admin, and mobile. Table and drawer display `"Hours Served"`. | Tested & clean. |
 
 ---
 
@@ -111,11 +124,11 @@
 
 ## 5. Audit Summary & Conclusion
 
-- **Total Checklist Items Audited**: 36 (including 2 special bug checks).
-- **Verified Complete**: 34 / 36 (94.4%).
-- **Done (harmless deviation)**: 2 / 36 (5.6%) — minor wording alignment in mock gateway banner and physical device manual checks.
-- **Partial or Missing**: **0 / 36 (0%)**.
+- **Total Checklist Items Audited**: 42 (including 6 Stage 14 Live Visits items and 2 special bug checks).
+- **Verified Complete**: 40 / 42 (95.2%).
+- **Done (harmless deviation)**: 2 / 42 (4.8%) — minor wording alignment in mock gateway banner and physical device manual checks.
+- **Partial or Missing**: **0 / 42 (0%)**.
 - **Regressions / Broken Features**: **0**.
-- **Quality Gates Passing**: All 141 backend tests passing, `expo-doctor` 20/20 passing, `npx tsc --noEmit` 0 errors, Vite admin build 0 errors.
+- **Quality Gates Passing**: All 155 backend tests passing (12/12 test suites), `expo-doctor` 20/20 passing, `npx tsc --noEmit` 0 errors, Vite admin build 0 errors, `expo export --platform android` bundles 1942 modules with 0 errors.
 
 *The prototype is in a clean, fully verified, production-ready state for prototype evaluation.*

@@ -7,6 +7,16 @@ const dictionaries: Record<'en' | 'hi', Record<string, unknown>> = {
   hi,
 };
 
+function formatFallbackKey(path: string): string {
+  const parts = path.split('.');
+  const last = parts[parts.length - 1] || path;
+  const formatted = last
+    .replace(/([A-Z])/g, ' $1')
+    .replace(/_/g, ' ')
+    .trim();
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}
+
 /**
  * Lightweight, robust translation function supporting dot-notation keys
  * and {{variable}} interpolation.
@@ -26,7 +36,7 @@ export function getTranslation(lang: 'en' | 'hi', path: string, params?: Record<
         if (fallbackCurrent && typeof fallbackCurrent === 'object' && fk in fallbackCurrent) {
           fallbackCurrent = (fallbackCurrent as Record<string, unknown>)[fk];
         } else {
-          return path;
+          return formatFallbackKey(path);
         }
       }
       current = fallbackCurrent;
@@ -35,7 +45,7 @@ export function getTranslation(lang: 'en' | 'hi', path: string, params?: Record<
   }
 
   if (typeof current !== 'string') {
-    return path;
+    return formatFallbackKey(path);
   }
 
   let result = current;

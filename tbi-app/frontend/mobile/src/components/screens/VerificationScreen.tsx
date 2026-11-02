@@ -791,10 +791,7 @@ export const VerificationScreen: React.FC<VerificationScreenProps> = ({
           </Text>
         </View>
 
-        <Text style={[styles.screenTitle, { fontSize: scaleFontSize(typography.sizes.titleLg, textScale) }]}>
-          {t('verification.title')}
-        </Text>
-        <Text style={[styles.screenSubtitle, { fontSize: scaleFontSize(14, textScale) }]}>
+        <Text style={[styles.screenSubtitle, { fontSize: scaleFontSize(14, textScale), marginTop: spacing.xs }]}>
           {t('verification.subtitle')}
         </Text>
 

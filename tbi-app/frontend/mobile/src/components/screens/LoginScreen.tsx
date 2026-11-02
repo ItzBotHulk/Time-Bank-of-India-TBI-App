@@ -44,7 +44,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const textScale = useAppStore((state) => state.textScale);
 
   const [activeTab, setActiveTab] = useState<LoginTab>('otp');
-  const [phone, setPhone] = useState('9833344556');
+  const [phone, setPhone] = useState('');
   const [phoneError, setPhoneError] = useState('');
 
   // Quick PIN state

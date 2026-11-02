@@ -155,15 +155,18 @@ export const formatLocationDisplay = (loc?: string, lang: 'en' | 'hi' = 'en'): s
 
 export const formatDescriptionDisplay = (desc?: string, lang: 'en' | 'hi' = 'en'): string => {
   if (!desc) return '';
-  if (lang !== 'hi') return desc;
-
   let text = desc;
 
-  // Replace services
-  text = text.replace(/Company visit/gi, 'साथ बिताएँ');
+  if (lang === 'en') {
+    text = text.replace(/Company visit/gi, 'Company');
+    text = text.replace(/Request Call|Phone help/gi, 'Tech help');
+    return text;
+  }
+
+  // Replace services in Hindi
+  text = text.replace(/Company visit|Company/gi, 'साथ बिताना');
   text = text.replace(/Hospital visit/gi, 'अस्पताल यात्रा');
-  text = text.replace(/Request Call/gi, 'कॉल का अनुरोध');
-  text = text.replace(/Tech help/gi, 'कॉल का अनुरोध');
+  text = text.replace(/Request Call|Phone help|Tech help/gi, 'तकनीकी सहायता');
   text = text.replace(/Errands/gi, 'दैनिक काम');
   text = text.replace(/Help for my mother/gi, 'मेरी माँ के लिए सहायता');
   text = text.replace(/Prior monthly balance carryforward/gi, 'पिछले महीने का शेष आगे लाया गया');
@@ -221,4 +224,6 @@ export const formatApproximateAreaDisplay = (
   const translatedArea = formatLocationDisplay(area, lang);
   return `${distStr}, ${translatedArea}`;
 };
+
+export * from './visitStateMachine';
 

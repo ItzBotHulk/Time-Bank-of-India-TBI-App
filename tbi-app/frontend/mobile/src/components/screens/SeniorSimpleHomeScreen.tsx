@@ -79,7 +79,7 @@ export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
     { id: 'company', labelKey: 'seniorHome.company', icon: 'people' },
     { id: 'errands', labelKey: 'seniorHome.errands', icon: 'bag-handle' },
     { id: 'hospital_visit', labelKey: 'seniorHome.hospitalVisit', icon: 'medkit' },
-    { id: 'tech_help', labelKey: 'seniorHome.techHelp', icon: 'call' },
+    { id: 'tech_help', labelKey: 'seniorHome.techHelp', icon: 'hardware-chip-outline' },
   ];
 
   const handleSelectService = (id: ServiceType) => {
@@ -169,9 +169,9 @@ export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: bottomPadding }]}
         showsVerticalScrollIndicator={false}>
-        {/* Title & Plain Language Subtitle with ReadAloudButton */}
+        {/* Title & Plain Language Subtitle */}
         <View style={styles.titleWithListenRow}>
-          <View style={{ flex: 1, marginRight: spacing.sm }}>
+          <View style={{ flex: 1 }}>
             <Text style={[styles.mainTitle, { fontSize: scaleFontSize(typography.sizes.headline, textScale) }]}>
               {t('seniorHome.title')}
             </Text>
@@ -179,7 +179,6 @@ export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
               {t('seniorHome.subtitle')}
             </Text>
           </View>
-          <ReadAloudButton getText={getHomeText} style={{ alignSelf: 'flex-start', marginTop: spacing.xs }} />
         </View>
 
         {/* Verification Status Card */}
@@ -216,7 +215,6 @@ export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
                     : t('seniorHome.volunteerOnTheWay')}
                 </Text>
               </View>
-              <ReadAloudButton getText={getRequestStatusText} style={{ marginLeft: 'auto' }} />
             </View>
 
             {/* Title in Plain Language */}
@@ -304,12 +302,11 @@ export const SeniorSimpleHomeScreen: React.FC<SeniorSimpleHomeScreenProps> = ({
           </View>
         )}
 
-        {/* Service Selection Header with ReadAloudButton */}
+        {/* Service Selection Header */}
         <View style={styles.sectionHeaderRow}>
           <Text style={[styles.sectionHeading, { fontSize: scaleFontSize(typography.sizes.titleSm, textScale) }]}>
             {isHindi ? 'सहायता चुनें' : 'Choose Service'}
           </Text>
-          <ReadAloudButton getText={getAskForHelpText} />
         </View>
 
         {/* 2x2 Large High-Contrast Service Selection Grid */}

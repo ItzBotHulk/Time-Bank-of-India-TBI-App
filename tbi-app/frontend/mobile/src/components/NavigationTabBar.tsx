@@ -75,11 +75,11 @@ export const NavigationTabBar: React.FC<NavigationTabBarProps> = ({
       style={[
         styles.container,
         {
-          paddingBottom: Math.max(insets.bottom, 12),
+          paddingBottom: Math.max(insets.bottom, 8),
         },
       ]}
     >
-      <View style={styles.tabPill}>
+      <View style={styles.tabRow}>
         {tabs.map((tab) => {
           const isActive = activeTab === tab.key;
           const iconName = isActive ? tab.iconFilled : tab.iconOutline;
@@ -97,7 +97,7 @@ export const NavigationTabBar: React.FC<NavigationTabBarProps> = ({
             >
               <Ionicons
                 name={iconName}
-                size={20}
+                size={22}
                 color={isActive ? colors.primary : colors.textMuted}
               />
               <Text
@@ -121,35 +121,31 @@ export const NavigationTabBar: React.FC<NavigationTabBarProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    pointerEvents: 'box-none',
-  },
-  tabPill: {
-    flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: 6,
-    paddingHorizontal: 8,
     width: '100%',
-    maxWidth: 440,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderLight,
+    alignItems: 'center',
+    paddingTop: 6,
+    shadowColor: '#111827',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 8,
+  },
+  tabRow: {
+    flexDirection: 'row',
+    width: '100%',
+    maxWidth: 600,
     justifyContent: 'space-around',
     alignItems: 'center',
-    ...shadows.card,
+    paddingHorizontal: 8,
   },
   tabButton: {
     flex: 1,
     paddingVertical: 4,
     paddingHorizontal: 4,
-    borderRadius: radii.full,
+    borderRadius: radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,

@@ -278,7 +278,7 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
             </View>
 
             <Text style={[styles.upcomingTitle, isHindi && styles.hindiHeading]}>
-              {isHindi ? 'शनि, शाम 4:00 • साथ समय बिताना' : 'Sat, 4:00 PM · Company visit'}
+              {isHindi ? 'शनि, शाम 4:00 • साथ बिताना' : 'Sat, 4:00 PM · Company'}
             </Text>
 
             <View style={styles.upcomingFooter}>
@@ -380,9 +380,9 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
                   req.service === 'hospital_visit'
                     ? isHindi ? 'अस्पताल यात्रा' : 'Hospital visit'
                     : req.service === 'tech_help'
-                    ? isHindi ? 'कॉल का अनुरोध' : 'Request Call'
+                    ? isHindi ? 'तकनीकी सहायता' : 'Tech help'
                     : req.service === 'company'
-                    ? isHindi ? 'साथ बिताएँ' : 'Company visit'
+                    ? isHindi ? 'साथ बिताना' : 'Company'
                     : isHindi ? 'दैनिक काम' : 'Errands';
 
                 const whenFormatted = formatDateTimeDisplay(req.date, req.time, language);

@@ -68,10 +68,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   // Visits by Service Breakdown
   const serviceBreakdown = [
-    { service: 'Company Visit', count: 41, pct: 45, color: 'var(--chart-primary)' },
-    { service: 'Hospital Visit', count: 25, pct: 28, color: 'var(--chart-teal-light)' },
-    { service: 'Errands & Groceries', count: 14, pct: 15, color: 'var(--chart-teal-muted)' },
-    { service: 'Tech & Phone Help', count: 11, pct: 12, color: 'var(--chart-accent)' },
+    { service: 'Company', count: 41, pct: 45, color: 'var(--chart-primary)' },
+    { service: 'Hospital visit', count: 25, pct: 28, color: 'var(--chart-teal-light)' },
+    { service: 'Errands', count: 14, pct: 15, color: 'var(--chart-teal-muted)' },
+    { service: 'Tech help', count: 11, pct: 12, color: 'var(--chart-accent)' },
   ];
 
   // Needs Attention Items

@@ -1170,7 +1170,7 @@ const FALLBACK_LIVE_VISITS: LiveVisitAdminSummary[] = [
     seniorId: 'u-sen-3',
     seniorDisplayName: 'M. S.',
     seniorPhone: '+91 98290 34567',
-    service: 'Tech & Phone help',
+    service: 'Tech help',
     status: 'in_progress',
     checkInAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(),
     approximateArea: 'Tonk Road, Jaipur',

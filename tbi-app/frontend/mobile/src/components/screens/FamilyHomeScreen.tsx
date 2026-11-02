@@ -176,8 +176,8 @@ export const FamilyHomeScreen: React.FC<FamilyHomeScreenProps> = ({
 
           <Text style={[styles.visitCompanion, { fontSize: scaleFontSize(typography.sizes.titleSm, textScale) }]}>
             {language === 'hi'
-              ? `${volunteerName} के साथ साथ बिताएँ`
-              : `Company Visit with ${volunteerName}`}
+              ? `${volunteerName} के साथ साथ बिताना`
+              : `Company with ${volunteerName}`}
           </Text>
 
           <Text style={styles.visitCheckInNotes}>

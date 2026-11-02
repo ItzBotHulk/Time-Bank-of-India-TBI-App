@@ -74,7 +74,7 @@
     "company": "Company",
     "errands": "Errands",
     "hospitalVisit": "Hospital visit",
-    "techHelp": "Request Call",
+    "techHelp": "Tech help",
     "when": "WHEN",
     "tomorrow10am": "Tomorrow, 10:00 AM",
     "sendRequest": "Send request",
@@ -231,7 +231,7 @@
     "filterHospital": "Hospital",
     "filterCompany": "Company",
     "filterErrands": "Errands",
-    "filterTechHelp": "Request Call",
+    "filterTechHelp": "Tech help",
     "emptyTitle": "No Requests in this filter",
     "emptyDesc": "There are no pending requests matching your current filter criteria.",
     "approxBadge": "Approx.",
@@ -244,7 +244,7 @@
   },
   "wallet": {
     "title": "Time credits",
-    "hoursSaved": "hours saved",
+    "hoursSaved": "hours balance",
     "earned": "EARNED",
     "used": "USED",
     "history": "History",
@@ -383,7 +383,7 @@
     "backSide": "Back Side",
     "maxFileSize": "Max 5 MB (JPG, PNG or PDF)",
     "privacyNotice": "Privacy notice: Only the last 4 digits of your ID are stored.",
-    "digilockerTitle": "Verify with DigiLocker (Recommended)",
+    "digilockerTitle": "Verify with DigiLocker",
     "digilockerDesc": "Instant, paperless digital verification in seconds",
     "uploadTitle": "Upload ID Photos",
     "uploadDesc": "Upload front and back photos of your government ID",
@@ -450,7 +450,9 @@
     "assistedNotePlaceholder": "Optional note for your unit admin (e.g. landmark, preferred language)",
     "submitVerification": "Submit Verification",
     "submitting": "Submitting...",
-    "verificationSubmittedSuccess": "Documents submitted! In review with your unit admin."
+    "verificationSubmittedSuccess": "Documents submitted! In review with your unit admin.",
+    "gatingDesc": "To ensure safety and trust for senior citizens, volunteers must complete identity verification before accepting visits.",
+    "verifiedByTbi": "Verified by TBI Trust"
   },
   "login": {
     "phoneOtpTab": "Phone OTP",

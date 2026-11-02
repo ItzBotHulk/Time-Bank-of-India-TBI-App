@@ -127,7 +127,7 @@ export const ReadAloudButton: React.FC<ReadAloudButtonProps> = ({
         name={iconName}
         size={22}
         color={isSpeaking ? colors.danger : colors.primary}
-        style={styles.icon}
+        style={variant === 'icon' ? undefined : styles.icon}
       />
       {variant !== 'icon' && (
         <Text

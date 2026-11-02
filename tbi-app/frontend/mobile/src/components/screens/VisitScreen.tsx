@@ -29,6 +29,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tbiApi } from '../../services/tbiApi';
 import { localMockStore } from '../../services/localMockStore';
 import { formatDurationHoursMinutes } from '../../services/visitFlowService';
+import { getVisitDisplayState } from '../../utils';
 
 export interface VisitScreenProps {
   visitId?: string;
@@ -55,14 +56,8 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
   const bottomScrollPadding = insets.bottom + TAB_BAR_HEIGHT + spacing.xl;
 
   const activeVisit = localMockStore.getActiveVisit();
-  const checkInDate = activeVisit?.checkInAt ? new Date(activeVisit.checkInAt) : null;
-  const formattedCheckIn = checkInDate
-    ? checkInDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : language === 'hi'
-    ? 'शाम 4:02 बजे'
-    : '4:02 PM';
-
-  const isVisitInProgress = activeVisit?.status === 'in_progress';
+  const visitDisplay = getVisitDisplayState(activeVisit, language, !isVolunteer);
+  const isVisitInProgress = visitDisplay.isTimerRunning;
 
   const [notes, setNotes] = useState(language === 'hi' ? 'अच्छी बातचीत और चाय।' : 'Lovely conversation and tea.');
   const [rating, setRating] = useState(5);
@@ -241,6 +236,12 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
           title={language === 'hi' ? 'सक्रिय विज़िट' : 'Active Visit'}
           onBack={onBack}
           alignTitle="center"
+          rightAction={
+            <ReadAloudButton
+              getText={getVisitDetailsSpeechText}
+              variant="icon"
+            />
+          }
         />
       )}
 
@@ -252,19 +253,14 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
         showsVerticalScrollIndicator={false}>
         {/* Visit Status Header */}
         <View style={styles.topInfoRow}>
-          <View style={{ flex: 1, marginRight: spacing.sm }}>
+          <View style={{ flex: 1 }}>
             <Text style={[styles.statusSubtitle, { fontSize: scaleFontSize(12, textScale) }]}>
-              {t('visit.inProgress')}
+              {visitDisplay.statusLabel}
             </Text>
             <Text style={[styles.mainTitle, { fontSize: scaleFontSize(typography.sizes.titleLg, textScale) }]}>
-              {language === 'hi'
-                ? 'आशा देवी के साथ साथ बिताएँ'
-                : 'Company visit with Asha Devi'}
+              {visitDisplay.serviceTitle}
             </Text>
           </View>
-          {!isVolunteer && (
-            <ReadAloudButton getText={getVisitDetailsSpeechText} />
-          )}
         </View>
 
         {/* Live Location Sharing Status Chip (Volunteer Only) */}
@@ -287,7 +283,6 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
                   {language === 'hi' ? 'समय बैंक स्वयंसेवक' : 'Time Bank Volunteer'}
                 </Text>
               </View>
-              <ReadAloudButton getText={getVolunteerDetailsSpeechText} variant="icon" style={{ marginRight: spacing.xs }} />
               {localMockStore.getVerification(activeVisit?.volunteerId || 'u-vol-1')?.status === 'verified' && (
                 <Badge
                   label={t('verification.verifiedByTbi') || (language === 'hi' ? 'टीबीआई द्वारा सत्यापित' : 'Verified by TBI')}
@@ -301,9 +296,9 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
 
         {/* 1. Digital Running Timer Card: Driven by checkInAt start timestamp */}
         <Timer
-          startTimestamp={activeVisit?.checkInAt}
-          isRunning={!timerStopped && isVisitInProgress}
-          initialSeconds={0}
+          startTimestamp={visitDisplay.startTimestamp}
+          isRunning={!timerStopped && visitDisplay.isTimerRunning}
+          initialSeconds={1450}
           label={t('visit.timeSoFar')}
         />
 
@@ -311,7 +306,7 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
         <Card style={styles.detailsCard}>
           <View style={styles.codeRow}>
             <Text style={[styles.codeTitle, { fontSize: scaleFontSize(typography.sizes.bodySm, textScale) }]}>
-              {t('visit.codeTitle')}
+              {visitDisplay.codeTitle}
             </Text>
             <View style={styles.codeDigitsRow}>
               {checkInCodeDigits.map((digit, idx) => (
@@ -323,7 +318,7 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
           </View>
           <View style={styles.divider} />
           <Text style={[styles.checkedInTime, { fontSize: scaleFontSize(13, textScale) }]}>
-            {t('visit.checkedInAt', { time: formattedCheckIn })}
+            {visitDisplay.timingSubtitle}
           </Text>
         </Card>
 

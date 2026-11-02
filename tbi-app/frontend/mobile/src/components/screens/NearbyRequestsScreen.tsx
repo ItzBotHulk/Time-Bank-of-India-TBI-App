@@ -95,9 +95,9 @@ export const NearbyRequestsScreen: React.FC<NearbyRequestsScreenProps> = ({
       case 'hospital_visit':
         return isHindi ? 'अस्पताल यात्रा' : 'Hospital visit';
       case 'company':
-        return isHindi ? 'साथ बिताएँ' : 'Company visit';
+        return isHindi ? 'साथ बिताना' : 'Company';
       case 'tech_help':
-        return isHindi ? 'कॉल का अनुरोध' : 'Request Call';
+        return isHindi ? 'तकनीकी सहायता' : 'Tech help';
       case 'errands':
       default:
         return isHindi ? 'दैनिक काम' : 'Errands';

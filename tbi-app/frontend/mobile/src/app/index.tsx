@@ -442,7 +442,7 @@ export default function AppEntry() {
               currentRole === 'senior'
                 ? 'Asha Devi'
                 : currentRole === 'family'
-                ? 'Vikram Devi'
+                ? 'Vikram Sharma'
                 : currentUser?.name || 'Riya Sharma',
               language
             )

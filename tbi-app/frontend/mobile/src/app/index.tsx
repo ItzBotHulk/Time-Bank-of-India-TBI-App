@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, SafeAreaView, Platform } from 'react-native';
 import { colors, spacing } from '../theme';
 import { useTranslation } from '../i18n';
@@ -35,27 +35,51 @@ import { formatNameDisplay } from '../utils';
 
 type AuthStep = 'welcome' | 'language_select' | 'login' | 'register' | 'role_select' | 'authenticated';
 
+function getUrlParam(key: string): string | null {
+  if (typeof window !== 'undefined' && window.location?.search) {
+    const params = new URLSearchParams(window.location.search);
+    return params.get(key);
+  }
+  return null;
+}
+
 export default function AppEntry() {
   const { t, language } = useTranslation();
   const currentRole = useAppStore((state) => state.currentRole);
   const currentUser = useAppStore((state) => state.currentUser);
 
-  const [authStep, setAuthStep] = useState<AuthStep>('authenticated');
-  const [activeTab, setActiveTab] = useState<TabKey>('home');
+  const initialAuth = (getUrlParam('auth') as AuthStep) || 'authenticated';
+  const initialScreen = getUrlParam('screen');
+  const initialTab = (getUrlParam('tab') as TabKey) || 'home';
+  const initialRole = getUrlParam('role');
+  const initialLang = getUrlParam('lang');
+
+  const [authStep, setAuthStep] = useState<AuthStep>(initialAuth);
+  const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
   const [showRoleModal, setShowRoleModal] = useState(false);
-  const [activeVisitId, setActiveVisitId] = useState<string | null>(null);
-  const [activeMapVisitId, setActiveMapVisitId] = useState<string | null>(null);
-  const [activeArrivalVisitId, setActiveArrivalVisitId] = useState<string | null>(null);
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [showSos, setShowSos] = useState(false);
+  const [activeVisitId, setActiveVisitId] = useState<string | null>(initialScreen === 'visit' ? 'vis-1' : null);
+  const [activeMapVisitId, setActiveMapVisitId] = useState<string | null>(initialScreen === 'map' ? 'vis-1' : null);
+  const [activeArrivalVisitId, setActiveArrivalVisitId] = useState<string | null>(initialScreen === 'arrival' ? 'vis-1' : null);
+  const [showNotifications, setShowNotifications] = useState(initialScreen === 'notifications');
+  const [showSos, setShowSos] = useState(initialScreen === 'sos');
   const [isRequestsPushed, setIsRequestsPushed] = useState(false);
   const [isDonatePushed, setIsDonatePushed] = useState(false);
-  const [showVerification, setShowVerification] = useState(false);
-  const [showTrustedCircle, setShowTrustedCircle] = useState(false);
-  const [showImpact, setShowImpact] = useState(false);
-  const [showVoiceSettings, setShowVoiceSettings] = useState(false);
+  const [showVerification, setShowVerification] = useState(initialScreen === 'verification');
+  const [showTrustedCircle, setShowTrustedCircle] = useState(initialScreen === 'trusted_circle');
+  const [showImpact, setShowImpact] = useState(initialScreen === 'impact');
+  const [showVoiceSettings, setShowVoiceSettings] = useState(initialScreen === 'voice');
   const [verificationInitialReason, setVerificationInitialReason] = useState<string | undefined>(undefined);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Apply role or language from URL parameters if provided (for QA harness & testing)
+  useEffect(() => {
+    if (initialRole && (initialRole === 'senior' || initialRole === 'volunteer' || initialRole === 'family')) {
+      useAppStore.getState().setCurrentRole(initialRole);
+    }
+    if (initialLang && (initialLang === 'en' || initialLang === 'hi')) {
+      useAppStore.getState().setLanguage(initialLang);
+    }
+  }, [initialRole, initialLang]);
 
   const isVisitActive = !!activeVisitId || !!activeMapVisitId || !!activeArrivalVisitId;
 

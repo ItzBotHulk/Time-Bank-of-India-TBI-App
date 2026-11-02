@@ -11,6 +11,7 @@
 - **Package Manager**: `npm` (bundled with Node.js)
 - **Terminal**: Windows PowerShell or Command Prompt
 - **Mobile Device Testing**: **Expo Go** app installed from Google Play Store or Apple App Store on your physical device, connected to the same Wi-Fi network as your laptop.
+  > **Demo Setup Note (Expo Go Overlay)**: By default, Expo Go places a floating developer menu button in the top-right corner of the screen, which can overlap the top-right profile avatar. Before running a live demonstration on a physical device, drag the floating Expo button down to the lower edge, or shake the device and tap *Hide Developer Menu* in Expo Go settings so it does not obstruct the avatar.
 
 ---
 

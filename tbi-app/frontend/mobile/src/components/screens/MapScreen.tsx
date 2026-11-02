@@ -28,6 +28,7 @@ import { Button } from '../Button';
 import { Toast } from '../Toast';
 import { BottomSheet } from '../BottomSheet';
 import { ScreenHeader } from '../ScreenHeader';
+import { LocationSharingChip } from '../LocationSharingChip';
 
 export interface MapScreenProps {
   visitId: string;
@@ -92,6 +93,18 @@ export const MapScreen: React.FC<MapScreenProps> = ({
     if (req) {
       setRequest(req);
     }
+
+    // Share initial simulated location with backend if visit is active
+    if (foundVisit?.id) {
+      tbiApi
+        .updateLiveLocation(
+          foundVisit.id,
+          JAIPUR_COORDINATES.volunteer.lat,
+          JAIPUR_COORDINATES.volunteer.lng,
+          'simulated'
+        )
+        .catch(() => {});
+    }
   }, [visitId, requestId]);
 
   // Handle "Use my real location" toggle
@@ -123,6 +136,17 @@ export const MapScreen: React.FC<MapScreenProps> = ({
         lng: loc.coords.longitude,
       });
       setRealLocationActive(true);
+
+      if (visit?.id) {
+        tbiApi
+          .updateLiveLocation(
+            visit.id,
+            loc.coords.latitude,
+            loc.coords.longitude,
+            'device'
+          )
+          .catch(() => {});
+      }
       setToastMsg(
         language === 'hi'
           ? 'आपकी वर्तमान लोकेशन सक्रिय की गई (केवल इस विज़िट के लिए)'
@@ -255,6 +279,9 @@ export const MapScreen: React.FC<MapScreenProps> = ({
       <ScrollView
         contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
         showsVerticalScrollIndicator={false}>
+        {/* Live Location Sharing Status Chip */}
+        <LocationSharingChip style={{ marginBottom: spacing.xs }} />
+
         {/* Prototype Mock Route Indicator Badge */}
         <View style={styles.badgeBanner}>
           <Ionicons name="navigate-circle" size={18} color={colors.primary} style={{ marginRight: 6 }} />

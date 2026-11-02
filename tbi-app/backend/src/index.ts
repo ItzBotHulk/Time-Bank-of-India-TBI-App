@@ -32,6 +32,10 @@ app.use((req, res, next) => {
 });
 
 import router from './routes';
+import { LiveLocationService } from './services/liveLocationService';
+
+// Initialize seed active visits and mock locations
+LiveLocationService.initSeeds();
 
 // Root status
 app.get('/info', (req: Request, res: Response) => {

@@ -31,6 +31,7 @@
 
 import { dataStore } from '../data/store';
 import { Visit, VisitStatus } from '../models/types';
+import { LiveLocationService } from './liveLocationService';
 
 /**
  * Visit Flow & OTP Configuration
@@ -324,6 +325,9 @@ export class VisitFlowService {
       cancelledAt: new Date().toISOString(),
       cancelReason: reason || 'Cancelled by user',
     });
+
+    // Clean up ephemeral live location upon visit cancellation
+    LiveLocationService.deleteLocation(visitId);
 
     dataStore.updateRequest(visit.requestId, { status: 'pending', volunteerId: undefined });
     dataStore.addNotification({

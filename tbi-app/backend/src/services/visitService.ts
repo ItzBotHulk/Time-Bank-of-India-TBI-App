@@ -1,5 +1,6 @@
 import { dataStore } from '../data/store';
 import { Visit, CreditEntry } from '../models/types';
+import { LiveLocationService } from './liveLocationService';
 
 export interface CheckoutVisitParams {
   visitId: string;
@@ -100,6 +101,9 @@ export class VisitService {
     if (!updatedVisit) {
       throw new Error('Failed to update visit status during checkout.');
     }
+
+    // Clean up ephemeral live location upon visit completion
+    LiveLocationService.deleteLocation(visitId);
 
     // 2. Mark corresponding HelpRequest as completed
     dataStore.updateRequest(visit.requestId, { status: 'completed' });

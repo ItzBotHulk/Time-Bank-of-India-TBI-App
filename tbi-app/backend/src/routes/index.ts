@@ -13,6 +13,7 @@ import { VerificationController } from '../controllers/verificationController';
 import { GeoController } from '../controllers/geoController';
 import { TrustedCircleController } from '../controllers/trustedCircleController';
 import { ImpactController } from '../controllers/impactController';
+import { LiveLocationController } from '../controllers/liveLocationController';
 
 const router = Router();
 
@@ -136,6 +137,12 @@ router.post(
 );
 router.post('/visits/:id/rating', mockAuthMiddleware, VisitController.rate);
 router.post('/visits/:id/concern', mockAuthMiddleware, VisitController.reportConcern);
+router.post(
+  '/visits/:id/location',
+  mockAuthMiddleware,
+  requireRole(['volunteer', 'unit_admin', 'trust_admin']),
+  LiveLocationController.updateLocation
+);
 
 // ==========================================
 // 4. TIME CREDIT LEDGER
@@ -275,6 +282,28 @@ router.get(
   mockAuthMiddleware,
   requireRole(['unit_admin', 'trust_admin']),
   ImpactController.getAdminImpactReport
+);
+
+// ==========================================
+// 10. ADMIN LIVE VISITS & MAP (STAGE 14)
+// ==========================================
+router.get(
+  '/admin/live-visits',
+  mockAuthMiddleware,
+  requireRole(['unit_admin', 'trust_admin']),
+  LiveLocationController.getLiveVisits
+);
+router.post(
+  '/admin/live-visits/:id/nudge',
+  mockAuthMiddleware,
+  requireRole(['unit_admin', 'trust_admin']),
+  LiveLocationController.sendNudge
+);
+router.get(
+  '/admin/live-visits/log',
+  mockAuthMiddleware,
+  requireRole(['unit_admin', 'trust_admin']),
+  LiveLocationController.getAccessLogs
 );
 
 router.post('/admin/reset-demo', VerificationController.resetDemo);

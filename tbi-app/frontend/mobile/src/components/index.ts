@@ -47,4 +47,6 @@ export * from './screens/TrustedCircleScreen';
 export * from './screens/ImpactScreen';
 export * from './ReadAloudButton';
 export * from './ThankYouBottomSheet';
+export * from './LocationConsentSheet';
+export * from './LocationSharingChip';
 export * from './screens/VoiceSettingsScreen';

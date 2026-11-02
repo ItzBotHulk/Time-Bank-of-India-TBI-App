@@ -24,6 +24,7 @@ import { Badge } from '../Badge';
 import { ScreenHeader } from '../ScreenHeader';
 import { ReadAloudButton } from '../ReadAloudButton';
 import { ThankYouBottomSheet } from '../ThankYouBottomSheet';
+import { LocationSharingChip } from '../LocationSharingChip';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tbiApi } from '../../services/tbiApi';
 import { localMockStore } from '../../services/localMockStore';
@@ -265,6 +266,11 @@ export const VisitScreen: React.FC<VisitScreenProps> = ({
             <ReadAloudButton getText={getVisitDetailsSpeechText} />
           )}
         </View>
+
+        {/* Live Location Sharing Status Chip (Volunteer Only) */}
+        {isVolunteer && (
+          <LocationSharingChip style={{ marginBottom: spacing.md }} />
+        )}
 
         {/* Counterpart Volunteer Card (Visible to Senior / Family) */}
         {!isVolunteer && (

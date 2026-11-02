@@ -112,6 +112,11 @@ export interface Visit {
   otpLocked?: boolean;
   exactAddress?: string;
   approximateArea?: string;
+  locationSharingEnabled?: boolean;
+  sos?: boolean;
+  sosTriggeredAt?: string;
+  destinationLat?: number;
+  destinationLng?: number;
 }
 
 export type CreditType = 'earned' | 'spent' | 'gift';
@@ -416,6 +421,61 @@ export interface AdminImpactReport {
   medianTimeToAcceptMinutes: number | string;
   unassignedRequests: number | string;
   privacyNotice: string;
+}
+
+// ==========================================
+// STAGE 14: LIVE VISITS & VOLUNTEER LOCATION
+// ==========================================
+
+export interface LiveLocation {
+  visitId: string;
+  volunteerId: string;
+  lat: number; // rounded to 4 decimals
+  lng: number; // rounded to 4 decimals
+  updatedAt: string;
+  source: 'simulated' | 'device';
+}
+
+export interface LiveMapAccessLog {
+  id: string;
+  adminId: string;
+  adminName: string;
+  adminUnitId?: string;
+  volunteerId?: string;
+  visitId?: string;
+  action: 'view_live_map' | 'view_volunteer_location' | 'send_checkin_nudge';
+  timestamp: string;
+}
+
+export interface LiveVisitAdminSummary {
+  visitId: string;
+  requestId: string;
+  unitId: string;
+  volunteerId: string;
+  volunteerName: string; // "First L."
+  volunteerPhone: string;
+  isVolunteerVerified: boolean;
+  seniorId: string;
+  seniorDisplayName: string; // "First L."
+  seniorPhone: string;
+  service: ServiceType;
+  status: VisitStatus;
+  startedRouteAt?: string;
+  arrivedAt?: string;
+  checkInAt?: string;
+  approximateArea: string; // approximate area only e.g. "Bapu Nagar, Jaipur" - NEVER exact address
+  destinationLat?: number; // rounded to 4 decimals
+  destinationLng?: number; // rounded to 4 decimals
+  currentLocation?: {
+    lat: number;
+    lng: number;
+    updatedAt: string;
+    source: 'simulated' | 'device';
+  };
+  signalLost: boolean;
+  overdue: boolean;
+  sos: boolean;
+  notes?: string;
 }
 
 

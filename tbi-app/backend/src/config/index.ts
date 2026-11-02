@@ -16,7 +16,7 @@ export const config = {
   volunteerVerificationRequired: true,
 
   // Stage 12-1: Verification Foundation Policies (Marked: TBI to confirm)
-  // TBI to confirm: DigiLocker auto-verification for demo prototype
+  // TBI to confirm: DigiLocker auto-verify for demo prototype
   digilockerAutoVerify: true,
   // TBI to confirm: Senior unverified requests marked awaiting verification and hidden from volunteers
   seniorVerificationGating: true,
@@ -25,4 +25,14 @@ export const config = {
   // TBI to confirm: PIN max failed attempts and lockout duration
   pinMaxAttempts: 5,
   pinLockoutDurationMs: 15 * 60 * 1000, // 15 minutes
+
+  // Stage 14: Live Visits & Volunteer Location Policies (Marked: TBI to confirm)
+  // TBI to confirm: Location sharing required during visits (default true)
+  liveLocationSharingRequired: true,
+  // TBI to confirm: Signal lost threshold seconds (default 120)
+  liveLocationSignalLostSeconds: 120,
+  // TBI to confirm: Overdue visit threshold minutes (default 15)
+  liveLocationOverdueMinutes: 15,
+  // Rate limit window for volunteer location updates in ms (default 2000ms = 2s)
+  liveLocationRateLimitWindowMs: 2000,
 };

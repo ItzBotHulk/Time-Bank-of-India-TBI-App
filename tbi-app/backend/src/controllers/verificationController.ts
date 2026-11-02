@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { VerificationService } from '../services/verificationService';
 import { dataStore } from '../data/store';
+import { LiveLocationService } from '../services/liveLocationService';
 
 export class VerificationController {
   // ==========================================
@@ -137,6 +138,7 @@ export class VerificationController {
 
   public static async resetDemo(req: Request, res: Response) {
     dataStore.reset();
+    LiveLocationService.resetDemo();
     res.json({
       success: true,
       message: 'Demo baseline data successfully restored and ephemeral files cleared.',

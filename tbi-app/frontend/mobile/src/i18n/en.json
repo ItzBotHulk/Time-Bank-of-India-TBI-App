@@ -178,6 +178,27 @@
     "arrivedSuccessToast": "Arrival confirmed! Opening check-in code...",
     "connectedLiveGps": "Connected to live GPS for active route"
   },
+  "liveSharing": {
+    "chipLabel": "Sharing location with your unit admin",
+    "chipAria": "Live location sharing status: active",
+    "consentTitle": "Location Sharing for Visit Safety",
+    "consentSubtitle": "To ensure volunteer safety and coordination, your approximate location is shared with your unit coordinator during active visits.",
+    "whatIsSharedTitle": "What is shared",
+    "whatIsSharedDesc": "Approximate location along your route. The prototype simulates this route by default, or uses foreground GPS if permitted.",
+    "whoSeesItTitle": "Who sees it",
+    "whoSeesItDesc": "Only designated administrators in your local unit (e.g. Jaipur Unit). No public tracking.",
+    "whenItStopsTitle": "When it stops",
+    "whenItStopsDesc": "Location sharing stops automatically when you complete check-out, cancel the visit, or log out.",
+    "whyTitle": "Why it matters",
+    "whyDesc": "Ensures timely help during SOS emergencies or unexpected delays.",
+    "agreeAndAccept": "Agree & Accept Request",
+    "cancel": "Go Back",
+    "sheetTitle": "Live Location Sharing Active",
+    "activeNotice": "Your unit admin can see your approximate location for safety during this visit.",
+    "stopNotice": "Location stops sharing automatically at check-out.",
+    "close": "Close",
+    "simulatedTag": "Simulated Route"
+  },
   "arrival": {
     "title": "Arrival & Check-In",
     "step1Title": "Confirm Address",

@@ -28,6 +28,7 @@ import { Toast } from '../Toast';
 import { EmptyState } from '../EmptyState';
 import { BottomSheet } from '../BottomSheet';
 import { ScreenHeader } from '../ScreenHeader';
+import { LocationConsentSheet } from '../LocationConsentSheet';
 
 export interface NearbyRequestsScreenProps {
   onBack?: () => void;
@@ -302,65 +303,32 @@ export const NearbyRequestsScreen: React.FC<NearbyRequestsScreenProps> = ({
         )}
       </ScrollView>
 
-      {/* Confirmation BottomSheet for Accepting Request */}
-      <BottomSheet
+      {/* Location Sharing Consent Sheet for Accepting Request */}
+      <LocationConsentSheet
         visible={!!selectedReqForModal}
         onClose={() => setSelectedReqForModal(null)}
-        title={t('requests.modalTitle')}>
-        {selectedReqForModal && (
-          <View style={styles.modalBody}>
-            <Text style={styles.modalQuestion}>
-              {t('requests.modalQuestion')}
-            </Text>
-
-            <View style={styles.modalDetailBox}>
-              <Text style={styles.modalDetailRow}>
-                <Text style={styles.modalDetailLabel}>{t('requests.serviceLabel')} </Text>
-                {getServiceLabel(selectedReqForModal.service)}
-              </Text>
-              <Text style={styles.modalDetailRow}>
-                <Text style={styles.modalDetailLabel}>{t('requests.whenLabel')} </Text>
-                {formatDateTimeDisplay(selectedReqForModal.date, selectedReqForModal.time, language)}
-              </Text>
-              <Text style={styles.modalDetailRow}>
-                <Text style={styles.modalDetailLabel}>{t('requests.approxAreaLabel')} </Text>
-                {formatApproximateAreaDisplay(
-                  selectedReqForModal.location,
-                  selectedReqForModal.distanceKm,
-                  language,
-                  selectedReqForModal.approximateArea
-                )}
-              </Text>
-              <View style={styles.modalPrivacyNotice}>
-                <View style={styles.privacyNoticeRow}>
-                  <Ionicons name="lock-closed" size={13} color={colors.primary} style={{ marginRight: 4, marginTop: 1 }} />
-                  <Text style={styles.modalPrivacyNoticeText}>
-                    {t('requests.modalPrivacyNotice')}
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.modalBtnRow}>
-              <Button
-                title={t('common.cancel')}
-                variant="outline"
-                disabled={!!acceptingId}
-                onPress={() => setSelectedReqForModal(null)}
-                style={styles.modalCancelBtn}
-              />
-              <Button
-                title={t('common.confirm')}
-                variant="primary"
-                disabled={!!acceptingId}
-                loading={acceptingId === selectedReqForModal.id}
-                onPress={() => handleAccept(selectedReqForModal)}
-                style={styles.modalConfirmBtn}
-              />
-            </View>
-          </View>
-        )}
-      </BottomSheet>
+        requestTitle={
+          selectedReqForModal
+            ? `${getServiceLabel(selectedReqForModal.service)} · ${selectedReqForModal.seniorName || 'Senior'}`
+            : undefined
+        }
+        approximateArea={
+          selectedReqForModal
+            ? formatApproximateAreaDisplay(
+                selectedReqForModal.location,
+                selectedReqForModal.distanceKm,
+                language,
+                selectedReqForModal.approximateArea
+              )
+            : undefined
+        }
+        loading={!!acceptingId}
+        onConfirm={() => {
+          if (selectedReqForModal) {
+            handleAccept(selectedReqForModal);
+          }
+        }}
+      />
 
       {/* Verification Required Gating BottomSheet */}
       <BottomSheet

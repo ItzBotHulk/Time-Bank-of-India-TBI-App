@@ -23,6 +23,7 @@ import { EmptyState } from '../EmptyState';
 import { SectionHeader } from '../SectionHeader';
 import { BottomSheet } from '../BottomSheet';
 import { VerificationCard } from '../VerificationCard';
+import { LocationConsentSheet } from '../LocationConsentSheet';
 import { tbiApi } from '../../services/tbiApi';
 import { visitFlowService } from '../../services/visitFlowService';
 import { localMockStore } from '../../services/localMockStore';
@@ -75,6 +76,7 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
   const [toastMsg, setToastMsg] = useState('');
   const [isAccepting, setIsAccepting] = useState(false);
   const [showGatingSheet, setShowGatingSheet] = useState(false);
+  const [pendingAcceptReq, setPendingAcceptReq] = useState<{ id: string; title: string; area?: string } | null>(null);
 
   const loadData = async () => {
     try {
@@ -153,6 +155,7 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
       }
     } finally {
       setIsAccepting(false);
+      setPendingAcceptReq(null);
     }
   };
 
@@ -418,7 +421,13 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
 
                     <TouchableOpacity
                       style={styles.acceptPill}
-                      onPress={() => handleAcceptRequest(req.id, displayTitle)}
+                      onPress={() =>
+                        setPendingAcceptReq({
+                          id: req.id,
+                          title: displayTitle,
+                          area: req.approximateArea || req.location,
+                        })
+                      }
                       disabled={isAccepting}
                       activeOpacity={0.8}
                       accessibilityRole="button"
@@ -544,6 +553,20 @@ export const VolunteerHomeScreen: React.FC<VolunteerHomeScreenProps> = ({
           </View>
         )}
       </ScrollView>
+
+      {/* Location Sharing Consent BottomSheet */}
+      <LocationConsentSheet
+        visible={!!pendingAcceptReq}
+        onClose={() => setPendingAcceptReq(null)}
+        requestTitle={pendingAcceptReq?.title}
+        approximateArea={pendingAcceptReq?.area}
+        loading={isAccepting}
+        onConfirm={() => {
+          if (pendingAcceptReq) {
+            handleAcceptRequest(pendingAcceptReq.id, pendingAcceptReq.title);
+          }
+        }}
+      />
 
       {/* Gating BottomSheet for Unverified Volunteer */}
       <BottomSheet

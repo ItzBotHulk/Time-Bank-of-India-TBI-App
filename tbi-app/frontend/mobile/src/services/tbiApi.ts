@@ -398,6 +398,25 @@ export const tbiApi = {
     return visitFlowService.cancel(visitId, reason);
   },
 
+  async updateLiveLocation(
+    visitId: string,
+    lat: number,
+    lng: number,
+    source: 'simulated' | 'device' = 'simulated',
+    volunteerId: string = 'u-vol-1'
+  ): Promise<{ success: boolean; location?: any }> {
+    if (isMockModeActive()) {
+      return { success: true };
+    }
+    const res = await apiFetch<{ success: boolean; location?: any }>(`/visits/${visitId}/location`, {
+      method: 'POST',
+      headers: { 'x-mock-user-id': volunteerId, 'x-mock-role': 'volunteer' },
+      body: JSON.stringify({ lat, lng, source }),
+    });
+    if (res.data) return res.data;
+    return { success: true };
+  },
+
   async getVerification(userId: string = 'u-vol-1'): Promise<VerificationRecord> {
     if (isMockModeActive()) {
       return localMockStore.getVerification(userId);
